@@ -94,7 +94,10 @@ dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}d
 .lob{list-style:none;margin:0;padding:0;display:grid;gap:6px}.lob li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 8px;border:1.5px solid var(--ink);border-radius:10px;background:#fff8e6}.lob svg{width:30px}.lob b{overflow-wrap:anywhere}.lob span{font-size:14px;color:var(--mut)}
 .err{color:#a3301f;font-weight:600}
 #bw.drag #board{transition:none;cursor:grabbing}
-#cam{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px;position:relative;z-index:6}#cam button{min-width:44px;min-height:40px;padding:4px 12px;font-size:14px}#cam span{align-self:center;font-size:13px;color:var(--mut);flex-basis:100%;text-align:center}
+#cam{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:calc(16px + 4.5%);position:relative;z-index:6}#cam button{min-width:44px;min-height:40px;padding:4px 12px;font-size:14px}#grip{cursor:nwse-resize;touch-action:none}main>aside,header{position:relative;z-index:5}#board{margin-inline:auto}
+body.zoom main{max-width:none;grid-template-columns:minmax(0,1fr)}body.zoom #bw{grid-row:auto;overflow:auto;padding:26px 0 30px}
+@media(min-width:1000px){body.zoom main>aside{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#cam span{align-self:center;font-size:13px;color:var(--mut);flex-basis:100%;text-align:center}
 #bw{min-width:0;perspective:2400px;perspective-origin:50% 20%;--a:20deg;--an:20}
 @media(max-width:700px){#bw{--a:13deg;--an:13;perspective:1500px}}
 body.big main{max-width:none;grid-template-columns:minmax(0,1fr)}
@@ -138,7 +141,7 @@ main>aside{display:grid;gap:16px;align-content:start}
 </style></head><body>
 <main>
 <header><h1>Avans</h1><p>Jocul primei case, ediția 2027</p><button id="snd" type="button" aria-pressed="false">Sunet oprit</button><button id="big" type="button" aria-pressed="false">Tablă mare</button><button id="fast" type="button" aria-pressed="false">Ritm normal</button><button id="new" type="button">Joc nou</button></header>
-<div id="bw"><div id="board" aria-label="Tabla de joc"></div><div id="cam"><button type="button" data-c="l" aria-label="Rotește tabla spre stânga">↺ Rotește</button><button type="button" data-c="r" aria-label="Rotește tabla spre dreapta">Rotește ↻</button><button type="button" data-c="d" aria-label="Tablă mai plată">Mai plat</button><button type="button" data-c="u" aria-label="Tablă mai înclinată">Mai înclinat</button><button type="button" data-c="0">Vedere inițială</button><span>Poți și să tragi de tablă: stânga-dreapta o rotește, sus-jos schimbă unghiul.</span></div></div>
+<div id="bw"><div id="board" aria-label="Tabla de joc"></div><div id="cam"><button type="button" data-c="l" aria-label="Rotește tabla spre stânga">↺ Rotește</button><button type="button" data-c="r" aria-label="Rotește tabla spre dreapta">Rotește ↻</button><button type="button" data-c="d" aria-label="Tablă mai plată">Mai plat</button><button type="button" data-c="u" aria-label="Tablă mai înclinată">Mai înclinat</button><button type="button" data-c="-" aria-label="Micșorează tabla">− Mică</button><button type="button" data-c="+" aria-label="Mărește tabla">+ Mare</button><button type="button" data-c="0">Vedere inițială</button><button type="button" id="grip" aria-label="Trage ca să mărești sau să micșorezi tabla">⤡ Trage să mărești</button><span>Tragi de tablă: stânga-dreapta o rotește, sus-jos schimbă unghiul. O mărești cu butonul „Trage să mărești”, cu două degete pe telefon sau pe trackpad, ori cu Ctrl și rotița.</span></div></div>
 <aside>
 <section class="box" id="panel"></section>
 <ul class="box" id="pl" aria-label="Jucători"></ul>
@@ -765,17 +768,30 @@ $('#snd').onclick=()=>sound(!snd);
 $('#big').onclick=()=>{const b=$('#big'),on=document.body.classList.toggle('big');b.setAttribute('aria-pressed',on);b.textContent=on?'Tablă mică':'Tablă mare';if(on)$('#bw').scrollIntoView({block:'start'})};
 $('#fast').onclick=()=>{fast=!fast;save();draw()};
 // Camera: rotirea tablei și unghiul de înclinare, ținute minte pe dispozitiv
-const CAM={a:0,r:0},camDef=()=>matchMedia('(max-width:700px)').matches?13:20;
-function cam(save){const w=$('#bw'),B=$('#board'),t=CAM.r*Math.PI/180,sx=Math.sin(t),cy=Math.cos(t);CAM.a=Math.max(0,Math.min(58,CAM.a));
+const CAM={a:0,r:0,z:1},camDef=()=>matchMedia('(max-width:700px)').matches?13:20;
+function cam(save){const w=$('#bw'),B=$('#board'),t=CAM.r*Math.PI/180,sx=Math.sin(t),cy=Math.cos(t);CAM.a=Math.max(0,Math.min(58,CAM.a));CAM.z=Math.max(.5,Math.min(2.4,CAM.z||1));if(Math.abs(CAM.z-1)<.03)CAM.z=1;
+ {const bd=document.body,zm=CAM.z>1;if(!bd.classList.contains('zoom')&&!B.style.width)cam.base=B.offsetWidth||cam.base||800;bd.classList.toggle('zoom',zm);B.style.width=CAM.z===1?'':zm?Math.round(cam.base*CAM.z)+'px':CAM.z*100+'%'}
  w.style.setProperty('--a',CAM.a+'deg');w.style.setProperty('--an',CAM.a);w.style.setProperty('--r',CAM.r+'deg');w.style.setProperty('--sc',((1-.12*Math.abs(Math.sin(2*t)))/(Math.abs(sx)+Math.abs(cy))).toFixed(4));
  const k=CAM.a/20;B.style.boxShadow=[[2,'#34325c'],[5,'#2a2850'],[9,'#201f40'],[13,'#17162f'],[16,'#0e0d20']].map(([d,c])=>`${(sx*d*k).toFixed(1)}px ${(cy*d*k).toFixed(1)}px 0 ${c}`).join()+`,${(sx*34*k).toFixed(1)}px ${(cy*34*k).toFixed(1)}px 26px #1c1b3350`;
  if(save)try{localStorage.setItem(KEY+'-cam',JSON.stringify(CAM))}catch{}}
 try{Object.assign(CAM,{a:camDef()},JSON.parse(localStorage.getItem(KEY+'-cam')||'{}'))}catch{CAM.a=camDef()}cam();
-$('#cam').onclick=e=>{const c=e.target.closest('button')?.dataset.c;if(!c)return;if(c==='l')CAM.r=Math.round(CAM.r/90)*90-90;if(c==='r')CAM.r=Math.round(CAM.r/90)*90+90;if(c==='d')CAM.a-=8;if(c==='u')CAM.a+=8;if(c==='0'){CAM.r=Math.round(CAM.r/360)*360;CAM.a=camDef()}cam(1)};
+$('#cam').onclick=e=>{const c=e.target.closest('button')?.dataset.c;if(!c)return;if(c==='l')CAM.r=Math.round(CAM.r/90)*90-90;if(c==='r')CAM.r=Math.round(CAM.r/90)*90+90;if(c==='d')CAM.a-=8;if(c==='u')CAM.a+=8;if(c==='+')CAM.z*=1.15;if(c==='-')CAM.z/=1.15;if(c==='0'){CAM.r=Math.round(CAM.r/360)*360;CAM.a=camDef();CAM.z=1}cam(1)};
 {const w=$('#bw'),B=$('#board');let d=null,moved=false;
  B.addEventListener('pointerdown',e=>{if(e.button)return;d={x:e.clientX,y:e.clientY,r:CAM.r,a:CAM.a,t:e.pointerType==='touch'};moved=false});
  addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!moved){if(Math.hypot(dx,dy)<8)return;if(d.t&&Math.abs(dy)>Math.abs(dx)){d=null;return}moved=true;w.classList.add('drag')}
   const below=d.y>B.getBoundingClientRect().top+B.getBoundingClientRect().height/2?-1:1;CAM.r=d.r+dx*.35*below;if(!d.t)CAM.a=d.a-dy*.18;cam()});
+ // mărire: două degete, Ctrl și rotița (sau ciupit pe trackpad), ori trasul butonului de mărire
+ const pt=new Map();let pz=null;
+ B.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size===2){const[p,q]=[...pt.values()];pz={d:Math.hypot(p[0]-q[0],p[1]-q[1]),z:CAM.z};d=null;moved=true;w.classList.add('drag')}});
+ addEventListener('pointermove',e=>{if(!pz||!pt.has(e.pointerId))return;pt.set(e.pointerId,[e.clientX,e.clientY]);const[p,q]=[...pt.values()];CAM.z=pz.z*Math.hypot(p[0]-q[0],p[1]-q[1])/pz.d;cam()});
+ const up=e=>{pt.delete(e.pointerId);if(pz&&pt.size<2){pz=null;w.classList.remove('drag');cam(1)}};addEventListener('pointerup',up);addEventListener('pointercancel',up);
+ B.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+ w.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();w.classList.add('drag');CAM.z*=Math.exp(-e.deltaY*.01);cam(1);clearTimeout(w._t);w._t=setTimeout(()=>w.classList.remove('drag'),150)},{passive:false});
+ const g=$('#grip');let gz=null;
+ g.addEventListener('pointerdown',e=>{gz={x:e.clientX,y:e.clientY,z:CAM.z};g.setPointerCapture(e.pointerId);w.classList.add('drag');e.preventDefault()});
+ g.addEventListener('pointermove',e=>{if(!gz)return;CAM.z=gz.z*Math.exp(((e.clientX-gz.x)+(e.clientY-gz.y))*.004);cam()});
+ const gu=()=>{if(!gz)return;gz=null;w.classList.remove('drag');cam(1)};g.addEventListener('pointerup',gu);g.addEventListener('pointercancel',gu);
+ g.addEventListener('click',e=>e.stopPropagation());
  const end=()=>{if(!d)return;d=null;w.classList.remove('drag');if(moved){CAM.r=Math.round(CAM.r/15)*15;cam(1)}};
  addEventListener('pointerup',end);addEventListener('pointercancel',end);
  B.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true)}
