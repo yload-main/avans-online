@@ -22,7 +22,7 @@ header{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
 header h1{font-size:40px;font-weight:800;font-stretch:88%;text-transform:uppercase;color:var(--red);text-shadow:2.5px 2.5px 0 var(--ink)}header p{flex:1 1 200px;font-weight:500}
 header button{padding-inline:12px}
 @media(max-width:520px){header{gap:8px}header p{flex-basis:150px}header button{flex:1 1 22%;padding-inline:2px;font-size:14px;font-stretch:80%;white-space:nowrap}}
-#board{position:relative;aspect-ratio:1;width:100%;display:grid;grid-template:1.9fr repeat(9,minmax(0,1fr)) 1.9fr/1.9fr repeat(9,minmax(0,1fr)) 1.9fr;gap:2px;background:var(--ink);border:clamp(4px,1vw,8px) solid var(--ink);border-radius:12px;color:#fff;transform-style:preserve-3d;transform-origin:50% 100%;transform:rotateX(var(--a));margin-top:calc(-.55%*var(--an));margin-bottom:22px;box-shadow:0 2px 0 #34325c,0 5px 0 #2a2850,0 9px 0 #201f40,0 13px 0 #17162f,0 16px 0 #0e0d20,0 34px 26px #1c1b3350}
+#board{position:relative;aspect-ratio:1;width:100%;display:grid;grid-template:1.9fr repeat(9,minmax(0,1fr)) 1.9fr/1.9fr repeat(9,minmax(0,1fr)) 1.9fr;gap:2px;background:var(--ink);border:clamp(4px,1vw,8px) solid var(--ink);border-radius:12px;color:#fff;transform-style:preserve-3d;transform-origin:50% 50%;transform:scale(var(--sc,1)) rotateX(var(--a)) rotateZ(var(--r,0deg));margin-top:calc(-.32%*var(--an));margin-bottom:calc(26px - .2%*var(--an));transition:transform .35s cubic-bezier(.3,.8,.3,1);touch-action:pan-y}
 .t{container-type:size;all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:grid;place-items:center;background:var(--c);color:var(--f,#fff);container-type:size;min-width:0;min-height:0}
 .t:focus-visible{outline:3px solid #1463ff;z-index:3}
 .t>div{position:absolute;left:50%;top:50%;width:100cqw;height:100cqh;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 3px 4px}
@@ -49,24 +49,24 @@ header button{padding-inline:12px}
 #tok{position:absolute;inset:0;pointer-events:none;z-index:4;transform-style:preserve-3d}
 #tok i,#bld img{position:absolute;transform-style:preserve-3d}
 #tok i{width:clamp(36px,12%,100px);aspect-ratio:1;transition:left .14s linear,top .14s linear;z-index:2}
-#tok img{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 100%;transform:translate(-50%,-100%) translateZ(1px) rotateX(calc(-1*var(--a) - 8deg))}
+#tok img{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 100%;transform:translate(-50%,-100%) translateZ(1px) rotateZ(calc(-1*var(--r,0deg))) rotateX(calc(-1*var(--a) - 8deg))}
 #bld{position:absolute;inset:0;pointer-events:none;z-index:3;transform-style:preserve-3d}
-#bld img{transform-origin:50% 100%;transform:translate(-50%,-100%) translateZ(1px) rotateX(calc(-1*var(--a) - 8deg));animation:pop .45s cubic-bezier(.2,.9,.3,1.4)}
-@keyframes pop{from{transform:translate(-50%,-100%) translateZ(1px) rotateX(calc(-1*var(--a) - 8deg)) scale(.2)}}
+#bld img{transform-origin:50% 100%;transform:translate(-50%,-100%) translateZ(1px) rotateZ(calc(-1*var(--r,0deg))) rotateX(calc(-1*var(--a) - 8deg));animation:pop .45s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes pop{from{transform:translate(-50%,-100%) translateZ(1px) rotateZ(calc(-1*var(--r,0deg))) rotateX(calc(-1*var(--a) - 8deg)) scale(.2)}}
 
 #mid{transform-style:preserve-3d;grid-area:2/2/11/11;color:var(--ink);display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(4px,1.6%,14px);padding:clamp(6px,3%,22px);background:radial-gradient(#e6dcc3 1.2px,transparent 1.5px) 0 0/10px 10px #fffaf0}
 #mid .top{display:flex;justify-content:space-between;align-items:center;gap:8px;transform-style:preserve-3d}
 #mid .top span{text-transform:uppercase;font-stretch:88%;text-shadow:0 .02em 0 #8f2a1b,0 .04em 0 #8f2a1b,0 .06em 0 #7a2216,0 .08em 0 #7a2216,0 .1em 0 var(--ink),0 .12em 0 var(--ink),0 .2em .12em #1c1b3355;font:800 clamp(26px,7vw,64px)/1 Bricolage Grotesque,system-ui,sans-serif;color:var(--red)}
 @media(min-width:1000px){#mid .top span{font-size:58px}}
 #dice{all:unset;display:flex;gap:2px;cursor:pointer;border-radius:10px;transform-style:preserve-3d;--s:clamp(46px,11.5vw,84px);margin:-12px -6px -12px 0}#dice:focus-visible{outline:3px solid #1463ff;outline-offset:3px}#dice[disabled]{cursor:default}
-#dice img{width:var(--s);height:var(--s);transform-origin:50% 100%;transform:translateZ(1px) rotateX(calc(-1*var(--a) - 8deg))}
+#dice img{width:var(--s);height:var(--s);transform-origin:50% 100%;transform:translateZ(1px) rotateZ(calc(-1*var(--r,0deg))) rotateX(calc(-1*var(--a) - 8deg))}
 #dice.r img{animation:dj .56s cubic-bezier(.3,.6,.4,1)}#dice.r img+img{animation-duration:.66s}
 @keyframes dj{0%{translate:0 0;rotate:0deg}40%{translate:0 -70%;rotate:40deg;scale:1.12}75%{translate:0 0;rotate:-6deg}86%{translate:0 -12%}100%{translate:0 0;rotate:0deg}}
 #flats{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:clamp(4px,1.6%,10px);align-content:center}
 #flats{transform-style:preserve-3d}
 #flats>div{position:relative;min-width:0;min-height:0;display:grid;place-items:center;transform-style:preserve-3d}
 #flats svg{width:100%;max-height:100%;display:block;border-radius:4px;transform:translateZ(8px);filter:drop-shadow(0 7px 4px #1c1b3340)}
-#flats .bl{position:absolute;right:-4%;bottom:2%;width:36%;transform-origin:50% 100%;transform:translateZ(10px) rotateX(calc(-1*var(--a) - 8deg));animation:pop2 .5s cubic-bezier(.2,.9,.3,1.4)}@keyframes pop2{from{scale:.2}}
+#flats .bl{position:absolute;right:-4%;bottom:2%;width:36%;transform-origin:50% 100%;transform:translateZ(10px) rotateZ(calc(-1*var(--r,0deg))) rotateX(calc(-1*var(--a) - 8deg));animation:pop2 .5s cubic-bezier(.2,.9,.3,1.4)}@keyframes pop2{from{scale:.2}}
 #flats .lz{width:92%;max-height:100%;object-fit:contain;transform:translateZ(4px)}
 #say{min-height:3em;font-weight:500;font-size:clamp(13px,2.1vw,16px);line-height:1.4;text-align:center;display:grid;place-items:center}
 .box{background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:16px;box-shadow:4px 4px 0 var(--ink)}
@@ -93,6 +93,8 @@ dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}d
 .lnk{font:600 14px/1.4 ui-monospace,Menlo,monospace;background:#fff8e6;border:1.5px dashed var(--ink);border-radius:8px;padding:8px 10px;overflow-wrap:anywhere;user-select:all}
 .lob{list-style:none;margin:0;padding:0;display:grid;gap:6px}.lob li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 8px;border:1.5px solid var(--ink);border-radius:10px;background:#fff8e6}.lob svg{width:30px}.lob b{overflow-wrap:anywhere}.lob span{font-size:14px;color:var(--mut)}
 .err{color:#a3301f;font-weight:600}
+#bw.drag #board{transition:none;cursor:grabbing}
+#cam{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px;position:relative;z-index:6}#cam button{min-width:44px;min-height:40px;padding:4px 12px;font-size:14px}#cam span{align-self:center;font-size:13px;color:var(--mut);flex-basis:100%;text-align:center}
 #bw{min-width:0;perspective:2400px;perspective-origin:50% 20%;--a:20deg;--an:20}
 @media(max-width:700px){#bw{--a:13deg;--an:13;perspective:1500px}}
 body.big main{max-width:none;grid-template-columns:minmax(0,1fr)}
@@ -136,7 +138,7 @@ main>aside{display:grid;gap:16px;align-content:start}
 </style></head><body>
 <main>
 <header><h1>Avans</h1><p>Jocul primei case, ediția 2027</p><button id="snd" type="button" aria-pressed="false">Sunet oprit</button><button id="big" type="button" aria-pressed="false">Tablă mare</button><button id="fast" type="button" aria-pressed="false">Ritm normal</button><button id="new" type="button">Joc nou</button></header>
-<div id="bw"><div id="board" aria-label="Tabla de joc"></div></div>
+<div id="bw"><div id="board" aria-label="Tabla de joc"></div><div id="cam"><button type="button" data-c="l" aria-label="Rotește tabla spre stânga">↺ Rotește</button><button type="button" data-c="r" aria-label="Rotește tabla spre dreapta">Rotește ↻</button><button type="button" data-c="d" aria-label="Tablă mai plată">Mai plat</button><button type="button" data-c="u" aria-label="Tablă mai înclinată">Mai înclinat</button><button type="button" data-c="0">Vedere inițială</button><span>Poți și să tragi de tablă: stânga-dreapta o rotește, sus-jos schimbă unghiul.</span></div></div>
 <aside>
 <section class="box" id="panel"></section>
 <ul class="box" id="pl" aria-label="Jucători"></ul>
@@ -762,6 +764,21 @@ $('#new').onclick=()=>{if(G&&G.phase!=='over'){ask0=true;look=null;draw()}else a
 $('#snd').onclick=()=>sound(!snd);
 $('#big').onclick=()=>{const b=$('#big'),on=document.body.classList.toggle('big');b.setAttribute('aria-pressed',on);b.textContent=on?'Tablă mică':'Tablă mare';if(on)$('#bw').scrollIntoView({block:'start'})};
 $('#fast').onclick=()=>{fast=!fast;save();draw()};
+// Camera: rotirea tablei și unghiul de înclinare, ținute minte pe dispozitiv
+const CAM={a:0,r:0},camDef=()=>matchMedia('(max-width:700px)').matches?13:20;
+function cam(save){const w=$('#bw'),B=$('#board'),t=CAM.r*Math.PI/180,sx=Math.sin(t),cy=Math.cos(t);CAM.a=Math.max(0,Math.min(58,CAM.a));
+ w.style.setProperty('--a',CAM.a+'deg');w.style.setProperty('--an',CAM.a);w.style.setProperty('--r',CAM.r+'deg');w.style.setProperty('--sc',((1-.12*Math.abs(Math.sin(2*t)))/(Math.abs(sx)+Math.abs(cy))).toFixed(4));
+ const k=CAM.a/20;B.style.boxShadow=[[2,'#34325c'],[5,'#2a2850'],[9,'#201f40'],[13,'#17162f'],[16,'#0e0d20']].map(([d,c])=>`${(sx*d*k).toFixed(1)}px ${(cy*d*k).toFixed(1)}px 0 ${c}`).join()+`,${(sx*34*k).toFixed(1)}px ${(cy*34*k).toFixed(1)}px 26px #1c1b3350`;
+ if(save)try{localStorage.setItem(KEY+'-cam',JSON.stringify(CAM))}catch{}}
+try{Object.assign(CAM,{a:camDef()},JSON.parse(localStorage.getItem(KEY+'-cam')||'{}'))}catch{CAM.a=camDef()}cam();
+$('#cam').onclick=e=>{const c=e.target.closest('button')?.dataset.c;if(!c)return;if(c==='l')CAM.r=Math.round(CAM.r/90)*90-90;if(c==='r')CAM.r=Math.round(CAM.r/90)*90+90;if(c==='d')CAM.a-=8;if(c==='u')CAM.a+=8;if(c==='0'){CAM.r=Math.round(CAM.r/360)*360;CAM.a=camDef()}cam(1)};
+{const w=$('#bw'),B=$('#board');let d=null,moved=false;
+ B.addEventListener('pointerdown',e=>{if(e.button)return;d={x:e.clientX,y:e.clientY,r:CAM.r,a:CAM.a,t:e.pointerType==='touch'};moved=false});
+ addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!moved){if(Math.hypot(dx,dy)<8)return;if(d.t&&Math.abs(dy)>Math.abs(dx)){d=null;return}moved=true;w.classList.add('drag')}
+  const below=d.y>B.getBoundingClientRect().top+B.getBoundingClientRect().height/2?-1:1;CAM.r=d.r+dx*.35*below;if(!d.t)CAM.a=d.a-dy*.18;cam()});
+ const end=()=>{if(!d)return;d=null;w.classList.remove('drag');if(moved){CAM.r=Math.round(CAM.r/15)*15;cam(1)}};
+ addEventListener('pointerup',end);addEventListener('pointercancel',end);
+ B.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true)}
 const ro=new ResizeObserver(()=>{const b=$('#board');b.style.setProperty('--z',Math.max(1,Math.min(1.8,b.offsetWidth/800)).toFixed(3));tokens(G||{p:seats.map(s=>({...s,pos:0}))})});ro.observe($('#board'));
 function boot(d){
  if(!d||!d.seats)try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch{d=null}
