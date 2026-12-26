@@ -1,0 +1,136 @@
+// Avans online: camere cu cod de patru litere. Serverul ține regulile, paginile doar desenează.
+const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
+const E = require('./engine.js');
+const PUB = path.join(__dirname, 'public'), PORT = process.env.PORT || 8430;
+const AB = 'ABCDEFGHJKLMNPRSTUVXZ', rooms = new Map();
+const TYPES = { '.html': 'text/html; charset=utf-8', '.mp3': 'audio/mpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.js': 'text/javascript; charset=utf-8' };
+
+const newCode = () => { for (;;) { let c = ''; for (let i = 0; i < 4; i++) c += AB[crypto.randomInt(AB.length)]; if (!rooms.has(c)) return c; } };
+const clean = s => String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 16);
+const seat = (r, name, bot) => {
+  const tk = [0, 1, 2, 3, 4, 5].find(k => !r.players.some(p => p.tk === k));
+  const p = { n: name, tk, bot: !!bot, token: bot ? null : crypto.randomBytes(18).toString('base64url'), conns: new Set() };
+  r.players.push(p); return p;
+};
+const BOTS = ['Covrig', 'Pisica', 'Tramvai', 'Zacuscă', 'Papuc', 'Umbrelă'];
+const view = (r, me) => JSON.stringify({
+  me, rid: r.rid, room: r.code,
+  lobby: { host: r.host, short: r.short, players: r.players.map(p => ({ n: p.n, tk: p.tk, bot: p.bot, on: p.bot || p.conns.size > 0 })) },
+  G: r.G ? { ...r.G, deck: undefined } : null
+}) + '\n';
+const cast = r => r.players.forEach((p, i) => p.conns.forEach(res => res.write(view(r, i))));
+const humans = r => r.players.filter(p => !p.bot);
+function drop(r) { clearTimeout(r.timer); r.players.forEach(p => p.conns.forEach(res => res.end(JSON.stringify({ gone: true }) + '\n'))); rooms.delete(r.code); }
+
+// Mută pionul pas cu pas și joacă în locul calculatorului sau al celui plecat
+function pump(r) {
+  clearTimeout(r.timer); r.timer = null; r.seen = Date.now(); cast(r);
+  const G = r.G; if (!G || G.phase === 'over') return;
+  if (G.phase === 'move') { r.timer = setTimeout(() => { E.step(G); pump(r); }, 170); return; }
+  const off = G.ask && G.ask.k === 'offer', i = off ? G.own[G.ask.t] : G.turn, p = r.players[i];
+  const away = !p.bot && p.conns.size === 0;
+  if (!p.bot && !away) return;
+  const ms = away ? 20000 : G.ask && G.ask.k === 'loz' ? 2200 : G.phase === 'end' ? 1300 : 900;
+  r.timer = setTimeout(() => {
+    if (!p.bot && p.conns.size > 0) return pump(r);
+    if (off) E.choose(G, 'no'); else { const roll = G.phase === 'roll'; E.bot(G); if (roll) r.rid++; }
+    pump(r);
+  }, ms);
+}
+
+function act(r, me, b) {
+  const a = String(b.a || ''), p = r.players[me], host = me === r.host, G = r.G, hostP = r.players[r.host];
+  const rehost = () => { const k = r.players.indexOf(hostP); r.host = k >= 0 && !hostP.bot ? k : r.players.findIndex(q => !q.bot); };
+  const amt = Math.max(0, Math.floor(+b.amt || 0)), op = Math.max(0, Math.floor(+b.op || 0)), t = Math.floor(+b.t);
+  if (a === 'leave') {
+    if (G && G.phase !== 'over') { p.bot = true; p.token = null; G.p[me].bot = true; }
+    else if (!G) r.players.splice(me, 1);
+    else { p.bot = true; p.token = null; }
+    p.conns.forEach(res => res.end()); p.conns.clear();
+    if (!humans(r).length) { drop(r); return {}; }
+    rehost();
+    pump(r); return {};
+  }
+  if (!G) {
+    if (!host) return { err: 'Doar gazda poate schimba camera.' };
+    if (a === 'addbot' && r.players.length < 6) seat(r, BOTS.find(n => !r.players.some(q => q.n === n)) || 'Calculator', true);
+    else if (a === 'rembot') { const k = r.players.map(q => q.bot).lastIndexOf(true); if (k >= 0) r.players.splice(k, 1); rehost(); }
+    else if (a === 'start') {
+      if (r.players.length < 2) return { err: 'E nevoie de cel puțin doi jucători.' };
+      r.short = !!b.short; r.rid = 0;
+      r.G = E.newGame(r.players.map(q => ({ n: q.n, bot: q.bot, tk: q.tk })), r.short);
+    }
+    pump(r); return {};
+  }
+  if (G.phase === 'over') {
+    if (a === 'rematch' && host) { r.G = null; pump(r); return {}; }
+    return {};
+  }
+  if (G.phase === 'move') return {};
+  if (G.ask && G.ask.k === 'offer') {
+    if (me !== G.own[G.ask.t] || (a !== 'c:yes' && a !== 'c:no')) return { err: 'Așteaptă răspunsul la ofertă.' };
+    E.choose(G, a.slice(2));
+  } else {
+    if (me !== G.turn) return { err: 'Nu e rândul tău.' };
+    if (a === 'roll') { if (G.phase === 'roll') { E.roll(G); r.rid++; } }
+    else if (a === 'end') E.endTurn(G);
+    else if (a === 'agent') E.agent(G);
+    else if (a === 'dep') E.deposit(G, amt);
+    else if (a === 'out') E.takeOut(G, amt);
+    else if (a === 'offer') { if (!(t >= 0 && t < 40) || !E.offer(G, t, op)) return { err: 'Nu ai destui bani pentru oferta asta.' }; }
+    else if (a.startsWith('c:') && G.phase === 'ask') E.choose(G, a.slice(2));
+    else if (a.startsWith('it:')) E.buyItem(G, a.slice(3));
+    else if (a.startsWith('on:')) E.buyItem(G, a.slice(3), true);
+  }
+  pump(r); return {};
+}
+
+const json = (res, code, o) => { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(o)); };
+const body = req => new Promise((ok, no) => { let s = ''; req.on('data', d => { s += d; if (s.length > 4096) { no(); req.destroy(); } }); req.on('end', () => { try { ok(JSON.parse(s || '{}')); } catch { no(); } }); req.on('error', no); });
+const find = b => { const r = rooms.get(String(b.room || '').toUpperCase()); if (!r) return []; const me = r.players.findIndex(p => p.token && p.token === b.token); return me < 0 ? [] : [r, me]; };
+
+http.createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://x');
+  if (url.pathname.startsWith('/api/')) {
+    const k = url.pathname.slice(5);
+    if (k === 'ping') return json(res, 200, { ok: true });
+    if (req.method !== 'POST') return json(res, 405, { err: 'Metodă greșită.' });
+    let b; try { b = await body(req); } catch { return json(res, 400, { err: 'Cerere greșită.' }); }
+    if (k === 'create') {
+      if (rooms.size > 500) return json(res, 200, { err: 'Sunt prea multe camere deschise. Încearcă mai târziu.' });
+      const r = { code: newCode(), players: [], host: 0, short: false, G: null, rid: 0, timer: null, seen: Date.now() };
+      rooms.set(r.code, r); const p = seat(r, clean(b.name) || 'Gazda');
+      return json(res, 200, { room: r.code, token: p.token, me: 0 });
+    }
+    if (k === 'join') {
+      const r = rooms.get(String(b.room || '').toUpperCase());
+      if (!r) return json(res, 200, { err: 'Nu există nicio cameră cu codul ăsta.' });
+      if (r.G) return json(res, 200, { err: 'Partida din camera asta a început deja.' });
+      if (r.players.length > 5) return json(res, 200, { err: 'Camera e plină: sunt deja șase jucători.' });
+      let n = clean(b.name) || 'Jucător'; if (r.players.some(p => p.n === n)) n = (n.slice(0, 13) + ' ' + (r.players.length + 1));
+      const p = seat(r, n); pump(r);
+      return json(res, 200, { room: r.code, token: p.token, me: r.players.indexOf(p) });
+    }
+    const [r, me] = find(b);
+    if (!r) return json(res, 404, { err: 'Camera s-a închis.' });
+    if (k === 'act') return json(res, 200, act(r, me, b));
+    if (k === 'events') {
+      res.writeHead(200, { 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' });
+      const p = r.players[me]; p.conns.add(res);
+      const beat = setInterval(() => res.write('\n'), 15000);
+      req.on('close', () => { clearInterval(beat); p.conns.delete(res); if (rooms.get(r.code) === r) pump(r); });
+      pump(r); return;
+    }
+    return json(res, 404, { err: 'Nu există.' });
+  }
+  const rel = url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname.slice(1));
+  const file = path.join(PUB, rel);
+  if (!file.startsWith(PUB + path.sep) || !TYPES[path.extname(file)]) { res.writeHead(404); return res.end('Nu există.'); }
+  fs.readFile(file, (e, d) => {
+    if (e) { res.writeHead(404); return res.end('Nu există.'); }
+    res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)], 'Cache-Control': path.extname(file) === '.html' ? 'no-cache' : 'public, max-age=86400' }); res.end(d);
+  });
+}).listen(PORT, () => console.log('Avans online pe portul ' + PORT));
+
+// Camerele nefolosite de șase ore se închid
+setInterval(() => { const old = Date.now() - 6 * 3600e3; rooms.forEach(r => { if (r.seen < old) drop(r); }); }, 600e3).unref();
