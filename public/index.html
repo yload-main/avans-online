@@ -38,6 +38,10 @@ header button{padding-inline:12px}
 .t strong{display:block;font:800 calc(11.5px*var(--z,1))/1.1 Fraunces,Georgia,serif;white-space:nowrap}
 .t em{display:block;font:600 calc(9.5px*var(--z,1))/1.1 "Bricolage Grotesque",sans-serif;font-style:normal;white-space:nowrap;opacity:.9}
 .t.own>div{width:calc(100cqw - 14px);height:calc(100cqh - 14px);padding:0 0 1px}.t.own.s>div{width:calc(100cqh - 14px);height:calc(100cqw - 14px)}.t.own b{margin:0;padding-top:0}.t.own em{font-size:calc(8.5px*var(--z,1));letter-spacing:-.01em}.t.own svg{width:30cqmin;margin-top:1px}
+.t.z>div{background:#fff8e6;color:var(--ink)}
+.t.z b{background:var(--c);color:var(--f);border-bottom:2px solid var(--ink);min-height:calc(19px*var(--z,1));display:grid;place-items:center;padding:0}
+.t.z.tp b{order:9;border-bottom:0;border-top:2px solid var(--ink)}.t.z.tp>div{padding:4px 3px 0}
+.t.z.own b{margin:0}
 .t.c svg{width:34cqmin}.t.c p{font-size:calc(12px*var(--z,1))}.t.c>div{padding-bottom:8px}
 }
 .t u{position:absolute;inset:0;border:clamp(3px,7cqmin,4px) solid var(--o);box-shadow:inset 0 0 0 1px #fff8e6;pointer-events:none}
@@ -49,7 +53,7 @@ header button{padding-inline:12px}
 #bld{position:absolute;inset:0;pointer-events:none;z-index:3;transform-style:preserve-3d}
 #bld img{transform-origin:50% 100%;transform:translate(-50%,-100%) translateZ(1px) rotateX(calc(-1*var(--a) - 8deg));animation:pop .45s cubic-bezier(.2,.9,.3,1.4)}
 @keyframes pop{from{transform:translate(-50%,-100%) translateZ(1px) rotateX(calc(-1*var(--a) - 8deg)) scale(.2)}}
-.t.own svg{opacity:0}
+
 #mid{transform-style:preserve-3d;grid-area:2/2/11/11;color:var(--ink);display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(4px,1.6%,14px);padding:clamp(6px,3%,22px);background:radial-gradient(#e6dcc3 1.2px,transparent 1.5px) 0 0/10px 10px #fffaf0}
 #mid .top{display:flex;justify-content:space-between;align-items:center;gap:8px;transform-style:preserve-3d}
 #mid .top span{text-transform:uppercase;font-stretch:88%;text-shadow:0 .02em 0 #8f2a1b,0 .04em 0 #8f2a1b,0 .06em 0 #7a2216,0 .08em 0 #7a2216,0 .1em 0 var(--ink),0 .12em 0 var(--ink),0 .2em .12em #1c1b3355;font:800 clamp(26px,7vw,64px)/1 Bricolage Grotesque,system-ui,sans-serif;color:var(--red)}
@@ -72,6 +76,10 @@ header button{padding-inline:12px}
 .tick{background:#fff8e6;color:var(--ink);border:3px solid var(--ink);box-shadow:6px 6px 0 var(--red);padding:18px 16px;margin:0 6px 6px 0;text-align:center;font-weight:500}
 .tick svg{width:44px;color:var(--red)}
 .head{display:flex;gap:12px;align-items:center}.head>span{flex:none;width:58px;height:58px;display:grid;place-items:center;border-radius:10px;border:2px solid var(--ink)}.head svg{width:38px}
+.head.deed{flex-direction:column;gap:4px;text-align:center;background:var(--c);color:var(--f);border:2px solid var(--ink);border-bottom-width:3px;border-radius:12px 12px 0 0;padding:10px 12px 12px;margin-bottom:-12px}
+.head.deed::before{content:"Titlu de proprietate";font:700 11px/1 "Bricolage Grotesque",sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.head.deed>span{border:0;background:none!important;color:inherit!important;width:auto;height:auto}.head.deed h3{font-size:20px;line-height:1.15}
+.head.deed+dl{border:2px solid var(--ink);border-top:0;background:#fff8e6;padding:10px 14px;margin:0;border-radius:0 0 12px 12px;box-shadow:4px 4px 0 var(--ink)}
 dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}dd{margin:0;font:800 17px/1.4 Fraunces,Georgia,serif;text-align:right}
 .wal{background:var(--ink);color:#fff8e6;border-radius:14px;padding:12px 14px 14px;box-shadow:4px 4px 0 var(--red);display:grid;gap:12px}
 .wt{display:flex;justify-content:space-between;align-items:end;gap:12px}.wt span{display:block;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
@@ -563,7 +571,7 @@ const die=n=>{const P={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,
 const place=i=>i<=10?[11,11-i]:i<=20?[21-i,1]:i<=30?[1,i-19]:[i-29,11];
 const num=n=>lei(n).slice(0,-4);
 const foot=t=>t.k==='biz'?`<strong>${num(t.c)}</strong><em>tarif ${num(t.r)}</em>`:t.k==='cost'?`<strong>−${num(t.c)}</strong>`:t.k==='gain'?`<strong>+${num(t.c)}</strong>`:({start:`<strong>+${num(R.pay)}</strong><em>salariu</em>`,bank:'<strong>5%</strong><em>la depozit</em>',loz:'<em>tragi un loz</em>',home:`<em>avans ${num(R.down)}</em>`,shop:'<em>preț întreg</em>',tax:'<strong>10%</strong><em>din bani</em>',train:'<em>stai o tură</em>',desk:`<strong>−${num(t.c||0)}</strong><em>sau o tură</em>`})[t.k]||'';
-$('#board').innerHTML=T.map((t,i)=>{const[r,c]=place(i),a=i%10?(i>10&&i<20?90:i>30?-90:0):0;return `<button type="button" class="t${a?' s':''}${i%10?'':' c'}" data-t="${i}" style="grid-area:${r}/${c};--c:${col(t)};--f:${fg(t)};--a:${a}deg" aria-label="${i}. ${t.n}"><div><b>${i}</b>${ic(t.i)}<p lang="ro">${t.n}</p>${foot(t)}</div></button>`}).join('')+`<div id="mid"><div class="top"><span aria-hidden="true">avans</span><button id="dice" type="button" aria-label="Aruncă zarurile"></button></div><div id="flats"></div><div id="say" aria-live="polite"></div></div><div id="bld" aria-hidden="true"></div><div id="tok"></div>`;
+$('#board').innerHTML=T.map((t,i)=>{const[r,c]=place(i),a=i%10?(i>10&&i<20?90:i>30?-90:0):0;return `<button type="button" class="t${a?' s':''}${i%10?'':' c'}${t.k==='biz'?' z':''}${i>20&&i<30?' tp':''}" data-t="${i}" style="grid-area:${r}/${c};--c:${col(t)};--f:${fg(t)};--a:${a}deg" aria-label="${i}. ${t.n}"><div><b>${i}</b>${ic(t.i)}<p lang="ro">${t.n}</p>${foot(t)}</div></button>`}).join('')+`<div id="mid"><div class="top"><span aria-hidden="true">avans</span><button id="dice" type="button" aria-label="Aruncă zarurile"></button></div><div id="flats"></div><div id="say" aria-live="polite"></div></div><div id="bld" aria-hidden="true"></div><div id="tok"></div>`;
 const tiles=[...document.querySelectorAll('.t')];
 
 let G=null,seats=[{n:'Covrig',bot:0,tk:0},{n:'Pisica',bot:1,tk:1},{n:'Tramvai',bot:1,tk:2}],fast=false,look=null,epoch=0,busy=false,ask0=false,openers={},short=false,prevC=null,lozKey='',NET=null,ONLINE=false,netErr='',lastRid=-1,myName='',myCode='',netK=0,copied=false;const RM=matchMedia('(prefers-reduced-motion:reduce)');
@@ -602,7 +610,7 @@ function flights(g){
 function tokens(g){
  const B=$('#board'),box=$('#tok'),bl=$('#bld'),own=G?g.own||{}:{};
  const bk=Object.keys(own).map(i=>i+':'+g.p[own[i]].tk).join()+'|'+B.offsetWidth;
- if(bl.dataset.k!==bk){const had=new Set((bl.dataset.k||'').split('|')[0].split(','));bl.dataset.k=bk;bl.innerHTML=Object.keys(own).map(i=>{const e=tiles[i],w=e.offsetWidth,hh=e.offsetHeight,s=Math.min(w,hh)*1.1,dx=i>10&&i<20?.2*w:i>30?-.2*w:0,dy=i>10&&i<20||i>30?hh*.12:-.14*hh;
+ if(bl.dataset.k!==bk){const had=new Set((bl.dataset.k||'').split('|')[0].split(','));bl.dataset.k=bk;bl.innerHTML=Object.keys(own).map(i=>{const e=tiles[i],w=e.offsetWidth,hh=e.offsetHeight,z=+B.style.getPropertyValue('--z')||1,bd=11*z,s=Math.min(w,hh)*.92,dx=i>10&&i<20?w/2-bd:i>30?bd-w/2:0,dy=i<10?bd-hh/2:i>20&&i<30?hh/2-bd:0;
   return `<img src="img/pravalie-${g.p[own[i]].tk}.webp" alt="" style="width:${s}px;left:${e.offsetLeft+w/2+dx}px;top:${e.offsetTop+hh/2+dy+s*.22}px;${had.has(i+':'+g.p[own[i]].tk)?'animation:none':''}">`}).join('')}
  if(box.children.length!==g.p.length||box.dataset.k!==g.p.map(p=>p.tk).join()){box.innerHTML=g.p.map(p=>'<i><img src="img/pion-'+p.tk+'.webp" alt=""></i>').join('');box.dataset.k=g.p.map(p=>p.tk).join()}
  g.p.forEach((p,i)=>{const e=tiles[p.pos],s=box.children[i],same=g.p.filter(q=>!q.out&&q.pos===p.pos),k=same.indexOf(p),n=same.length;
@@ -610,7 +618,7 @@ function tokens(g){
   const dx=n>1?((k%2)-.5)*e.offsetWidth*.42:0,dy=n>1?((k>>1)-(Math.ceil(n/2)-1)/2)*e.offsetHeight*.36:0;
   s.style.left=e.offsetLeft+e.offsetWidth/2+dx+'px';s.style.top=e.offsetTop+e.offsetHeight/2+dy+s.offsetHeight*.15+'px'});
 }
-const headOf=i=>{const t=T[i];return `<div class="head"><span style="background:${col(t)};color:${fg(t)}">${ic(t.i)}</span><h3>${t.n}</h3></div>`};
+const headOf=i=>{const t=T[i];return `<div class="head${t.k==='biz'?' deed':''}" style="--c:${col(t)};--f:${fg(t)}"><span style="background:${col(t)};color:${fg(t)}">${ic(t.i)}</span><h3>${t.n}</h3></div>`};
 const info=i=>{const t=T[i];if(t.k!=='biz')return (t.d?`<p>${t.d}</p>`:'')+(t.c?`<dl><dt>${t.k==='gain'?'Primești':'Costă'}</dt><dd>${lei(t.c)}</dd></dl>`:'');
  const o=G&&G.own[i];return `<dl><dt>Preț</dt><dd>${lei(t.c)}</dd><dt>Tarif pentru vizitatori</dt><dd>${lei(t.r)}</dd><dt>Tarif cu perechea</dt><dd>${lei(t.r*2)}</dd></dl><p>Perechea: ${T[pairOf(i)].n}, căsuța ${pairOf(i)}. ${o!==undefined?`Proprietar: <b>${esc(G.p[o].n)}</b>.`:'Fără proprietar.'}</p>`};
 const B=(a,t,go,dis)=>`<button type="button" data-a="${a}" class="${go?'go':''}" ${dis?'disabled':''}>${t}</button>`;
