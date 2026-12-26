@@ -12,25 +12,38 @@ const seat = (r, name, bot) => {
   const p = { n: name, tk, bot: !!bot, token: bot ? null : crypto.randomBytes(18).toString('base64url'), conns: new Set() };
   r.players.push(p); return p;
 };
+// Copia camerei: criptată cu cheia serverului, o păstrează fiecare pagină și o dă înapoi după o repornire
+const KEY = crypto.createHash('sha256').update(process.env.SECRET || crypto.randomBytes(32)).digest();
+const seal = r => {
+  const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', KEY, iv);
+  const d = Buffer.concat([c.update(JSON.stringify({ code: r.code, host: r.host, short: r.short, rid: r.rid, seq: r.seq, G: r.G, players: r.players.map(p => ({ n: p.n, tk: p.tk, bot: p.bot, token: p.token })) })), c.final()]);
+  return Buffer.concat([iv, c.getAuthTag(), d]).toString('base64url');
+};
+const unseal = t => {
+  try {
+    const b = Buffer.from(String(t), 'base64url'), d = crypto.createDecipheriv('aes-256-gcm', KEY, b.subarray(0, 12)); d.setAuthTag(b.subarray(12, 28));
+    return JSON.parse(Buffer.concat([d.update(b.subarray(28)), d.final()]).toString());
+  } catch { return null; }
+};
 const BOTS = ['Covrig', 'Pisica', 'Tramvai', 'Zacuscă', 'Papuc', 'Umbrelă'];
-const view = (r, me) => JSON.stringify({
-  me, rid: r.rid, room: r.code,
+const view = (r, me, save) => JSON.stringify({
+  me, rid: r.rid, room: r.code, save,
   lobby: { host: r.host, short: r.short, players: r.players.map(p => ({ n: p.n, tk: p.tk, bot: p.bot, on: p.bot || p.conns.size > 0 })) },
   G: r.G ? { ...r.G, deck: undefined } : null
 }) + '\n';
-const cast = r => r.players.forEach((p, i) => p.conns.forEach(res => res.write(view(r, i))));
+const cast = r => { const save = r.G && r.G.phase === 'move' ? undefined : seal(r); r.players.forEach((p, i) => p.conns.forEach(res => res.write(view(r, i, save)))); };
 const humans = r => r.players.filter(p => !p.bot);
 function drop(r) { clearTimeout(r.timer); r.players.forEach(p => p.conns.forEach(res => res.end(JSON.stringify({ gone: true }) + '\n'))); rooms.delete(r.code); }
 
 // Mută pionul pas cu pas și joacă în locul calculatorului sau al celui plecat
 function pump(r) {
-  clearTimeout(r.timer); r.timer = null; r.seen = Date.now(); cast(r);
+  clearTimeout(r.timer); r.timer = null; r.seen = Date.now(); r.seq++; cast(r);
   const G = r.G; if (!G || G.phase === 'over') return;
   if (G.phase === 'move') { r.timer = setTimeout(() => { E.step(G); pump(r); }, 170); return; }
   const off = G.ask && G.ask.k === 'offer', i = off ? G.own[G.ask.t] : G.turn, p = r.players[i];
   const away = !p.bot && p.conns.size === 0;
   if (!p.bot && !away) return;
-  const ms = away ? 20000 : G.ask && G.ask.k === 'loz' ? 2200 : G.phase === 'end' ? 1300 : 900;
+  const ms = away ? 60000 : G.ask && G.ask.k === 'loz' ? 2200 : G.phase === 'end' ? 1300 : 900;
   r.timer = setTimeout(() => {
     if (!p.bot && p.conns.size > 0) return pump(r);
     if (off) E.choose(G, 'no'); else { const roll = G.phase === 'roll'; E.bot(G); if (roll) r.rid++; }
@@ -39,6 +52,7 @@ function pump(r) {
 }
 
 function act(r, me, b) {
+  r.acted = true;
   const a = String(b.a || ''), p = r.players[me], host = me === r.host, G = r.G, hostP = r.players[r.host];
   const rehost = () => { const k = r.players.indexOf(hostP); r.host = k >= 0 && !hostP.bot ? k : r.players.findIndex(q => !q.bot); };
   const amt = Math.max(0, Math.floor(+b.amt || 0)), op = Math.max(0, Math.floor(+b.op || 0)), t = Math.floor(+b.t);
@@ -86,7 +100,7 @@ function act(r, me, b) {
 }
 
 const json = (res, code, o) => { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(o)); };
-const body = req => new Promise((ok, no) => { let s = ''; req.on('data', d => { s += d; if (s.length > 4096) { no(); req.destroy(); } }); req.on('end', () => { try { ok(JSON.parse(s || '{}')); } catch { no(); } }); req.on('error', no); });
+const body = req => new Promise((ok, no) => { let s = ''; req.on('data', d => { s += d; if (s.length > 65536) { no(); req.destroy(); } }); req.on('end', () => { try { ok(JSON.parse(s || '{}')); } catch { no(); } }); req.on('error', no); });
 const find = b => { const r = rooms.get(String(b.room || '').toUpperCase()); if (!r) return []; const me = r.players.findIndex(p => p.token && p.token === b.token); return me < 0 ? [] : [r, me]; };
 
 http.createServer(async (req, res) => {
@@ -98,7 +112,7 @@ http.createServer(async (req, res) => {
     let b; try { b = await body(req); } catch { return json(res, 400, { err: 'Cerere greșită.' }); }
     if (k === 'create') {
       if (rooms.size > 500) return json(res, 200, { err: 'Sunt prea multe camere deschise. Încearcă mai târziu.' });
-      const r = { code: newCode(), players: [], host: 0, short: false, G: null, rid: 0, timer: null, seen: Date.now() };
+      const r = { code: newCode(), players: [], host: 0, short: false, G: null, rid: 0, seq: 0, timer: null, seen: Date.now() };
       rooms.set(r.code, r); const p = seat(r, clean(b.name) || 'Gazda');
       return json(res, 200, { room: r.code, token: p.token, me: 0 });
     }
@@ -110,6 +124,19 @@ http.createServer(async (req, res) => {
       let n = clean(b.name) || 'Jucător'; if (r.players.some(p => p.n === n)) n = (n.slice(0, 13) + ' ' + (r.players.length + 1));
       const p = seat(r, n); pump(r);
       return json(res, 200, { room: r.code, token: p.token, me: r.players.indexOf(p) });
+    }
+    if (k === 'restore') {
+      const o = unseal(b.save);
+      if (!o || !/^[A-Z]{4}$/.test(o.code) || !o.players.some(p => p.token && p.token === b.token)) return json(res, 200, { err: 'Camera nu mai poate fi recuperată.' });
+      const old = rooms.get(o.code);
+      if (!old || (!old.acted && Date.now() - old.back < 30000 && o.seq > old.seq0)) {
+        const r = old || { code: o.code, players: [], timer: null };
+        const conns = new Map(r.players.map(p => [p.token, p.conns]));
+        Object.assign(r, { host: o.host, short: o.short, rid: o.rid, G: o.G, seq: o.seq, seq0: o.seq, seen: Date.now(), players: o.players.map(p => ({ ...p, conns: (p.token && conns.get(p.token)) || new Set() })) });
+        if (r.G && !r.G.deck) r.G.deck = [];
+        r.acted = false; r.back = Date.now(); rooms.set(r.code, r); pump(r);
+      }
+      return json(res, 200, { ok: true });
     }
     const [r, me] = find(b);
     if (!r) return json(res, 404, { err: 'Camera s-a închis.' });

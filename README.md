@@ -9,4 +9,4 @@ Jocul „Avans, jocul primei case, ediția 2027”, cu camere online.
 Pornire locală: `npm start`, apoi deschide `http://localhost:8430`.
 
 Pe Render: Web Service, runtime Node, build command gol, start command `node server.js`.
-Camerele se pierd când serverul repornește.
+Fiecare pagină păstrează o copie criptată a camerei și o dă înapoi serverului după o repornire. Pentru asta serverul are nevoie de variabila de mediu `SECRET`, cu o valoare lungă, aleatoare, care rămâne aceeași între reporniri.

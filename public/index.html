@@ -666,12 +666,13 @@ const api=(p,b)=>fetch('api/'+p,{method:'POST',headers:{'Content-Type':'applicat
 function netMsg(m){
  if(!NET)return;if(m.gone){netClose('Camera s-a închis.');return}
  NET.off=false;NET.lobby=m.lobby;NET.me=m.me;G=m.G||null;
+ if(m.save){NET.save=m.save;try{localStorage.setItem(KEY+'-net',JSON.stringify({room:NET.room,token:NET.token,me:NET.me,save:m.save}))}catch{}}
  if(G)G.p.forEach((p,i)=>{p.cpu=p.bot;p.bot=i!==NET.me});
  const roll=G&&lastRid>=0&&m.rid!==lastRid;lastRid=m.rid;roll?shake():draw();
 }
 function netOpen(s){
- epoch++;busy=false;G=null;ask0=false;look=null;lastRid=-1;copied=false;NET={room:s.room,token:s.token,me:s.me,lobby:null,k:++netK};
- try{localStorage.setItem(KEY+'-net',JSON.stringify({room:s.room,token:s.token,me:s.me}))}catch{}
+ epoch++;busy=false;G=null;ask0=false;look=null;lastRid=-1;copied=false;NET={room:s.room,token:s.token,me:s.me,save:s.save||'',lobby:null,k:++netK};
+ try{localStorage.setItem(KEY+'-net',JSON.stringify({room:s.room,token:s.token,me:s.me,save:s.save||''}))}catch{}
  history.replaceState(null,'','#'+s.room);draw();netLoop(NET.k);
 }
 function netClose(msg){NET=null;G=null;netErr=msg;myCode='';try{localStorage.removeItem(KEY+'-net')}catch{}history.replaceState(null,'',location.pathname);draw()}
@@ -679,7 +680,7 @@ async function netLoop(k){
  while(NET&&NET.k===k){
   try{
    const r=await fetch('api/events',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room:NET.room,token:NET.token})});
-   if(r.status===404){if(NET&&NET.k===k)netClose('Camera s-a închis.');return}
+   if(r.status===404){if(!NET||NET.k!==k)return;const back=NET.save?await api('restore',{room:NET.room,token:NET.token,save:NET.save}).catch(()=>null):{err:1};if(!NET||NET.k!==k)return;if(back&&back.ok)continue;if(back){netClose('Camera s-a închis.');return}throw 0}
    const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
    for(;;){const{done,value}=await rd.read();if(done)break;if(!NET||NET.k!==k){rd.cancel();return}
     buf+=dec.decode(value,{stream:true});let i;while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(line)netMsg(JSON.parse(line))}}
