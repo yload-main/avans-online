@@ -3,7 +3,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), crypto
 const E = require('./engine.js');
 const PUB = path.join(__dirname, 'public'), PORT = process.env.PORT || 8430;
 const AB = 'ABCDEFGHJKLMNPRSTUVXZ', rooms = new Map();
-const TYPES = { '.html': 'text/html; charset=utf-8', '.mp3': 'audio/mpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.js': 'text/javascript; charset=utf-8' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.mp3': 'audio/mpeg', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.js': 'text/javascript; charset=utf-8' };
 
 const newCode = () => { for (;;) { let c = ''; for (let i = 0; i < 4; i++) c += AB[crypto.randomInt(AB.length)]; if (!rooms.has(c)) return c; } };
 const clean = s => String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 16);
