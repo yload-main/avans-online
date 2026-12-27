@@ -279,7 +279,7 @@ function land(G) {
     const o = G.own[p.pos];
     if (o === undefined) { G.ask = { k: 'biz' }; G.phase = 'ask'; }
     else if (o === i) say(G, `${p.n} trece pe la propria firmă: „${t.n}”.`);
-    else { const x = rent(G, p.pos); p.st.rp += x; G.p[o].st.rg += x; if (pay(G, i, x, o)) { const v = Math.round(x * R.vat / 100); G.p[o].vat = (G.p[o].vat || 0) + v; say(G, `${p.n} îi plătește lui ${G.p[o].n} ${lei(x)} la „${t.n}”. Din ei, ${lei(v)} sunt TVA de dat statului la Start.`); } }
+    else { const x = rent(G, p.pos); p.st.rp += x; G.p[o].st.rg += x; { const e = (G.inc = G.inc || {})[p.pos]; if (!e || e.o !== o) G.inc[p.pos] = { o, v: x }; else e.v += x; } if (pay(G, i, x, o)) { const v = Math.round(x * R.vat / 100); G.p[o].vat = (G.p[o].vat || 0) + v; say(G, `${p.n} îi plătește lui ${G.p[o].n} ${lei(x)} la „${t.n}”. Din ei, ${lei(v)} sunt TVA de dat statului la Start.`); } }
   } else if (t.k === 'cost') { if (payLei(G, i, t.c)) say(G, `${p.n} plătește ${ron(t.c)}: ${t.n}.`); }
   else if (t.k === 'gain') { p.c += t.c; say(G, `${p.n} primește ${lei(t.c)}: ${t.n}.`); }
   else if (t.k === 'tax') { const x = r100(p.c / 10); pay(G, i, x); say(G, `${p.n} plătește ${lei(x)} impozit pe profit.`); }
