@@ -1,5 +1,6 @@
 // Exit online: camere cu cod de patru litere. Serverul ține regulile, paginile doar desenează.
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
+const zlib = require('zlib'), GZ = new Map();
 const E = require('./engine.js');
 const PUB = path.join(__dirname, 'public'), PORT = process.env.PORT || 8430;
 const AB = 'ABCDEFGHJKLMNPRSTUVXZ', rooms = new Map();
@@ -172,7 +173,13 @@ http.createServer(async (req, res) => {
   if (!file.startsWith(PUB + path.sep) || !TYPES[path.extname(file)]) { res.writeHead(404); return res.end('Nu există.'); }
   fs.readFile(file, (e, d) => {
     if (e) { res.writeHead(404); return res.end('Nu există.'); }
-    res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)], 'Cache-Control': path.extname(file) === '.html' ? 'no-cache' : 'public, max-age=86400' }); res.end(d);
+    const ext = path.extname(file), head = { 'Content-Type': TYPES[ext], 'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=86400', 'Vary': 'Accept-Encoding' };
+    // textul (pagina și scena 3D) pleacă comprimat; rezultatul se ține minte cât timp fișierul nu se schimbă
+    if ((ext === '.html' || ext === '.js' || ext === '.svg') && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
+      let z = GZ.get(file); if (!z || z.n !== d.length) { z = { n: d.length, b: zlib.gzipSync(d, { level: 9 }) }; GZ.set(file, z) }
+      head['Content-Encoding'] = 'gzip'; res.writeHead(200, head); return res.end(z.b);
+    }
+    res.writeHead(200, head); res.end(d);
   });
 }).listen(PORT, () => console.log('Exit online pe portul ' + PORT));
 
