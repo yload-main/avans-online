@@ -303,7 +303,7 @@ html.noapte #panel button.go{background:linear-gradient(180deg,#ecd08b,#b98f43);
 /* ghidul în stilul de lux: medalion de aur cu undă de voce, casetă de sticlă închisă */
 html.noapte #gid{align-items:center;gap:12px}
 /* bara de cameră stă mereu jos, în mijlocul zonei libere; ghidul urcă deasupra ei */
-@media(min-width:1000px){html.noapte body>#cam{position:fixed;z-index:8;bottom:14px;left:max(356px,min(50vw,100vw - min(var(--aw,430px),100vw - 420px) - 356px));transform:translateX(-50%);margin:0!important;width:max-content;max-width:calc(100vw - min(var(--aw,430px),100vw - 420px) - 28px);flex-wrap:nowrap}html.noapte body.fp>#cam{left:50%;max-width:calc(100vw - 28px)}html.noapte body>#cam span{display:none}html.noapte #gid{bottom:74px}html.noapte .toast{bottom:calc(170px + env(safe-area-inset-bottom))!important}}
+@media(min-width:1000px){html.noapte body>#cam{position:fixed;z-index:8;bottom:14px;left:max(356px,min(50vw,100vw - min(var(--aw,430px),100vw - 420px) - 356px));transform:translateX(-50%);margin:0!important;width:max-content;max-width:calc(100vw - min(var(--aw,430px),100vw - 420px) - 28px);flex-wrap:nowrap}html.noapte body.fp>#cam{left:50%;max-width:calc(100vw - 28px)}html.noapte body>#cam span{display:none}html.noapte #gid{bottom:74px}}
 html.noapte #gid .gf{width:58px;height:58px;margin:0;border:1px solid rgba(240,216,151,.8);box-shadow:0 8px 30px rgba(0,0,0,.55),inset 0 0 0 4px rgba(16,16,22,.9),inset 0 0 0 5px rgba(217,183,106,.55);background:radial-gradient(circle at 35% 30%,#2a2620,#0e0e12 70%);animation:none!important}
 html.noapte #gid .gf img,html.noapte #gid .gf canvas{display:none!important}
 html.noapte #gid .gf:before{content:"";position:absolute;left:50%;top:50%;width:4px;height:18px;margin:-9px 0 0 -2px;border-radius:2px;background:#ecd08b;box-shadow:-8px 0 0 #ecd08b,8px 0 0 #ecd08b;transform:scaleY(.35)}
@@ -321,7 +321,7 @@ html.noapte main>aside :not(button):not(input):not(select):not(textarea){border-
 html.noapte #rs{opacity:0}
 html.noapte main>aside button,html.noapte header button,html.noapte #cam button{border:0;border-radius:999px;background:rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.28);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8)}
 /* sticlă doar pe panourile mari: zeci de butoane cu estompare proprie, peste scena 3D, făceau panoul să clipească */
-html.noapte button{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html.noapte header button,html.noapte #cam button{background:rgba(34,30,36,.62)}html.noapte main>aside>:not(#rs),html.noapte #gid>div,html.noapte .toast{transform:translateZ(0)}
+html.noapte button{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html.noapte header button,html.noapte #cam button{background:rgba(34,30,36,.62)}html.noapte main>aside>:not(#rs),html.noapte #gid>div{transform:translateZ(0)}
 html.noapte #cam button{border-radius:14px}
 html.noapte #panel button.go,html.noapte #zarf button.go{background:linear-gradient(180deg,#f0d897,#b98f43);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 24px rgba(185,143,67,.28);color:#16130c}
 html.noapte #tk>div,html.noapte .wal,html.noapte #panel dl{background:rgba(255,255,255,.07)!important;border:0!important;border-radius:16px!important;box-shadow:none!important}
@@ -331,6 +331,8 @@ html.noapte .head>span{border:0!important;border-radius:14px!important}
 html.noapte #pl li{border-radius:16px;padding-inline:10px}html.noapte #pl li.on{background:rgba(255,255,255,.14)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22)!important}
 html.noapte .warn,html.noapte .warn.hot{border:0!important;border-radius:16px}
 html.noapte .rt{padding-top:12px}
+/* spațierea cardului de acțiune: aceeași respirație între antet, cont, titlu, tabel, notă și butoane */
+html.noapte #panel>.who{margin-bottom:12px}html.noapte #panel>.wal{padding:14px 16px!important;margin-bottom:16px}html.noapte #panel .head.deed{margin-top:4px;padding-block:14px}html.noapte #panel dl{padding:12px 16px!important}html.noapte #panel dl+p,html.noapte #panel>p{margin:12px 4px 0}html.noapte #panel .row{margin-top:16px;gap:10px}html.noapte #panel>details{margin-top:10px}html.noapte #panel>.go{margin-top:14px}
 /* panoul ascuns: rămâne doar butonul de zaruri, plutitor */
 #zarf{display:none}html.noapte body.fp #zarf{display:flex;position:fixed;z-index:60;right:22px;bottom:calc(22px + env(safe-area-inset-bottom));gap:10px;align-items:center}
 html.noapte #zarf button{min-height:54px;padding:0 26px;font:800 17px/1 Archivo,sans-serif;border:0;border-radius:999px;cursor:pointer}
@@ -344,8 +346,11 @@ html.noapte body.fp.cer main>aside>#panel{display:block!important}
 html.noapte .toast{top:auto;bottom:calc(104px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.07));color:#f4efe7;border:0;border-radius:999px;padding:12px 22px;font:600 16px/1.3 Inter,sans-serif;-webkit-backdrop-filter:blur(42px) saturate(1.9);backdrop-filter:blur(42px) saturate(1.9);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 .5px rgba(255,255,255,.1),0 18px 50px rgba(0,0,0,.45);animation:toastlux 3.8s both}
 html.noapte .toast .pill{font-size:14px;border:0;border-radius:999px;padding:3px 10px}
 html.noapte .pill{border:0!important;font-weight:700}html.noapte .pill.dn{color:#ffab9a;background:rgba(232,106,84,.2)}html.noapte .pill.up{color:#a8e6b2;background:rgba(80,180,110,.2)}
+html.noapte .toast.cine{display:flex;align-items:center;gap:10px;padding:8px 20px 8px 10px}html.noapte .toast.cine svg{width:38px;flex:none}
 html.noapte body.fp .toast{left:50%!important;max-width:min(640px,100vw - 24px)!important}
-@keyframes toastlux{0%{opacity:0;translate:0 14px}8%,86%{opacity:1;translate:0 0}100%{opacity:0;translate:0 8px}}
+/* mesajele scurte stau sus, sub antet, pe mijlocul zonei libere: nu mai cad peste tablă, ghid sau bara de cameră */
+html.noapte .toast{top:84px!important;bottom:auto!important}@media(min-width:1000px){html.noapte body.fp.cer .toast{left:calc((100vw - 444px)/2)!important;max-width:calc(100vw - 484px)!important}}
+@keyframes toastlux{0%{opacity:0;translate:0 -14px}8%,86%{opacity:1;translate:0 0}100%{opacity:0;translate:0 -8px}}
 @media(prefers-reduced-motion:reduce){html.noapte .toast{animation-timing-function:steps(1,end)}}
 /* iconițele jucătorilor: disc închis cu inel subțire în culoarea jucătorului, nu bulină plină */
 html.noapte svg[viewBox="0 0 32 35"] circle:nth-of-type(1),html.noapte svg[viewBox="0 0 32 35"] circle:nth-of-type(2){display:none}
@@ -1042,6 +1047,7 @@ function gshow(i,me){const el=$('#gid');clearTimeout(gtm);gstop();const txt=gsay
 function ghide(){if($('#gid').hidden)return;clearTimeout(gtm);gstop();$('#gid').hidden=true}
 function guide(){if(!G||!gmode||G.phase==='over'){ghide();return}const me=NET?NET.me:G.turn,p=G.p[me];if(!p||G.turn!==me||(!NET&&p.bot)||p.out){gkey='';ghide();return}
  if(G.phase==='roll'||(G.ask&&G.ask.k==='offer')){gkey=G.phase==='roll'?'':gkey;ghide();return}if(G.phase==='move'){gkey='';return}const k=me+'|'+p.pos;if(k===gkey)return;gkey=k;gshow(p.pos,me)}
+window.EXIT_PION_CLIC=tk=>{if(!G)return false;const i=G.p.findIndex(p=>p.tk===tk);if(i<0)return false;const p=G.p[i];look='p'+i;try{draw()}catch(e){console.error('draw',e)}document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast cine';d.innerHTML=`${pw(tk)}<span><b>${esc(p.n)}</b>${i===G.turn&&G.phase!=='over'?' · e la rând':''} · firme evaluate la ${lei(valuation(G,i))}</span>`;document.body.append(d);clearTimeout(toastT);toastT=setTimeout(()=>d.remove(),3800);return true};
 function toast(log){const k=log.length+'|'+log.slice(0,3).join('|');if(toastKey===null||k===toastKey||!log.length){toastKey=k;return}toastKey=k;document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.setAttribute('aria-hidden','true');d.innerHTML=`<span>${esc(log[0].split('\t')[0])}</span>${pill(log[0])}`;document.body.append(d);clearTimeout(toastT);toastT=setTimeout(()=>d.remove(),3800)}
 // Regulile pe scurt: apar o dată când intri și oricând din butonul de sus
 function how(){const d=document.getElementById('how');document.getElementById('howl').innerHTML=[
@@ -1065,7 +1071,7 @@ function draw(){
  $('#dice').disabled=!(G&&G.phase==='roll'&&!cur(G).bot&&!busy);
  $('#say').textContent=g.note||(G?`La rând: ${cur(G).n}`:'');
  {const m=$('#ml'),k=g.log.length+'|'+(g.log[0]||'');$('#mid').classList.toggle('haslog',g.log.length>0);if(m.dataset.k!==k){m.dataset.k=k;m.innerHTML=g.log.slice(0,7).map(s=>`<li><span>${esc(s.split('\t')[0])}</span><span class="pills">${pill(s)}</span></li>`).join('')}}
- window.S3DB={tiles:T.map((t,i)=>({n:t.n,s:t.s||'',ic:IC[t.i]||'',col:col(t),fg:fg(t),k:t.k,ft:[...foot(t).matchAll(/<(strong|em)>([^<]*)</g)].map(m=>[m[2],m[1][0]]),own:g.own[i]!==undefined?PC[g.p[g.own[i]].tk]:null,on:G?g.p[g.turn].pos===i:false})),
+ window.S3DB={tiles:T.map((t,i)=>({n:t.n,s:t.s||'',ic:IC[t.i]||'',col:col(t),fg:fg(t),k:t.k,ft:[...foot(t).matchAll(/<(strong|em)>([^<]*)</g)].map(m=>[m[2],m[1][0]]),own:g.own[i]!==undefined?PC[g.p[g.own[i]].tk]:null,on:G?g.p[g.turn].pos===i:false})),ev:G?G.p.map((p,i)=>p.out?null:{n:p.n,c:PC[p.tk],v:lei(valuation(G,i))}).filter(Boolean):[],
   cards:g.p.map((p,i)=>({n:p.n,pw:PW[p.tk],out:!!p.out,sk:ITEMS.map(x=>[x.n,p.it.includes(x.id),ilv(p,x.id)]),nf:G?owned(G,i).length:0,val:lei(G?valuation(G,i):0)})),loz:LOZ};window.S3D&&S3D.board();
  tokens(g);flights(g);fxRun();
  $('#pl').innerHTML=g.p.map((p,i)=>`<li data-p="${i}" title="Vezi firmele lui ${esc(p.n)}" class="${G&&i===g.turn?'on ':''}${p.out?'x':''}">${pw(p.tk,'k')}<b>${esc(p.n)}</b><b>${p.out?'':lei(p.c)}</b>${p.out||p.c<1000?'':`<s class="pile" style="height:${4+3*Math.min(13,Math.ceil(p.c/2000))}px" aria-hidden="true"></s>`}<p>${p.out?'A ieșit din joc':[ron(p.l||0),`depozit ${lei(p.d)}`,...(p.loan?[`credit ${lei(p.loan)}`]:[]),...(G&&stockVal(G,p)?[`acțiuni ${lei(stockVal(G,p))}`]:[]),...(G&&G.camp?[`${lei(p.av||0)} puși deoparte`]:[]),`${p.it.length} din 6 competențe`,(n=>(n===1?'o firmă':n+' firme')+(G&&valuation(G,i)?` evaluat${n===1?'ă':'e'} la ${lei(valuation(G,i))}`:''))(Object.values(g.own).filter(o=>o===i).length)].join(', ')}</p></li>`).join('');
@@ -1376,4 +1382,4 @@ hot?.ready?hot.ready(boot):boot(hot?.data);
 window.avans={get G(){return G},draw};
 }
 if(document.documentElement.classList.contains('noapte')){const c=document.getElementById('cam');c&&document.body.appendChild(c)}
-</script><script defer src="lib/voce-1.js?v=1798401134"></script><script defer src="lib/scena3d-lux.js?v=1798402600" onerror="document.body.classList.add('no3d')"></script></body></html>
+</script><script defer src="lib/voce-1.js?v=1798401134"></script><script defer src="lib/scena3d-lux.js?v=1798405900" onerror="document.body.classList.add('no3d')"></script></body></html>
