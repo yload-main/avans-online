@@ -22,7 +22,7 @@ header{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
 header h1{white-space:nowrap;font-size:40px;font-weight:800;font-stretch:88%;text-transform:uppercase;color:var(--red);text-shadow:2.5px 2.5px 0 var(--ink)}header p{flex:1 1 200px;font-weight:500}
 header button{padding-inline:12px}
 @media(max-width:520px){header{gap:8px}header p{flex-basis:150px}header button{flex:1 1 30%;padding-inline:2px;font-size:14px;font-stretch:80%;white-space:nowrap}}
-#board{position:relative;aspect-ratio:1;width:100%;display:grid;grid-template:1.9fr repeat(9,minmax(0,1fr)) 1.9fr/1.9fr repeat(9,minmax(0,1fr)) 1.9fr;gap:2px;background:var(--ink);border:clamp(4px,1vw,8px) solid var(--ink);border-radius:12px;color:#fff;transform-style:preserve-3d;transform-origin:50% 50%;transform:scale(var(--sc,1)) rotateX(var(--a)) rotateZ(var(--r,0deg));margin-top:calc(-.32%*var(--an));margin-bottom:calc(26px - .2%*var(--an));transition:transform .35s cubic-bezier(.3,.8,.3,1);touch-action:pan-y}
+#board{position:relative;aspect-ratio:1;width:100%;display:grid;grid-template:1.65fr repeat(9,minmax(0,1fr)) 1.65fr/1.65fr repeat(9,minmax(0,1fr)) 1.65fr;gap:2px;background:var(--ink);border:clamp(4px,1vw,8px) solid var(--ink);border-radius:12px;color:#fff;transform-style:preserve-3d;transform-origin:50% 50%;transform:scale(var(--sc,1)) rotateX(var(--a)) rotateZ(var(--r,0deg));margin-top:calc(-.32%*var(--an));margin-bottom:calc(26px - .2%*var(--an));transition:transform .35s cubic-bezier(.3,.8,.3,1);touch-action:pan-y}
 .t{container-type:size;all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:grid;place-items:center;background:var(--c);color:var(--f,#fff);container-type:size;min-width:0;min-height:0}
 .t:focus-visible{outline:3px solid #1463ff;z-index:3}
 .t>div{position:absolute;left:50%;top:50%;width:100cqw;height:100cqh;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 3px 4px}
@@ -176,8 +176,8 @@ input,select{border:2px solid var(--ink);border-radius:0}
 /* Toate căsuțele au aceeași alcătuire: număr sus, desen, nume centrat, preț pe două rânduri jos */
 .t .ft{display:none}
 @container (min-width:46px) and (min-height:46px){
-.t .ft{display:flex;flex-direction:column;justify-content:center;flex:none;height:calc(24px*var(--z,1));align-self:stretch}
-.t svg{width:calc(20px*var(--z,1));height:calc(20px*var(--z,1));margin:calc(3px*var(--z,1)) 0 0}
+.t .ft{display:flex;flex-direction:column;justify-content:center;flex:none;height:calc(22px*var(--z,1));align-self:stretch}
+.t svg{width:calc(17px*var(--z,1));height:calc(17px*var(--z,1));margin:calc(2px*var(--z,1)) 0 0}
 .t.c svg{width:calc(30px*var(--z,1));height:calc(30px*var(--z,1))}
 .t.own svg{width:calc(17px*var(--z,1));height:calc(17px*var(--z,1));visibility:hidden}
 .t.own p{font-size:calc(8.6px*var(--z,1))}
@@ -936,7 +936,7 @@ $('#snd').onclick=()=>sound(!snd);
 $('#fast').onclick=()=>{fast=!fast;save();draw()};
 // Camera: rotirea tablei și unghiul de înclinare, ținute minte pe dispozitiv
 // textul căsuțelor crește odată cu tabla
-new ResizeObserver(e=>{const w=e[0].contentRect.width;$('#board').style.setProperty('--z',Math.max(.78,Math.min(2.6,w/860)).toFixed(3))}).observe($('#board'));
+new ResizeObserver(e=>{const w=e[0].contentRect.width;$('#board').style.setProperty('--z',Math.max(.78,Math.min(2.6,w/900)).toFixed(3))}).observe($('#board'));
 const CAM={a:0,r:0,z:1},camDef=()=>matchMedia('(max-width:700px)').matches?13:20;
 function cam(save){const w=$('#bw'),B=$('#board'),t=CAM.r*Math.PI/180,sx=Math.sin(t),cy=Math.cos(t);CAM.a=Math.max(0,Math.min(58,CAM.a));CAM.z=Math.max(.5,Math.min(2.4,CAM.z||1));if(Math.abs(CAM.z-1)<.03)CAM.z=1;
  {const bd=document.body,zm=CAM.z>1;if(!bd.classList.contains('zoom')&&!B.style.width)cam.base=B.offsetWidth||cam.base||800;bd.classList.toggle('zoom',zm);B.style.width=CAM.z===1?'':zm?Math.round(cam.base*CAM.z)+'px':CAM.z*100+'%'}
