@@ -89,7 +89,8 @@ function act(r, me, b) {
     if (me !== G.turn) return { err: 'Nu e rândul tău.' };
     if (a === 'roll') { if (G.phase === 'roll') { E.roll(G); r.rid++; } }
     else if (a === 'end') E.endTurn(G);
-    else if (a === 'agent') E.agent(G);
+    else if (a === 'exit') E.exit(G);
+    else if (a.startsWith('up:')) E.upgrade(G, +a.slice(3));
     else if (a === 'dep') E.deposit(G, amt);
     else if (a === 'out') E.takeOut(G, amt);
     else if (a === 'offer') { if (!(t >= 0 && t < 40) || !E.offer(G, t, op)) return { err: 'Nu ai destui bani pentru oferta asta.' }; }

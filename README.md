@@ -1,6 +1,6 @@
 # La cheie online
 
-Jocul „La cheie, jocul primei case, ediția 2027”, cu camere online.
+Jocul „La cheie, jocul antreprenorilor, ediția 2027”, cu camere online.
 
 - `server.js`: serverul. Ține camerele în memorie și aplică regulile din `engine.js`. Nu are dependențe.
 - `public/index.html`: pagina jocului. Merge și singură, fără server, pentru joc pe același ecran.

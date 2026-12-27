@@ -1,104 +1,108 @@
 // Regulile jocului, fără interfață. Starea G este JSON simplu, deci se poate salva oricând.
-const R = { start: 60000, pay: 60000, payOn: 90000, home: 480000, down: 75000, rate: 25000, rates: 20, int: 5, fee: 5, online: 15, agent: 10000, reserve: 50000 };
+const R = { start: 100000, pay: 60000, payOn: 90000, int: 5, fee: 5, online: 15, prof: 100, vm: 20, exit: 2000000 };
+// Fiecare firmă crește în două trepte, pe ideea ei de business (u: numele treptelor, s: domeniul).
+// Cu ambele firme de aceeași culoare ai o multinațională: tarif dublu.
+const TOP = 2, lvName = (t, l) => l ? T[t].u[l - 1] : 'La început';
+const MULT = [1, 2.5, 6], UPC = [.75, 1.5];
 
-const ITEMS = [
-  { id: 'kit', n: 'Bucătărie', c: 30000 },
-  { id: 'liv', n: 'Mobilă de living', c: 25000 },
-  { id: 'lap', n: 'Laptop', c: 6000 },
-  { id: 'was', n: 'Mașină de spălat', c: 4000 },
-  { id: 'rob', n: 'Robot de aspirat', c: 3000 },
-  { id: 'esp', n: 'Espressor', c: 3000 }
+const ITEMS = [ // competențele de antreprenor: se învață la curs sau online
+  { id: 'ech', n: 'Echipă', c: 45000 },
+  { id: 'mkt', n: 'Marketing', c: 35000 },
+  { id: 'van', n: 'Vânzări', c: 6000 },
+  { id: 'fin', n: 'Finanțe', c: 3000 },
+  { id: 'jur', n: 'Contracte', c: 3000 },
+  { id: 'neg', n: 'Negociere', c: 2500 }
 ];
 
-// k: tipul căsuței; g: perechea; c: preț sau cost; r: tarif
+// k: tipul căsuței; g: perechea; c: preț sau cost; r: tarif; s: domeniul; u: treptele de creștere
 const T = [
-  { k: 'start', n: 'Start: ziua de salariu', i: 'flag', d: 'Treci pe aici și iei 60.000 lei. Te oprești fix aici și iei 90.000 lei, cu tot cu primă.' },
-  { k: 'biz', g: 0, n: 'Plimbări cu barca la Tulcea', i: 'boat', c: 16000, r: 4000 },
+  { k: 'start', n: 'Start: bilanțul anual', i: 'flag', d: 'O tură de tablă e un an. Treci pe aici și încasezi 60.000 lei din contracte, plus profitul firmelor tale. Te oprești fix aici și încasezi 90.000 lei.' },
+  { k: 'biz', g: 0, n: 'Plimbări cu barca la Tulcea', i: 'boat', c: 32000, r: 4800, s: 'agrement', u: ['A doua barcă', 'Flotă de bărci'] },
   { k: 'bank', n: 'Dobânda', i: 'pct', d: 'Primești pe loc 5% din banii aflați în depozit.' },
-  { k: 'biz', g: 0, n: 'Pensiune la Sfântu Gheorghe', i: 'bed', c: 18000, r: 4500 },
-  { k: 'cost', n: 'Factura la curent', i: 'bolt', c: 6000, d: 'Aerul condiționat a mers toată vara. Contorul la fel.' },
+  { k: 'biz', g: 0, n: 'Pensiune la Sfântu Gheorghe', i: 'bed', c: 36000, r: 5400, s: 'turism', u: ['Încă patru camere', 'Pensiune cu restaurant'] },
+  { k: 'cost', n: 'Utilități la sediu', i: 'bolt', c: 5000, d: 'Curent, gaze, internet. Vin în fiecare lună, cu sau fără clienți.' },
   { k: 'loz', n: 'Loz în plic', i: 'ticket', d: 'Tragi un loz și faci ce scrie pe el.' },
-  { k: 'biz', g: 1, n: 'Librărie la Iași', i: 'book', c: 20000, r: 5000 },
-  { k: 'cost', n: 'Abonament la sală', i: 'gym', c: 3000, d: 'Plătit pe tot anul. Folosit în ianuarie.' },
-  { k: 'biz', g: 1, n: 'Ceainărie în Copou', i: 'tea', c: 22000, r: 5500 },
-  { k: 'home', n: 'Vizionare de apartament', i: 'key', d: 'De aici îți poți cumpăra locuința, cu banii jos sau în rate.' },
+  { k: 'biz', g: 1, n: 'Librărie la Iași', i: 'book', c: 40000, r: 6000, s: 'comerț', u: ['Colț de cafea și evenimente', 'A doua librărie'] },
+  { k: 'cost', n: 'Abonamente la programe', i: 'gym', c: 2500, d: 'Facturare, e-mail, stocare. Fiecare puțin, toate la un loc mult.' },
+  { k: 'biz', g: 1, n: 'Ceainărie în Copou', i: 'tea', c: 44000, r: 6600, s: 'horeca', u: ['Terasă în grădină', 'A doua ceainărie'] },
+  { k: 'gain', n: 'Incubator de afaceri', i: 'key', c: 10000, d: 'Ai fost acceptat în program și primești o bursă de pornire.' },
   { k: 'train', n: 'Tren oprit în câmp', i: 'train', d: 'Întârziere estimată: da. Stai o tură.' },
-  { k: 'shop', n: 'Magazin de mobilă și electrocasnice', i: 'shopfurn', d: 'Cumperi la preț întreg, fără transport. Trebuie să ai deja locuință.' },
-  { k: 'biz', g: 2, n: 'Căsuță la târgul din Craiova', i: 'hut', c: 24000, r: 6000 },
-  { k: 'cost', n: 'Seară la teatru', i: 'mask', c: 2000, d: 'Două bilete, program de sală și un covrig în pauză.' },
-  { k: 'biz', g: 2, n: 'Atelier de ceramică la Horezu', i: 'pot', c: 26000, r: 6500 },
+  { k: 'shop', n: 'Școală de business', i: 'shopfurn', d: 'Înveți o competență de antreprenor la prețul de curs.' },
+  { k: 'biz', g: 2, n: 'Căsuță la târgul din Craiova', i: 'hut', c: 48000, r: 7200, s: 'comerț', u: ['Trei căsuțe la târg', 'Magazin în centru'] },
+  { k: 'cost', n: 'Site și găzduire', i: 'mask', c: 1500, d: 'Domeniul expiră exact când ai mai mult de lucru.' },
+  { k: 'biz', g: 2, n: 'Atelier de ceramică la Horezu', i: 'pot', c: 52000, r: 7800, s: 'meșteșug', u: ['Al doilea cuptor', 'Magazin online și export'] },
   { k: 'loz', n: 'Loz în plic', i: 'ticket', d: 'Tragi un loz și faci ce scrie pe el.' },
-  { k: 'biz', g: 3, n: 'Biciclete de închiriat pe Bega', i: 'bike', c: 28000, r: 7000 },
+  { k: 'biz', g: 3, n: 'Biciclete de închiriat pe Bega', i: 'bike', c: 56000, r: 8400, s: 'agrement', u: ['Încă douăzeci de biciclete', 'Stații în tot orașul'] },
   { k: 'tax', n: 'Declarația unică', i: 'doc', d: 'Plătești 10% din banii din cont. Depozitul nu se atinge.' },
-  { k: 'biz', g: 3, n: 'Terasă la Timișoara', i: 'terrace', c: 30000, r: 7500 },
-  { k: 'home', n: 'Târg imobiliar', i: 'key', d: 'De aici îți poți cumpăra locuința, cu banii jos sau în rate.' },
-  { k: 'gain', n: 'Vouchere de vacanță', i: 'sun', c: 8000, d: 'Au venit la timp. Le primești pe toate.' },
-  { k: 'biz', g: 4, n: 'Atelier de lemn la Bârsana', i: 'wood', c: 32000, r: 8000 },
-  { k: 'cost', n: 'Vizită la dentist', i: 'tooth', c: 7000, d: 'Era doar un control.' },
-  { k: 'biz', g: 4, n: 'Pensiune la Breb', i: 'bed', c: 34000, r: 8500 },
+  { k: 'biz', g: 3, n: 'Terasă la Timișoara', i: 'terrace', c: 60000, r: 9000, s: 'horeca', u: ['Mai multe mese', 'Terasă acoperită cu bucătărie'] },
+  { k: 'cost', n: 'Chiria sediului', i: 'key', c: 8000, d: 'Proprietarul a mărit-o iar, „după inflație”.' },
+  { k: 'gain', n: 'Client mulțumit', i: 'sun', c: 5000, d: 'Te recomandă mai departe și revine cu o comandă.' },
+  { k: 'biz', g: 4, n: 'Atelier de lemn la Bârsana', i: 'wood', c: 64000, r: 9600, s: 'meșteșug', u: ['Utilaje noi', 'Atelier cu zece angajați'] },
+  { k: 'cost', n: 'Reparații neprevăzute', i: 'tooth', c: 4500, d: 'Ce se poate strica se strică în plin sezon.' },
+  { k: 'biz', g: 4, n: 'Pensiune la Breb', i: 'bed', c: 68000, r: 10200, s: 'turism', u: ['Încă o casă de oaspeți', 'Sat de vacanță'] },
   { k: 'loz', n: 'Loz în plic', i: 'ticket', d: 'Tragi un loz și faci ce scrie pe el.' },
-  { k: 'gain', n: 'Proiect cu fonduri europene', i: 'star', c: 10000, d: 'Aprobat din a treia depunere.' },
-  { k: 'biz', g: 5, n: 'Cafenea la Brașov', i: 'coffee', c: 36000, r: 9000 },
-  { k: 'cost', n: 'Revizia mașinii', i: 'car', c: 8000, d: 'Și dacă tot ați venit, ar mai fi ceva la frâne.' },
-  { k: 'biz', g: 5, n: 'Căsuțe în copac la Zărnești', i: 'treehouse', c: 38000, r: 9500 },
-  { k: 'home', n: 'Bloc nou, ultimele apartamente', i: 'key', d: 'De aici îți poți cumpăra locuința, cu banii jos sau în rate.' },
-  { k: 'desk', n: 'Dosar incomplet', i: 'folder', c: 5000, d: 'Mai lipsește o copie. Plătești 5.000 lei cuiva care se pricepe sau stai o tură la coadă.' },
-  { k: 'biz', g: 6, n: 'Studio de jocuri la Cluj', i: 'pad', c: 42000, r: 10500 },
+  { k: 'gain', n: 'Proiect cu fonduri europene', i: 'star', c: 25000, d: 'Aprobat din a treia depunere.' },
+  { k: 'biz', g: 5, n: 'Cafenea la Brașov', i: 'coffee', c: 72000, r: 10800, s: 'horeca', u: ['Prăjitorie proprie', 'A doua cafenea'] },
+  { k: 'cost', n: 'Mașina firmei', i: 'car', c: 4500, d: 'Revizie, asigurare și, dacă tot ați venit, ceva la frâne.' },
+  { k: 'biz', g: 5, n: 'Căsuțe în copac la Zărnești', i: 'treehouse', c: 76000, r: 11400, s: 'turism', u: ['Încă trei căsuțe', 'Parc de aventură'] },
+  { k: 'gain', n: 'Investitor providențial', i: 'key', c: 20000, d: 'Cineva crede în ideea ta și pune bani.' },
+  { k: 'desk', n: 'Dosar incomplet', i: 'folder', c: 2000, d: 'Mai lipsește o copie. Plătești 2.000 lei unui contabil care se pricepe sau stai o tură la coadă.' },
+  { k: 'biz', g: 6, n: 'Studio de jocuri la Cluj', i: 'pad', c: 84000, r: 12600, s: 'IT', u: ['Echipă de zece oameni', 'Al doilea joc lansat'] },
   { k: 'loz', n: 'Loz în plic', i: 'ticket', d: 'Tragi un loz și faci ce scrie pe el.' },
-  { k: 'shop', n: 'Reduceri de sezon', i: 'sale', d: 'Cumperi la preț întreg, fără transport. Trebuie să ai deja locuință.' },
-  { k: 'biz', g: 6, n: 'Rulotă cu mâncare la Cluj', i: 'truck', c: 45000, r: 11000 },
-  { k: 'cost', n: 'Invitație la nuntă', i: 'ring', c: 10000, d: 'Vă așteptăm cu drag, împreună cu familia.' },
-  { k: 'cost', n: 'Weekend la Sibiu', i: 'tower', c: 4000, d: 'Muzeul din Dumbravă, turnul și o plăcintă.' },
-  { k: 'biz', g: 7, n: 'Bistro în centrul Bucureștiului', i: 'bistro', c: 50000, r: 12500 },
-  { k: 'biz', g: 7, n: 'Birouri de închiriat la București', i: 'desk', c: 56000, r: 14000 },
-  { k: 'home', n: 'Anunț direct de la proprietar', i: 'key', d: 'De aici îți poți cumpăra locuința, cu banii jos sau în rate.' }
+  { k: 'shop', n: 'Conferință de antreprenoriat', i: 'sale', d: 'Înveți o competență de antreprenor la prețul de curs.' },
+  { k: 'biz', g: 6, n: 'Rulotă cu mâncare la Cluj', i: 'truck', c: 90000, r: 13500, s: 'horeca', u: ['A doua rulotă', 'Bucătărie centrală și trei rulote'] },
+  { k: 'cost', n: 'Ieșire cu echipa', i: 'ring', c: 6000, d: 'Două zile la munte. Luni toată lumea vine cu chef de lucru.' },
+  { k: 'cost', n: 'Târg la Sibiu', i: 'tower', c: 2500, d: 'Stand, drum și cazare. Pleci cu o listă de contacte.' },
+  { k: 'biz', g: 7, n: 'Bistro în centrul Bucureștiului', i: 'bistro', c: 100000, r: 15000, s: 'horeca', u: ['Salon la etaj', 'Al doilea bistro'] },
+  { k: 'biz', g: 7, n: 'Birouri de închiriat la București', i: 'desk', c: 112000, r: 16800, s: 'imobiliare', u: ['Încă un etaj', 'Clădire de birouri'] },
+  { k: 'cost', n: 'Campanie de reclamă', i: 'key', c: 6000, d: 'Jumătate din buget merge. Nu se știe care jumătate.' }
 ];
 
 // m: bani; g: mergi la; f: înainte; a: primești de la fiecare; e: plătești fiecăruia;
 // q: pierzi % din cont; o: obiect; s: stai o tură; b: bani pe afacere
 const L = [
-  { t: 'Ai vândut pe internet tot ce era pe balcon.', m: 4000 },
-  { t: 'Prima de Paște a venit la timp.', m: 6000 },
-  { t: 'Filmulețul cu pisica ta a prins la public.', m: 7000 },
-  { t: 'Bunica ți-a strecurat ceva în buzunar.', m: 2000 },
-  { t: 'Ai câștigat concursul de zacuscă al blocului.', m: 3000 },
-  { t: 'Primești banii înapoi la impozit.', m: 5000 },
-  { t: 'Ai ținut un curs plătit despre cum se scrie un CV.', m: 5000 },
-  { t: 'Mărire de salariu, cu efect retroactiv.', m: 10000 },
-  { t: 'Ai reciclat atâtea sticle încât s-a strâns o sumă.', m: 1500 },
-  { t: 'Panourile solare de pe bloc au produs mai mult decât ați consumat.', m: 4000 },
-  { t: 'Ai găsit bani în geaca de iarnă.', m: 500 },
-  { t: 'Un client vechi și-a plătit factura.', m: 8000 },
-  { t: 'S-a spart o țeavă. La tine, spre vecinul de jos.', m: -6000 },
-  { t: 'Amendă de parcare. Pe trotuar, normal.', m: -1000 },
-  { t: 'Ți-ai scăpat telefonul în ciorbă.', m: -4000 },
-  { t: 'Fond de reparații: se schimbă liftul.', m: -5000 },
-  { t: 'Pisica are nevoie de dietă specială.', m: -2000 },
-  { t: 'Abonamente pe care uitaseși să le anulezi.', m: -2500 },
-  { t: 'Ai comandat mâncare în fiecare seară, o lună întreagă.', m: -3000 },
-  { t: 'Botezul nepotului.', m: -5000 },
-  { t: 'Ai dat un mesaj fals drept colet. Pierzi 20% din banii din cont. Depozitul e în siguranță.', q: 20 },
-  { t: 'Un „consultant” de pe internet ți-a promis câștig garantat. Pierzi 15% din banii din cont.', q: 15 },
-  { t: 'E ziua ta. Fiecare jucător îți dă 2.000 lei.', a: 2000 },
-  { t: 'Ai organizat grătarul. Fiecare jucător contribuie cu 1.000 lei.', a: 1000 },
-  { t: 'Ai pierdut pariul cu vecinii. Dai fiecărui jucător 1.000 lei.', e: 1000 },
-  { t: 'Faci cinste. Dai fiecărui jucător 1.500 lei.', e: 1500 },
-  { t: 'Ai câștigat la tombolă un laptop.', o: 'lap' },
-  { t: 'Părinții îți trimit un espressor. Și un borcan de murături.', o: 'esp' },
-  { t: 'Ai câștigat un robot de aspirat.', o: 'rob' },
-  { t: 'Nașii îți fac cadou o mașină de spălat.', o: 'was' },
-  { t: 'A apărut un anunț bun. Mergi la „Anunț direct de la proprietar”.', g: 39 },
-  { t: 'Te sună agentul imobiliar. Mergi la „Târg imobiliar”.', g: 19 },
-  { t: 'Au început reducerile. Mergi la „Reduceri de sezon”.', g: 33 },
-  { t: 'Ți-ai luat liber. Mergi la „Weekend la Sibiu”.', g: 36 },
+  { t: 'Ai vândut tot stocul vechi printr-o campanie reușită.', m: 4000 },
+  { t: 'Un client a plătit în avans pe tot anul.', m: 6000 },
+  { t: 'Un clip cu produsul tău a prins la public.', m: 7000 },
+  { t: 'Un prieten te recomandă unui client nou.', m: 2000 },
+  { t: 'Un client mare semnează pe tot anul. Primești 5.000 lei pentru fiecare firmă a ta.', b: 5000 },
+  { t: 'Ți s-a întors TVA-ul de recuperat.', m: 5000 },
+  { t: 'Ai ținut un atelier plătit despre cum ai pornit.', m: 5000 },
+  { t: 'Ai ridicat prețurile și clienții au rămas.', m: 10000 },
+  { t: 'Ai negociat mai bine cu furnizorii. Primești 2.000 lei pentru fiecare firmă a ta.', b: 2000 },
+  { t: 'Panourile solare de pe sediu au tăiat factura la curent.', m: 4000 },
+  { t: 'Ai găsit o factură veche, neîncasată. Clientul o plătește.', m: 1500 },
+  { t: 'Un client vechi și-a plătit, în sfârșit, datoria.', m: 8000 },
+  { t: 'S-a spart o țeavă la sediu.', m: -6000 },
+  { t: 'Amendă: ai uitat să afișezi programul la intrare.', m: -1000 },
+  { t: 'Laptopul a cedat fix înainte de termen.', m: -4000 },
+  { t: 'Ai schimbat programul de facturare. Datele vechi nu s-au mutat singure.', m: -5000 },
+  { t: 'Un client nu și-a plătit factura la timp. Plătești 3.000 lei pentru fiecare firmă a ta.', b: -3000 },
+  { t: 'Omul tău cel mai bun pleacă la concurență. Plătești 4.000 lei pentru fiecare firmă a ta.', b: -4000 },
+  { t: 'Ai plătit reclame care nu au adus niciun client.', m: -3000 },
+  { t: 'Cadouri de sărbători pentru clienți și echipă.', m: -5000 },
+  { t: 'Ai plătit o factură falsă, primită pe e-mail. Pierzi 20% din banii din cont. Depozitul e în siguranță.', q: 20 },
+  { t: 'Un „consultant” ți-a promis clienți garantați. Pierzi 15% din banii din cont.', q: 15 },
+  { t: 'Ai organizat o conferință. Fiecare jucător îți plătește biletul, 2.000 lei.', a: 2000 },
+  { t: 'Le-ai livrat tuturor la timp. Fiecare jucător îți plătește 1.000 lei.', a: 1000 },
+  { t: 'Ai pierdut un pariu cu ceilalți antreprenori. Dai fiecărui jucător 1.000 lei.', e: 1000 },
+  { t: 'Faci cinste după un an bun. Dai fiecărui jucător 1.500 lei.', e: 1500 },
+  { t: 'Ai câștigat o bursă la un curs de vânzări.', o: 'van' },
+  { t: 'Un avocat prieten îți pune contractele la punct.', o: 'jur' },
+  { t: 'Un antreprenor cu experiență te învață să negociezi.', o: 'neg' },
+  { t: 'Contabila ta îți face ordine în cifre și te învață să le citești.', o: 'fin' },
+  { t: 'Te-au invitat să vorbești. Mergi la „Conferință de antreprenoriat”.', g: 33 },
+  { t: 'Ai primit un loc la curs. Mergi la „Școală de business”.', g: 11 },
+  { t: 'Un investitor vrea să te cunoască. Mergi la „Investitor providențial”.', g: 29 },
+  { t: 'Ai stand rezervat. Mergi la „Târg la Sibiu”.', g: 36 },
   { t: 'Banca are o ofertă bună. Mergi la „Dobânda”.', g: 2 },
-  { t: 'A venit salariul mai devreme. Mergi la „Start”.', g: 0 },
+  { t: 'Anul s-a încheiat mai devreme. Mergi la „Start”.', g: 0 },
   { t: 'Ai prins undă verde. Mergi 3 căsuțe înainte.', f: 3 },
   { t: 'Autostrada e, în sfârșit, gata. Mergi 5 căsuțe înainte.', f: 5 },
-  { t: 'Răceală de sezon. Stai o tură.', s: 1 },
-  { t: 'Aștepți curierul „între 9 și 18”. Stai o tură.', s: 1 },
-  { t: 'Sezon turistic bun. Primești 3.000 lei pentru fiecare afacere a ta.', b: 3000 },
-  { t: 'Se schimbă casele de marcat. Plătești 2.000 lei pentru fiecare afacere a ta.', b: -2000 }
+  { t: 'Ai muncit prea mult și te-a ajuns oboseala. Stai o tură.', s: 1 },
+  { t: 'Aștepți un aviz „în 30 de zile”. Stai o tură.', s: 1 },
+  { t: 'Sezon bun. Primești 3.000 lei pentru fiecare firmă a ta.', b: 3000 },
+  { t: 'Crește salariul minim. Plătești 2.000 lei pentru fiecare firmă a ta.', b: -2000 }
 ];
 
 const lei = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.') + ' lei';
@@ -107,9 +111,9 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.f
 
 function newGame(seats, short) {
   return {
-    v: 2, max: short ? 12 : 0, turn: 0, phase: 'roll', dice: [3, 4], left: 0, again: 0, ask: null, note: '', win: null, rounds: 0,
-    own: {}, deck: shuffle(L.map((_, i) => i)), log: [],
-    p: seats.map(s => ({ n: s.n, bot: !!s.bot, tk: s.tk, c: R.start, d: 0, pos: 0, home: false, loan: 0, it: [], skip: 0, out: false, st: { rp: 0, rg: 0, lz: 0 } }))
+    v: 4, max: short ? 12 : 0, turn: 0, phase: 'roll', dice: [3, 4], left: 0, again: 0, ask: null, note: '', win: null, rounds: 0,
+    own: {}, lv: {}, up: 0, deck: shuffle(L.map((_, i) => i)), log: [],
+    p: seats.map(s => ({ n: s.n, bot: !!s.bot, tk: s.tk, c: R.start, d: 0, pos: 0, it: [], skip: 0, out: false, st: { rp: 0, rg: 0, lz: 0 } }))
   };
 }
 const cur = G => G.p[G.turn];
@@ -119,9 +123,15 @@ const spend = p => p.c + Math.floor(p.d * (100 - R.fee) / 100);
 const owned = (G, i) => Object.keys(G.own).filter(t => G.own[t] === i).map(Number);
 const pairOf = t => T.findIndex((x, i) => x.k === 'biz' && x.g === T[t].g && i !== t);
 const hasPair = (G, t) => G.own[t] !== undefined && G.own[pairOf(t)] === G.own[t];
-const rent = (G, t) => T[t].r * (hasPair(G, t) ? 2 : 1);
+const lvl = (G, t) => G.lv[t] || 0;
+const upCost = (G, t) => lvl(G, t) < TOP ? Math.round(T[t].c * UPC[lvl(G, t)] / 500) * 500 : 0;
+const worth = (G, t) => { let s = T[t].c; for (let l = 0; l < lvl(G, t); l++) s += Math.round(T[t].c * UPC[l] / 500) * 500; return s; }; // cât s-a investit
+const rent = (G, t) => r100(T[t].r * MULT[lvl(G, t)] * (hasPair(G, t) ? 2 : 1));
+const value = (G, t) => rent(G, t) * R.vm; // evaluarea firmei: de douăzeci de ori tariful
+const profit = (G, i) => r100(owned(G, i).reduce((s, t) => s + rent(G, t), 0) * R.prof / 100); // profitul pe un an, plătit de bancă la Start
+const valuation = (G, i) => owned(G, i).reduce((s, t) => s + value(G, t), 0);
 const itemPrice = (it, online) => online ? r100(it.c * (100 + R.online) / 100) : it.c;
-const ready = p => p.home && p.it.length === ITEMS.length && p.c + p.d >= R.reserve;
+const canExit = (G, i) => { const p = G.p[i]; return p.it.length === ITEMS.length && owned(G, i).some(t => lvl(G, t) === TOP) && valuation(G, i) >= R.exit; };
 
 function withdraw(p, net) { // scoate din depozit suma netă cerută; taxa este de 5%
   const gross = Math.min(p.d, Math.ceil(net * 100 / (100 - R.fee) / 100) * 100);
@@ -132,16 +142,16 @@ function pay(G, i, amt, to) {
   const p = G.p[i];
   if (p.c < amt && p.d > 0) { withdraw(p, amt - p.c); G.log.unshift(`${p.n} scoate bani din depozit ca să plătească.`); }
   while (p.c < amt) {
-    const b = owned(G, i).sort((a, z) => T[a].c - T[z].c)[0];
+    const b = owned(G, i).sort((a, z) => worth(G, a) - worth(G, z))[0];
     if (b === undefined) break;
-    delete G.own[b]; p.c += T[b].c / 2;
-    G.log.unshift(`${p.n} vinde băncii „${T[b].n}” la jumătate de preț.`);
+    p.c += worth(G, b) / 2; delete G.own[b]; delete G.lv[b];
+    G.log.unshift(`${p.n} vinde băncii „${T[b].n}” la jumătate din cât a investit.`);
   }
   const paid = Math.min(p.c, amt);
   p.c -= paid;
   if (to !== undefined) G.p[to].c += paid;
   if (paid < amt) {
-    p.out = true; p.home = false; p.loan = 0; p.it = []; p.d = 0;
+    p.out = true; p.it = []; p.d = 0;
     say(G, `${p.n} a rămas fără bani și iese din joc.`);
     const a = alive(G);
     if (a.length === 1) { G.win = G.p.indexOf(a[0]); G.phase = 'over'; G.ask = null; }
@@ -157,9 +167,9 @@ function interest(G, p) {
 function payday(G, exact) {
   const p = cur(G), sum = exact ? R.payOn : R.pay, d = [sum];
   p.c += sum;
-  let s = `${p.n} ia salariul: ${lei(sum)}.`;
+  let s = `${p.n} încheie anul: ${lei(sum)} din contracte.`;
+  const pf = profit(G, G.turn); if (pf) { p.c += pf; p.st.pf = (p.st.pf || 0) + pf; s += ` Profitul firmelor: ${lei(pf)}.`; d.push(pf); }
   const x = interest(G, p); if (x) s += ` Dobândă: ${lei(x)}.`;
-  if (p.loan > 0) { const q = Math.min(R.rate, p.loan); p.loan -= q; pay(G, G.turn, q); s += ` Rata: ${lei(q)}.`; d.push(-q); }
   say(G, s, d);
 }
 function roll(G) {
@@ -181,7 +191,7 @@ function land(G) {
   if (t.k === 'biz') {
     const o = G.own[p.pos];
     if (o === undefined) { G.ask = { k: 'biz' }; G.phase = 'ask'; }
-    else if (o === i) say(G, `${p.n} trece pe la propria afacere: „${t.n}”.`);
+    else if (o === i) say(G, `${p.n} trece pe la propria firmă: „${t.n}”.`);
     else { const x = rent(G, p.pos); p.st.rp += x; G.p[o].st.rg += x; if (pay(G, i, x, o)) say(G, `${p.n} îi plătește lui ${G.p[o].n} ${lei(x)} la „${t.n}”.`); }
   } else if (t.k === 'cost') { if (pay(G, i, t.c)) say(G, `${p.n} plătește ${lei(t.c)}: ${t.n}.`); }
   else if (t.k === 'gain') { p.c += t.c; say(G, `${p.n} primește ${lei(t.c)}: ${t.n}.`); }
@@ -192,31 +202,35 @@ function land(G) {
   else if (t.k === 'loz') {
     if (!G.deck.length) G.deck = shuffle(L.map((_, j) => j));
     G.ask = { k: 'loz', i: G.deck.pop() }; G.phase = 'ask';
-  } else if (t.k === 'home') {
-    if (p.home) say(G, `${p.n} se uită la prețuri și se bucură că are deja casă.`);
-    else if (spend(p) < R.down) say(G, `${p.n} nu are încă avansul de ${lei(R.down)}.`);
-    else { G.ask = { k: 'home' }; G.phase = 'ask'; }
   } else if (t.k === 'shop') {
-    if (!p.home) say(G, `${p.n} se uită la vitrine. Întâi îi trebuie o locuință.`);
-    else if (p.it.length === ITEMS.length) say(G, `${p.n} are deja tot ce îi trebuie în casă.`);
+    if (p.it.length === ITEMS.length) say(G, `${p.n} are deja toate competențele și stă de vorbă cu lumea.`);
     else { G.ask = { k: 'shop' }; G.phase = 'ask'; }
   }
 }
 function buyItem(G, id, online) {
   const p = cur(G), it = ITEMS.find(x => x.id === id); if (!it) return false; const c = itemPrice(it, online);
-  if (!p.home || p.it.includes(id) || spend(p) < c) return false;
+  if (p.it.includes(id) || spend(p) < c) return false;
   if (online ? !free(G) : !(G.ask && G.ask.k === 'shop')) return false;
   pay(G, G.turn, c); p.it.push(id);
-  say(G, `${p.n} cumpără ${online ? 'online' : 'din magazin'}: ${it.n}, ${lei(c)}.`);
+  say(G, `${p.n} învață ${online ? 'online' : 'la curs'}: ${it.n.toLowerCase()}, ${lei(c)}.`);
   return true;
 }
 const free = G => (G.phase === 'roll' || G.phase === 'end') && !cur(G).out;
 
-function agent(G) { // cumpără în rate de oriunde, contra comision
-  const p = cur(G);
-  if (!free(G) || p.home || spend(p) < R.down + R.agent) return false;
-  pay(G, G.turn, R.down + R.agent); p.home = true; p.loan = R.rate * R.rates;
-  say(G, `${p.n} plătește agentul și avansul și primește cheile!`);
+function upgrade(G, t) { // o treaptă de creștere pe turul tău
+  if (!free(G) || G.up || !T[t] || G.own[t] !== G.turn) return false;
+  const p = cur(G), c = upCost(G, t);
+  if (!c || spend(p) < c) return false;
+  pay(G, G.turn, c); G.lv[t] = lvl(G, t) + 1; G.up = 1;
+  say(G, `${p.n} investește ${lei(c)} la „${T[t].n}”: ${T[t].u[G.lv[t] - 1].toLowerCase()}.`);
+  return true;
+}
+function exit(G) { // vinzi toate firmele la evaluare și câștigi
+  const i = G.turn, p = cur(G);
+  if (!free(G) || !canExit(G, i)) return false;
+  const v = valuation(G, i);
+  p.c += v; p.st.ex = v; G.win = i; G.phase = 'over'; G.ask = null;
+  say(G, `${p.n} face exit: își vinde toate firmele cu ${lei(v)} și câștigă!`);
   return true;
 }
 
@@ -232,15 +246,11 @@ function choose(G, v) {
   G.ask = null; G.phase = 'end';
   if (a.k === 'biz') {
     const t = T[p.pos];
-    if (v === 'buy' && spend(p) >= t.c) { pay(G, i, t.c); G.own[p.pos] = i; say(G, `${p.n} cumpără „${t.n}” cu ${lei(t.c)}.`); }
+    if (v === 'buy' && spend(p) >= t.c) { pay(G, i, t.c); G.own[p.pos] = i; say(G, `${p.n} cumpără „${t.n}” cu ${lei(t.c)}.` + (hasPair(G, p.pos) ? ' Are acum o multinațională: tarif dublu la amândouă.' : '')); }
     else say(G, `${p.n} nu cumpără „${t.n}”.`);
   } else if (a.k === 'desk') {
     if (v === 'pay' && spend(p) >= T[30].c) { pay(G, i, T[30].c); say(G, `${p.n} plătește ${lei(T[30].c)} și scapă de coadă.`); }
     else { p.skip = 1; G.again = 0; say(G, `${p.n} stă o tură la coadă.`); }
-  } else if (a.k === 'home') {
-    if (v === 'cash' && spend(p) >= R.home) { pay(G, i, R.home); p.home = true; say(G, `${p.n} își cumpără locuința cu banii jos!`); }
-    else if (v === 'credit') { pay(G, i, R.down); p.home = true; p.loan = R.rate * R.rates; say(G, `${p.n} plătește avansul și primește cheile!`); }
-    else say(G, `${p.n} mai așteaptă cu locuința.`);
   } else if (a.k === 'loz') card(G, L[a.i]);
 }
 function card(G, c) {
@@ -266,8 +276,8 @@ function card(G, c) {
   if (c.f) { G.left = c.f; G.phase = 'move'; }
   if (c.g !== undefined) { G.left = (c.g - p.pos + 40) % 40; G.phase = 'move'; }
 }
-// Punctele din partida scurtă: locuința 5, fiecare obiect 1, fiecare pereche de afaceri 2
-const score = (G, i) => (G.p[i].home ? 5 : 0) + G.p[i].it.length + owned(G, i).filter(t => hasPair(G, t)).length;
+// Punctele din partida scurtă: fiecare competență 1, plus un punct la fiecare 50.000 lei din evaluarea firmelor
+const score = (G, i) => G.p[i].it.length + Math.floor(valuation(G, i) / 50000);
 function finish(G) {
   const r = G.p.map((p, i) => ({ p, i, s: score(G, i) })).filter(x => !x.p.out).sort((a, b) => b.s - a.s || b.p.c + b.p.d - a.p.c - a.p.d)[0];
   G.win = r.i; G.phase = 'over'; G.ask = null;
@@ -279,13 +289,13 @@ function sell(G, t, amt) {
   const o = G.own[t], p = cur(G);
   if (o === undefined || spend(p) < amt) return;
   pay(G, G.turn, amt, o); G.own[t] = G.turn;
-  say(G, `${G.p[o].n} îi vinde lui ${p.n} „${T[t].n}” cu ${lei(amt)}.`);
+  say(G, `${G.p[o].n} îi vinde lui ${p.n} „${T[t].n}” cu ${lei(amt)}.` + (hasPair(G, t) ? ` ${p.n} are acum o multinațională.` : ''));
 }
 function offer(G, t, amt) {
   const p = cur(G), o = G.own[t];
   if (!free(G) || o === undefined || o === G.turn || !(amt > 0) || spend(p) < amt) return false;
   if (G.p[o].bot) {
-    if (amt >= T[t].c * (hasPair(G, t) ? 3 : 1.6)) sell(G, t, amt);
+    if (amt >= Math.max(worth(G, t), value(G, t)) * (hasPair(G, t) ? 2.5 : 1.6)) sell(G, t, amt);
     else say(G, `${G.p[o].n} refuză ${lei(amt)} pentru „${T[t].n}”. Vrea mai mult.`);
   } else { G.ask = { k: 'offer', t, amt, back: G.phase }; G.phase = 'ask'; }
   return true;
@@ -293,8 +303,7 @@ function offer(G, t, amt) {
 function endTurn(G) {
   if (G.phase !== 'end') return;
   const p = cur(G);
-  if (!p.out && ready(p)) { G.win = G.turn; G.phase = 'over'; say(G, `${p.n} câștigă!`); return; }
-  G.phase = 'roll'; G.note = '';
+  G.phase = 'roll'; G.note = ''; G.up = 0;
   if (G.again && !p.out) return;
   G.again = 0;
   for (;;) {
@@ -308,21 +317,24 @@ function endTurn(G) {
 }
 // O singură decizie a calculatorului
 function bot(G) {
-  const p = cur(G), a = G.ask, done = p.it.length === ITEMS.length;
+  const p = cur(G), a = G.ask, done = p.it.length === ITEMS.length, n = owned(G, G.turn).length;
   if (G.phase === 'ask') {
-    if (a.k === 'biz') return choose(G, p.c - T[p.pos].c >= (p.home ? 30000 : 20000) && !(p.home && done) ? 'buy' : 'no');
+    if (a.k === 'biz') return choose(G, spend(p) - T[p.pos].c >= (n ? 30000 : 10000) ? 'buy' : 'no');
     if (a.k === 'desk') return choose(G, p.c > 25000 ? 'pay' : 'wait');
-    if (a.k === 'home') return choose(G, spend(p) >= R.home + 40000 ? 'cash' : 'credit');
     if (a.k === 'shop') { const it = ITEMS.find(x => !p.it.includes(x.id) && spend(p) - x.c >= 12000); if (!it || !buyItem(G, it.id)) choose(G, 'done'); return; }
     return choose(G, 'ok');
   }
-  if (G.phase === 'end' && !p.home && spend(p) >= R.down + R.agent + 10000 && agent(G)) return;
-  if (G.phase === 'end' && p.home && !done) {
+  if (G.phase === 'end' && canExit(G, G.turn)) return exit(G);
+  if (G.phase === 'end' && n && !done) {
     const it = ITEMS.find(x => !p.it.includes(x.id) && spend(p) - itemPrice(x, 1) >= 30000);
     if (it && buyItem(G, it.id, true)) return;
   }
-  if (G.phase === 'end' && done && p.c >= 40000) return deposit(G, r100(p.c - 20000));
+  if (G.phase === 'end' && !G.up) {
+    const t = owned(G, G.turn).filter(x => upCost(G, x) && spend(p) - upCost(G, x) >= (done ? 25000 : 50000)).sort((a, z) => lvl(G, z) - lvl(G, a) || T[z].r - T[a].r)[0];
+    if (t !== undefined && upgrade(G, t)) return;
+  }
+  if (G.phase === 'end' && p.c >= 90000) return deposit(G, r100(p.c - 50000));
   if (G.phase === 'end') return endTurn(G);
   if (G.phase === 'roll') return roll(G);
 }
-if (typeof module !== 'undefined') module.exports = { R, ITEMS, T, L, newGame, bot, step, cur, alive, spend, score, roll, endTurn, agent, deposit, takeOut, offer, choose, buyItem };
+if (typeof module !== 'undefined') module.exports = { R, ITEMS, T, L, newGame, bot, step, cur, alive, spend, score, roll, endTurn, deposit, takeOut, offer, choose, buyItem, upgrade, exit, canExit, valuation, value, worth, rent, lvl, upCost, lvName, TOP, owned, profit, hasPair };
