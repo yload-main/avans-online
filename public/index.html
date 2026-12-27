@@ -253,6 +253,7 @@ header{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-items:center;
 .t.z b{background:var(--c);color:var(--f);border-bottom:0;min-height:calc(13px*var(--z,1));font-size:calc(9.5px*var(--z,1))}
 .t.z.tp b{border:0}
 #flats{gap:clamp(4px,1.4%,8px) clamp(6px,2.4%,14px);width:min(100%,430px);justify-self:start;align-content:start}#flats>div:not([data-p]) svg{max-width:62%}
+#board{gap:2px;justify-content:start;align-content:start}.t:not(.s)>div{left:0;top:0;transform:rotate(var(--a,0deg))}
 </style></head><body>
 <main>
 <header><h1>Exit</h1><p>Jocul antreprenorilor, ediția 2027</p><button id="snd" type="button" aria-pressed="false">Sunet oprit</button><button id="fast" type="button" aria-pressed="false">Ritm normal</button><button id="gdb" type="button">Ghid cu voce</button><button id="howb" type="button">Cum se joacă</button><button id="new" type="button">Joc nou</button></header>
@@ -1188,7 +1189,10 @@ $('#fast').onclick=()=>{fast=!fast;save();draw()};
  rs.addEventListener('pointerup',end);rs.addEventListener('pointercancel',end);
  rs.addEventListener('dblclick',()=>{w=set(430);try{localStorage.removeItem('exit-aw')}catch{}})}
 // textul căsuțelor crește odată cu tabla
-new ResizeObserver(e=>{const w=e[0].contentRect.width;$('#board').style.setProperty('--z',Math.max(.78,Math.min(2.6,w/900)).toFixed(3))}).observe($('#board'));
+new ResizeObserver(e=>{const w=e[0].contentRect.width,B=$('#board');B.style.setProperty('--z',Math.max(.78,Math.min(2.6,w/900)).toFixed(3));
+ // căsuțe pe pixeli întregi: altfel liniile dintre ele ies inegale, iar textul neclar
+ const W=Math.floor(w)-20;let t=Math.floor(W/12.300),c=0;for(let k=0;k<4;k++,t--){const r=W-9*t;c=r/2;if(r%2===0&&(c-t)%2===0)break}
+ if(t>=46){const g=`${c}px repeat(9,${t}px) ${c}px`;B.style.gridTemplate=g+'/'+g}else B.style.gridTemplate=''}).observe($('#board'));
 const CAM={a:0,r:0,z:1},camDef=()=>matchMedia('(max-width:700px)').matches?13:20;
 function cam(save){const w=$('#bw'),B=$('#board'),t=CAM.r*Math.PI/180,sx=Math.sin(t),cy=Math.cos(t);CAM.a=Math.max(0,Math.min(58,CAM.a));CAM.z=Math.max(.5,Math.min(2.4,CAM.z||1));if(Math.abs(CAM.z-1)<.03)CAM.z=1;
  {const bd=document.body,zm=CAM.z>1;if(!bd.classList.contains('zoom')&&!B.style.width)cam.base=B.offsetWidth||cam.base||800;bd.classList.toggle('zoom',zm);B.style.width=CAM.z===1?'':zm?Math.round(cam.base*CAM.z)+'px':CAM.z*100+'%'}
