@@ -267,6 +267,7 @@ header{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-items:center;
 /* pionii: 16 cadre randate în Blender; cel aflat la rând se rotește */
 /* totul pe tablă e 3D în timp real (lib/scena3d): în pagină rămân doar repere invizibile de poziție */
 #bw{position:relative}
+body.s3db #board{opacity:0;box-shadow:none!important}
 #tok i,#bld i{position:absolute;width:2px;height:2px;margin:-1px;aspect-ratio:auto;transition:none;visibility:hidden}#tok i::before{content:none}
 #mid .top #dice span{position:relative;font-size:0;transform:none;text-shadow:none}
 body.no3d #tok i{visibility:visible;width:22px;height:22px;margin:-11px;border-radius:50%;background:var(--pc);border:2px solid #111111}
@@ -964,6 +965,8 @@ function draw(){
  $('#dice').disabled=!(G&&G.phase==='roll'&&!cur(G).bot&&!busy);
  $('#say').textContent=g.note||(G?`La rând: ${cur(G).n}`:'');
  {const m=$('#ml'),k=g.log.length+'|'+(g.log[0]||'');$('#mid').classList.toggle('haslog',g.log.length>0);if(m.dataset.k!==k){m.dataset.k=k;m.innerHTML=g.log.slice(0,7).map(s=>`<li><span>${esc(s.split('\t')[0])}</span><span class="pills">${pill(s)}</span></li>`).join('')}}
+ window.S3DB={tiles:T.map((t,i)=>({n:t.n,ic:IC[t.i]||'',col:col(t),fg:fg(t),k:t.k,ft:[...foot(t).matchAll(/<(strong|em)>([^<]*)</g)].map(m=>[m[2],m[1][0]]),own:g.own[i]!==undefined?PC[g.p[g.own[i]].tk]:null,on:G?g.p[g.turn].pos===i:false})),
+  cards:g.p.map((p,i)=>({n:p.n,pw:PW[p.tk],out:!!p.out,sk:ITEMS.map(x=>[x.n,p.it.includes(x.id),ilv(p,x.id)]),nf:G?owned(G,i).length:0,val:lei(G?valuation(G,i):0)})),loz:LOZ};window.S3D&&S3D.board();
  tokens(g);flights(g);fxRun();
  $('#pl').innerHTML=g.p.map((p,i)=>`<li data-p="${i}" title="Vezi firmele lui ${esc(p.n)}" class="${G&&i===g.turn?'on ':''}${p.out?'x':''}">${pw(p.tk,'k')}<b>${esc(p.n)}</b><b>${p.out?'':lei(p.c)}</b>${p.out||p.c<1000?'':`<s class="pile" style="height:${4+3*Math.min(13,Math.ceil(p.c/2000))}px" aria-hidden="true"></s>`}<p>${p.out?'A ieșit din joc':[ron(p.l||0),`depozit ${lei(p.d)}`,...(p.loan?[`credit ${lei(p.loan)}`]:[]),...(G&&stockVal(G,p)?[`acțiuni ${lei(stockVal(G,p))}`]:[]),...(G&&G.camp?[`${lei(p.av||0)} puși deoparte`]:[]),`${p.it.length} din 6 competențe`,(n=>(n===1?'o firmă':n+' firme')+(G&&valuation(G,i)?` evaluat${n===1?'ă':'e'} la ${lei(valuation(G,i))}`:''))(Object.values(g.own).filter(o=>o===i).length)].join(', ')}</p></li>`).join('');
  {const k=$('#tk');k.hidden=!G||G.phase==='over';if(!k.hidden)k.innerHTML='<span>Bursa</span>'+STK.map(s=>{const d=(G.pd||{})[s.id]||0;return `<div class="${d<0?'dn':d>0?'up':''}"><b>${s.n}</b><strong>${lei(px(G,s.id))}</strong><i>${d?(d>0?'▲ +':'▼ −')+lei(Math.abs(d)):'– la fel'}</i></div>`}).join('')}
@@ -980,7 +983,7 @@ function flights(g){
  if(!was||was.length!==now.length)return;
  const dl=now.map((x,i)=>x[1]!==was[i][1]&&Math.sign(x[1]-was[i][1])!==Math.sign(x[0]-was[i][0])?0:x[0]-was[i][0]);
  const box=$('#tok'),bank=$('#mid .top span'),ctr=e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
- const go=(a,b,amt)=>{const n=NOTES.find(x=>x[0]<=amt)||NOTES[5],e=document.createElement('div');e.className='fly';e.setAttribute('aria-hidden','true');e.innerHTML=bill(n[0],n[1]);document.body.append(e);const[x0,y0]=ctr(a),[x1,y1]=ctr(b);
+ const go=(a,b,amt)=>{const n=NOTES.find(x=>x[0]<=amt)||NOTES[5];if(window.S3D&&S3D.ready){const ks=[...box.children];S3D.pay(ks.indexOf(a),ks.indexOf(b),lei(n[0]),n[1]);return}const e=document.createElement('div');e.className='fly';e.setAttribute('aria-hidden','true');e.innerHTML=bill(n[0],n[1]);document.body.append(e);const[x0,y0]=ctr(a),[x1,y1]=ctr(b);
   e.animate([{transform:`translate(${x0}px,${y0}px) translate(-50%,-50%) scale(.5) rotate(-10deg)`,opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.8},{transform:`translate(${x1}px,${y1}px) translate(-50%,-50%) scale(1) rotate(6deg)`,opacity:0}],{duration:fast?300:800,easing:'ease-in-out'}).onfinish=()=>e.remove()};
  let n=0;
  dl.forEach((v,i)=>{if(v>=0||n>3)return;const j=dl.findIndex((w,k)=>k!==i&&w===-v);if(j>=0){dl[j]=0;go(box.children[i],box.children[j],-v)}else go(box.children[i],bank,-v);n++});
@@ -1029,11 +1032,11 @@ function seeP(i){const p=G.p[i],me=NET?NET.me:G.turn,own=owned(G,i).sort((a,z)=>
 let fxP=null;const FXC=['#d9408f','#d8472b','#2f63c4','#3c8f50','#7a4aa8','#e08a1e'];
 function fxLayer(){let l=$('#fx');if(!l){l=document.createElement('div');l.id='fx';l.setAttribute('aria-hidden','true');document.body.append(l)}return l}
 function fxAt(t){const r=tiles[t].getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}
-function burst(x,y,cols,n=26,pw=150,up=0){const l=fxLayer();for(let k=0;k<n;k++){const d=document.createElement('i'),a=Math.random()*6.283,v=pw*(.35+Math.random()*.65);d.className='pt'+(k%3?'':' sq');d.style.cssText=`left:${x}px;top:${y}px;background:${cols[k%cols.length]};--dx:${Math.cos(a)*v}px;--dy:${Math.sin(a)*v-up}px;--rt:${(Math.random()*900-450)|0}deg;animation-duration:${700+Math.random()*600}ms`;l.append(d);d.addEventListener('animationend',()=>d.remove())}}
-function ring(x,y,c){const d=document.createElement('i');d.className='rg';d.style.cssText=`left:${x}px;top:${y}px;border-color:${c}`;fxLayer().append(d);d.addEventListener('animationend',()=>d.remove())}
-function stamp(txt,c){document.querySelector('.stp')?.remove();const d=document.createElement('div');d.className='stp';d.textContent=txt;d.style.setProperty('--c',c||'#d12c10');const r=$('#board').getBoundingClientRect();d.style.left=r.left+r.width/2+'px';d.style.top=r.top+r.height/2+'px';fxLayer().append(d);d.addEventListener('animationend',()=>d.remove())}
-function quake(){const b=$('#board');b.classList.remove('qk');void b.offsetWidth;b.classList.add('qk')}
-function confetti(){for(let k=0;k<5;k++)setTimeout(()=>burst(innerWidth*(.15+.7*Math.random()),innerHeight*(.2+.3*Math.random()),[...FXC,'#111111','#d12c10','#f4c20d'],34,260,120),k*220)}
+function burst(x,y,cols,n=26,pw=150,up=0){if(window.S3D&&S3D.ready)return S3D.burst(x,y,cols,n,pw,up);const l=fxLayer();for(let k=0;k<n;k++){const d=document.createElement('i'),a=Math.random()*6.283,v=pw*(.35+Math.random()*.65);d.className='pt'+(k%3?'':' sq');d.style.cssText=`left:${x}px;top:${y}px;background:${cols[k%cols.length]};--dx:${Math.cos(a)*v}px;--dy:${Math.sin(a)*v-up}px;--rt:${(Math.random()*900-450)|0}deg;animation-duration:${700+Math.random()*600}ms`;l.append(d);d.addEventListener('animationend',()=>d.remove())}}
+function ring(x,y,c){if(window.S3D&&S3D.ready)return S3D.ring(x,y,c);const d=document.createElement('i');d.className='rg';d.style.cssText=`left:${x}px;top:${y}px;border-color:${c}`;fxLayer().append(d);d.addEventListener('animationend',()=>d.remove())}
+function stamp(txt,c){if(window.S3D&&S3D.ready)return S3D.stamp(txt,c||'#d12c10');document.querySelector('.stp')?.remove();const d=document.createElement('div');d.className='stp';d.textContent=txt;d.style.setProperty('--c',c||'#d12c10');const r=$('#board').getBoundingClientRect();d.style.left=r.left+r.width/2+'px';d.style.top=r.top+r.height/2+'px';fxLayer().append(d);d.addEventListener('animationend',()=>d.remove())}
+function quake(){if(window.S3D&&S3D.ready)return S3D.quake();const b=$('#board');b.classList.remove('qk');void b.offsetWidth;b.classList.add('qk')}
+function confetti(){if(window.S3D&&S3D.ready)return S3D.confetti();for(let k=0;k<5;k++)setTimeout(()=>burst(innerWidth*(.15+.7*Math.random()),innerHeight*(.2+.3*Math.random()),[...FXC,'#111111','#d12c10','#f4c20d'],34,260,120),k*220)}
 function fxRun(){if(!G){fxP=null;return}const key=epoch+'|'+(NET?NET.room:''),s={key,own:{...G.own},lv:{...(G.lv||{})},out:G.p.map(p=>!!p.out),loan:G.p.map(p=>p.loan||0),ex:G.p.map(p=>p.ex||0),over:G.phase==='over'},p=fxP;fxP=s;if(!p||p.key!==key||RM.matches||document.hidden)return;
  for(const t in s.own){const c=FXC[G.p[s.own[t]].tk];
   if(p.own[t]!==s.own[t]){const[x,y]=fxAt(t);setTimeout(()=>{ring(x,y,c);burst(x,y,[c,'#fff8e6','#111111'],18,90,30)},330);if(hasPair(G,+t)){const q=pairOf(+t);setTimeout(()=>{stamp('Multinațională!',c);[t,q].forEach(u=>{const[a,b]=fxAt(u);ring(a,b,c);burst(a,b,[c,'#f4c20d'],22,130,40)})},650)}}
@@ -1221,6 +1224,7 @@ function cam(save){const w=$('#bw'),B=$('#board'),t=CAM.r*Math.PI/180,sx=Math.si
  {const q=Math.round(CAM.r/90),M=$('#mid');if(M){M.style.rotate=(-q*90)+'deg';M.style.setProperty('--r',(CAM.r-q*90)+'deg')}B.querySelectorAll('.t').forEach(b=>{const i=+b.dataset.t,a=i%10?(i>10&&i<20?90:i>30?-90:0):0;const e=((a+CAM.r)%360+540)%360-180;b.style.setProperty('--a',(i%10?a+(Math.abs(e)>135?180:0):-q*90)+'deg')})} // textul rămâne de citit oricum e rotită tabla
 w.style.setProperty('--sc',((1-.12*Math.abs(Math.sin(2*t)))/(Math.abs(sx)+Math.abs(cy))).toFixed(4));
  const k=CAM.a/20;B.style.boxShadow=`${(sx*30*k).toFixed(1)}px ${(cy*30*k).toFixed(1)}px 30px #11111140`;
+ window.S3D&&S3D.board();
  if(save)try{localStorage.setItem(KEY+'-cam3d',JSON.stringify(CAM))}catch{}}
 try{Object.assign(CAM,{a:camDef()},JSON.parse(localStorage.getItem(KEY+'-cam3d')||'{}'))}catch{CAM.a=camDef()}cam();
 $('#cam').onclick=e=>{const c=e.target.closest('button')?.dataset.c;if(!c)return;if(c==='l')CAM.r=Math.round(CAM.r/90)*90-90;if(c==='r')CAM.r=Math.round(CAM.r/90)*90+90;if(c==='d')CAM.a-=8;if(c==='u')CAM.a+=8;if(c==='+')CAM.z*=1.15;if(c==='-')CAM.z/=1.15;if(c==='0'){CAM.r=Math.round(CAM.r/360)*360;CAM.a=camDef();CAM.z=1}cam(1)};
@@ -1253,4 +1257,4 @@ const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({G,seats,fast}));
 hot?.ready?hot.ready(boot):boot(hot?.data);
 window.avans={get G(){return G},draw};
-}</script><script defer src="lib/scena3d-1.js" onerror="document.body.classList.add('no3d')"></script></body></html>
+}</script><script defer src="lib/scena3d-2.js" onerror="document.body.classList.add('no3d')"></script></body></html>
