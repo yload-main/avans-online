@@ -191,7 +191,8 @@ main{max-width:none}
 #bw{padding-inline:5.5%;max-width:calc(100vh - 100px);width:100%;justify-self:center}
 body.zoom main{grid-template-columns:minmax(0,1fr) min(var(--aw,430px),100vw - 420px)}body.zoom #bw{grid-row:2/5;max-width:none;padding:26px 5.5% 30px}
 main>aside{grid-template-columns:minmax(0,1fr)}body.zoom main>aside{grid-template-columns:minmax(0,1fr)}
-main>aside.two{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr}main>aside.two #panel{grid-row:1/3}
+main>aside.two{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr}main>aside.two #panel{grid-column:1;grid-row:1/3}main>aside.two #lgb{grid-column:2;grid-row:1}main>aside.two #pl{grid-column:2;grid-row:2}
+#lgb #log{max-height:168px}#lgb #log li:first-child{font-size:16px;font-weight:700;color:var(--ink)}
 #rs{display:block;position:absolute;left:-13px;top:0;bottom:0;width:10px;cursor:col-resize;touch-action:none;z-index:7}
 #rs::after{content:"";position:absolute;left:4px;top:0;bottom:0;width:2px;background:var(--ink);opacity:.15}
 #rs:hover::after,#rs.on::after{opacity:1;background:var(--red)}}
@@ -207,9 +208,9 @@ main>aside.two{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:
 <div id="bw"><div id="board" aria-label="Tabla de joc"></div><div id="cam" role="group" aria-label="Vederea tablei"><button type="button" data-c="l" aria-label="Rotește tabla spre stânga" title="Rotește spre stânga">↺</button><button type="button" data-c="r" aria-label="Rotește tabla spre dreapta" title="Rotește spre dreapta">↻</button><button type="button" data-c="d" aria-label="Tablă mai plată" title="Mai plat">▽</button><button type="button" data-c="u" aria-label="Tablă mai înclinată" title="Mai înclinat">△</button><button type="button" data-c="-" aria-label="Micșorează tabla" title="Micșorează">−</button><button type="button" data-c="+" aria-label="Mărește tabla" title="Mărește">+</button><button type="button" id="grip" aria-label="Trage ca să mărești sau să micșorezi tabla" title="Ține apăsat și trage ca să mărești">⤡</button><button type="button" data-c="0" title="Mărimea, rotirea și unghiul de la început">Inițial</button><span>Trage de tablă ca să o rotești sau să-i schimbi unghiul.</span></div></div></div>
 <aside>
 <div id="rs" role="separator" aria-orientation="vertical" aria-label="Trage ca să schimbi lățimea panoului" title="Trage ca să schimbi lățimea panoului"></div>
+<section class="box" id="lgb"><details open><summary>Ce s-a întâmplat</summary><ol id="log"></ol></details></section>
 <section class="box" id="panel"></section>
 <ul class="box" id="pl" aria-label="Jucători"></ul>
-<section class="box"><details open><summary>Ce s-a întâmplat</summary><ol id="log"></ol></details></section>
 </aside>
 </main>
 <section id="rules"><div>
