@@ -16,7 +16,7 @@ const seat = (r, name, bot) => {
 const KEY = crypto.createHash('sha256').update(process.env.SECRET || crypto.randomBytes(32)).digest();
 const seal = r => {
   const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', KEY, iv);
-  const d = Buffer.concat([c.update(JSON.stringify({ code: r.code, host: r.host, short: r.short, rid: r.rid, seq: r.seq, G: r.G, players: r.players.map(p => ({ n: p.n, tk: p.tk, bot: p.bot, token: p.token })) })), c.final()]);
+  const d = Buffer.concat([c.update(JSON.stringify({ code: r.code, host: r.host, short: r.short, camp: r.camp, rid: r.rid, seq: r.seq, G: r.G, players: r.players.map(p => ({ n: p.n, tk: p.tk, bot: p.bot, token: p.token })) })), c.final()]);
   return Buffer.concat([iv, c.getAuthTag(), d]).toString('base64url');
 };
 const unseal = t => {
@@ -28,7 +28,7 @@ const unseal = t => {
 const BOTS = ['Covrig', 'Pisica', 'Tramvai', 'Zacuscă', 'Papuc', 'Umbrelă'];
 const view = (r, me, save) => JSON.stringify({
   me, rid: r.rid, room: r.code, save,
-  lobby: { host: r.host, short: r.short, players: r.players.map(p => ({ n: p.n, tk: p.tk, bot: p.bot, on: p.bot || p.conns.size > 0 })) },
+  lobby: { host: r.host, short: r.short, camp: r.camp, players: r.players.map(p => ({ n: p.n, tk: p.tk, bot: p.bot, on: p.bot || p.conns.size > 0 })) },
   G: r.G ? { ...r.G, deck: undefined } : null
 }) + '\n';
 const cast = r => { const save = r.G && r.G.phase === 'move' ? undefined : seal(r); r.players.forEach((p, i) => p.conns.forEach(res => res.write(view(r, i, save)))); };
@@ -72,8 +72,8 @@ function act(r, me, b) {
     else if (a === 'rembot') { const k = r.players.map(q => q.bot).lastIndexOf(true); if (k >= 0) r.players.splice(k, 1); rehost(); }
     else if (a === 'start') {
       if (r.players.length < 2) return { err: 'E nevoie de cel puțin doi jucători.' };
-      r.short = !!b.short; r.rid = 0;
-      r.G = E.newGame(r.players.map(q => ({ n: q.n, bot: q.bot, tk: q.tk })), r.short);
+      r.short = !!b.short; r.camp = !!b.camp; r.rid = 0;
+      r.G = E.newGame(r.players.map(q => ({ n: q.n, bot: q.bot, tk: q.tk })), r.short, r.camp);
     }
     pump(r); return {};
   }
@@ -81,6 +81,7 @@ function act(r, me, b) {
     if (a === 'rematch' && host) { r.G = null; pump(r); return {}; }
     return {};
   }
+  if (a === 'endcamp') { if (!host) return { err: 'Doar gazda poate încheia campania.' }; E.endCamp(G); pump(r); return {}; }
   if (G.phase === 'move') return {};
   if (G.ask && G.ask.k === 'offer') {
     if (me !== E.answerer(G) || (a !== 'c:yes' && a !== 'c:no')) return { err: 'Așteaptă răspunsul la ofertă.' };
@@ -120,7 +121,7 @@ http.createServer(async (req, res) => {
     let b; try { b = await body(req); } catch { return json(res, 400, { err: 'Cerere greșită.' }); }
     if (k === 'create') {
       if (rooms.size > 500) return json(res, 200, { err: 'Sunt prea multe camere deschise. Încearcă mai târziu.' });
-      const r = { code: newCode(), players: [], host: 0, short: false, G: null, rid: 0, seq: 0, timer: null, seen: Date.now() };
+      const r = { code: newCode(), players: [], host: 0, short: false, camp: false, G: null, rid: 0, seq: 0, timer: null, seen: Date.now() };
       rooms.set(r.code, r); const p = seat(r, clean(b.name) || 'Gazda');
       return json(res, 200, { room: r.code, token: p.token, me: 0 });
     }
@@ -140,7 +141,7 @@ http.createServer(async (req, res) => {
       if (!old || (!old.acted && Date.now() - old.back < 30000 && o.seq > old.seq0)) {
         const r = old || { code: o.code, players: [], timer: null };
         const conns = new Map(r.players.map(p => [p.token, p.conns]));
-        Object.assign(r, { host: o.host, short: o.short, rid: o.rid, G: o.G, seq: o.seq, seq0: o.seq, seen: Date.now(), players: o.players.map(p => ({ ...p, conns: (p.token && conns.get(p.token)) || new Set() })) });
+        Object.assign(r, { host: o.host, short: o.short, camp: !!o.camp, rid: o.rid, G: o.G, seq: o.seq, seq0: o.seq, seen: Date.now(), players: o.players.map(p => ({ ...p, conns: (p.token && conns.get(p.token)) || new Set() })) });
         if (r.G && !r.G.deck) r.G.deck = [];
         r.acted = false; r.back = Date.now(); rooms.set(r.code, r); pump(r);
       }
@@ -171,4 +172,4 @@ process.on('uncaughtException', e => console.error('eroare', e));
 process.on('unhandledRejection', e => console.error('eroare', e));
 
 // Camerele nefolosite de șase ore se închid
-setInterval(() => { const old = Date.now() - 6 * 3600e3; rooms.forEach(r => { if (r.seen < old) drop(r); }); }, 600e3).unref();
+setInterval(() => { const now = Date.now(); rooms.forEach(r => { if (r.seen < now - (r.camp && r.G ? 30 * 24 : 6) * 3600e3) drop(r); }); }, 600e3).unref();
