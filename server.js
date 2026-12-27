@@ -101,6 +101,8 @@ function act(r, me, b) {
     else if (a === 'out') E.takeOut(G, amt);
     else if (a === 'fxb') { if (!E.buyLei(G, fxa)) return { err: 'Nu ai atâția euro.' }; }
     else if (a === 'fxs') { if (!E.sellLei(G, fxa)) return { err: 'Nu ai atâția lei.' }; }
+    else if (a === 'repay') E.repay(G, 1e12);
+    else if (a.startsWith('bk:')) E.sellBank(G, +a.slice(3));
     else if (a === 'putup') E.putUp(G, Math.floor(+b.sf), Math.floor(+b.st), Math.max(0, Math.floor(+b.sp || 0)));
     else if (a.startsWith('sb:')) E.buyStock(G, a.slice(3), 1);
     else if (a.startsWith('ss:')) E.sellStock(G, a.slice(3), 1);
