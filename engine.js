@@ -1,5 +1,5 @@
 // Regulile jocului, fără interfață. Starea G este JSON simplu, deci se poate salva oricând.
-const R = { start: 20000, lei0: 10000, pay: 18000, payOn: 24000, int: 5, fee: 5, online: 15, prof: 0, sal: 5000, vm: 20, pairV: 25, loanRate: 20, exit: 1000000, lvMax: 5, lvc: 2000, lvb: 15, lvs: 3, campWin: 5000000, campMin: 500000, campKeep: 20, vat: 21, fx0: 5, spread: .1, auto: .5 };
+const R = { start: 30000, lei0: 10000, pay: 30000, payOn: 40000, int: 5, fee: 5, online: 15, prof: 0, sal: 5000, vm: 20, pairV: 25, loanRate: 20, exit: 1000000, lvMax: 5, lvc: 2000, lvb: 15, lvs: 3, campWin: 5000000, campMin: 500000, campKeep: 20, pairBuy: 20, vat: 21, fx0: 5, spread: .1, auto: .5 };
 // Banii jocului sunt euro. Cheltuielile mărunte și TVA-ul se plătesc în lei, din contul în lei.
 // Fiecare firmă crește în două trepte, pe ideea ei de business (u: numele treptelor, s: domeniul).
 // Cu ambele firme de aceeași culoare ai o multinațională: tarif dublu.
@@ -17,7 +17,7 @@ const ITEMS = [ // competențele de antreprenor: se învață la curs sau online
 
 // k: tipul căsuței; g: perechea; c: preț sau cost; r: tarif; s: domeniul; u: treptele de creștere
 const T = [
-  { k: 'start', n: 'Start: bilanțul anual', i: 'flag', d: 'O tură de tablă e un an. Treci pe aici și încasezi 18.000 € din contracte și plătești TVA-ul strâns și salariile pe un an. Te oprești fix aici și încasezi 24.000 €.' },
+  { k: 'start', n: 'Start: bilanțul anual', i: 'flag', d: 'O tură de tablă e un an. Treci pe aici și încasezi 30.000 € din contracte și plătești TVA-ul strâns și salariile pe un an. Te oprești fix aici și încasezi 40.000 €.' },
   { k: 'biz', g: 0, n: 'Plimbări cu barca la Tulcea', i: 'boat', c: 6500, r: 1000, s: 'agrement', u: ['A doua barcă', 'Flotă de bărci'] },
   { k: 'bank', n: 'Dobânda', i: 'pct', d: 'Primești pe loc 5% din banii aflați în depozit.' },
   { k: 'biz', g: 0, n: 'Pensiune la Sfântu Gheorghe', i: 'bed', c: 7000, r: 1100, s: 'turism', u: ['Încă patru camere', 'Pensiune cu restaurant'] },
@@ -114,18 +114,23 @@ const ron = n => fmt(n) + ' lei';
 const rate = x => x.toFixed(2).replace('.', ',') + ' lei';
 const fx = G => G.fx || R.fx0; // câți lei face un euro
 const r100 = n => Math.round(n / 100) * 100;
-const STK = [ // bursa: un pachet de acțiuni pornește de la 2.000 €; la fiecare rundă se dă cu zarul pentru fiecare firmă
-  { id: 'cip', n: 'Nvidia', s: 'cipuri pentru inteligență artificială', m: [-300, -100, 0, 100, 200, 300] },
-  { id: 'ai', n: 'Tesla', s: 'mașini electrice', m: [-500, -200, -100, 100, 400, 600] },
-  { id: 'en', n: 'Apple', s: 'telefoane și calculatoare', m: [-100, -100, 0, 100, 100, 200] }
+const STK = [ // bursa: un pachet de acțiuni pornește de la 2.000 €; la fiecare rundă prețul fiecărei firme se mișcă în procente, uneori cu o prăbușire sau un salt mare
+  // m = cele șase mișcări obișnuite, în procente; jos/sus = șansa și mărimea unei prăbușiri sau a unui salt mare, ca pe o bursă adevărată
+  { id: 'cip', n: 'Nvidia', s: 'cipuri pentru inteligență artificială', m: [-15, -8, -3, 7, 14, 22], jos: [.04, -50], sus: [.04, 50] },
+  { id: 'ai', n: 'Tesla', s: 'mașini electrice', m: [-22, -12, -5, 10, 22, 35], jos: [.06, -50], sus: [.05, 60] },
+  { id: 'en', n: 'Apple', s: 'telefoane și calculatoare', m: [-8, -4, -1, 3, 6, 10], jos: [.02, -35], sus: [.02, 25] }
 ];
-const PX0 = 2000, PXMIN = 200, FXM = [-.2, -.1, 0, 0, .1, .2], FXMIN = 4.5, FXMAX = 5.6;
+const PX0 = 2000, PXMIN = 200, PXMAX = 30000, FXM = [-.2, -.1, 0, 0, .1, .2], FXMIN = 4.5, FXMAX = 5.6;
 const px = (G, id) => (G.px || (G.px = {}))[id] || (G.px[id] = PX0);
 const sh = (p, id) => (p.sh || (p.sh = {}))[id] || 0;
 const stockVal = (G, p) => STK.reduce((a, s) => a + sh(p, s.id) * px(G, s.id), 0);
 function market(G) { // o dată pe rundă
   G.pd = {};
-  const s = STK.map(x => { const d = x.m[Math.floor(Math.random() * 6)], v = Math.max(PXMIN, px(G, x.id) + d); G.pd[x.id] = v - G.px[x.id]; G.px[x.id] = v; return `${x.n} ${G.pd[x.id] > 0 ? '+' : G.pd[x.id] < 0 ? '−' : ''}${lei(Math.abs(G.pd[x.id]))}`; });
+  const s = STK.map(x => {
+    const r = Math.random(), ev = r < x.jos[0] ? -1 : r > 1 - x.sus[0] ? 1 : 0, pc = ev < 0 ? x.jos[1] : ev > 0 ? x.sus[1] : x.m[Math.floor(Math.random() * 6)];
+    const p0 = px(G, x.id), v = Math.min(PXMAX, Math.max(PXMIN, Math.round(p0 * (1 + pc / 100) / 50) * 50)), d = v - p0, pr = Math.round(d / p0 * 100);
+    G.pd[x.id] = d; G.px[x.id] = v;
+    return `${x.n} ${ev < 0 && d < 0 ? 'se prăbușește ' : ev > 0 && d > 0 ? 'explodează ' : ''}${d > 0 ? '+' : d < 0 ? '−' : ''}${Math.abs(pr)}% (${lei(v)})`; });
   const f = Math.min(FXMAX, Math.max(FXMIN, Math.round((fx(G) + FXM[Math.floor(Math.random() * 6)]) * 100) / 100));
   G.fd = Math.round((f - fx(G)) * 100) / 100; G.fx = f;
   G.log.unshift('Bursa: ' + s.join(', ') + `. Cursul: un euro face ${rate(f)}.`);
@@ -263,6 +268,17 @@ function pay(G, i, amt, to) {
   }
   return true;
 }
+function retire(G, i) { // retragere: jucătorul iese din joc, firmele lui redevin libere, banii se întorc la bancă
+  const p = G.p[i]; if (!p || p.out || G.phase === 'over') return false;
+  owned(G, i).forEach(t => { delete G.own[t]; delete G.lv[t]; });
+  p.out = true; p.ret = 1; p.c = 0; p.it = []; p.il = {}; p.d = 0; p.sh = {}; p.l = 0; p.vat = 0; p.loan = 0; p.skip = 0;
+  G.log.unshift(`${p.n} s-a retras din joc. Firmele lui sunt din nou libere, iar banii s-au întors la bancă.`);
+  const a = alive(G);
+  if (a.length === 1) { G.win = G.p.indexOf(a[0]); G.phase = 'over'; G.ask = null; return true; }
+  if (G.turn === i) { G.ask = null; G.left = 0; G.again = 0; G.note = ''; G.phase = 'end'; endTurn(G); } // era rândul lui: rândul trece mai departe
+  else if (G.ask && G.ask.k === 'offer' && answerer(G) === i) { G.phase = G.ask.back || 'end'; G.ask = null; } // i se făcuse o ofertă: oferta cade
+  return true;
+}
 function interest(G, p) {
   const x = Math.floor(p.d * R.int / 100);
   if (x) { p.d += x; }
@@ -339,6 +355,14 @@ function buyItem(G, id, online) {
 }
 const free = G => (G.phase === 'roll' || G.phase === 'end') && !cur(G).out;
 
+const pairCost = t => r100(T[pairOf(t)].c * (100 + R.pairBuy) / 100);
+function expand(G, t) { // extindere: cine are o firmă dintr-o pereche poate cumpăra perechea ei cât e liberă, în tura lui, fără să ajungă pe ea; plătește ceva peste preț
+  if (!free(G) || !T[t] || T[t].k !== 'biz' || G.own[t] !== G.turn) return false;
+  const q = pairOf(t), p = cur(G); if (q < 0 || G.own[q] !== undefined) return false;
+  const c = pairCost(t); if (spend(p) < c) return false;
+  pay(G, G.turn, c); G.own[q] = G.turn;
+  say(G, `${p.n} se extinde: cumpără „${T[q].n}” cu ${lei(c)} și are acum o multinațională: tarif dublu la amândouă.`); return true;
+}
 function upgrade(G, t) { // o treaptă de creștere pe turul tău
   if (!free(G) || G.up || !T[t] || G.own[t] !== G.turn) return false;
   const p = cur(G), c = upCost(G, t);
@@ -492,6 +516,10 @@ function bot(G) {
     const u = ITEMS.filter(x => canLearn(p, x.id) && spend(p) - lvPrice(p, x, 1) >= 9000).sort((a, z) => ilv(p, a.id) - ilv(p, z.id))[0];
     if (u && buyItem(G, u.id, true)) { G.lu = 1; return; }
   }
+  if (G.phase === 'end') { // perechea liberă a unei firme pe care o are: o cumpără dacă îi rămân bani de rezervă
+    const t = owned(G, G.turn).filter(x => G.own[pairOf(x)] === undefined && spend(p) - pairCost(x) >= 6000).sort((a, z) => T[z].r - T[a].r)[0];
+    if (t !== undefined && expand(G, t)) return;
+  }
   if (G.phase === 'end' && !G.up) {
     const t = owned(G, G.turn).filter(x => upCost(G, x) && spend(p) - upCost(G, x) >= (done ? 5000 : 10000)).sort((a, z) => lvl(G, z) - lvl(G, a) || T[z].r - T[a].r)[0];
     if (t !== undefined && upgrade(G, t)) return;
@@ -508,4 +536,4 @@ function bot(G) {
   if (G.phase === 'end') return endTurn(G);
   if (G.phase === 'roll') return roll(G);
 }
-if (typeof module !== 'undefined') module.exports = { bankPays, botPays, creditCap, repay, sellBank, R, ITEMS, T, L, STK, px, sh, stockVal, buyStock, sellStock, fx, rate, ron, buyLei, sellLei, payLei, canLei, wealth, staff, wages, putUp, answerer, EMP, exitAt, campScore, ilv, skill, lvPrice, canLearn, maxed, endCamp, newGame, bot, step, cur, alive, spend, score, roll, endTurn, deposit, takeOut, offer, choose, buyItem, upgrade, exit, canExit, valuation, value, worth, rent, lvl, upCost, lvName, TOP, owned, profit, hasPair };
+if (typeof module !== 'undefined') module.exports = { bankPays, botPays, creditCap, repay, sellBank, R, ITEMS, T, L, STK, px, sh, stockVal, buyStock, sellStock, fx, rate, ron, buyLei, sellLei, payLei, canLei, wealth, staff, wages, putUp, answerer, EMP, exitAt, campScore, ilv, skill, lvPrice, canLearn, maxed, endCamp, newGame, bot, step, retire, expand, pairCost, pairOf, cur, alive, spend, score, roll, endTurn, deposit, takeOut, offer, choose, buyItem, upgrade, exit, canExit, valuation, value, worth, rent, lvl, upCost, lvName, TOP, owned, profit, hasPair };
