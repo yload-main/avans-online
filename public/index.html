@@ -192,7 +192,7 @@ main{max-width:none}
 body.zoom main{grid-template-columns:minmax(0,1fr) min(var(--aw,430px),100vw - 420px)}body.zoom #bw{grid-row:2/5;max-width:none;padding:26px 5.5% 30px}
 main>aside{grid-template-columns:minmax(0,1fr)}body.zoom main>aside{grid-template-columns:minmax(0,1fr)}
 main>aside.two{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr}main>aside.two #panel{grid-column:1;grid-row:1/3}main>aside.two #lgb{grid-column:2;grid-row:1}main>aside.two #pl{grid-column:2;grid-row:2}
-#lgb #log{max-height:168px}#lgb #log li:first-child{font-size:16px;font-weight:700;color:var(--ink)}
+#lgb #log{max-height:var(--lh,168px)}#lgb{position:relative;padding-bottom:16px}#lgh{position:absolute;left:0;right:0;bottom:-2px;height:18px;cursor:row-resize;touch-action:none;z-index:6;display:grid;place-items:center}#lgh::before{content:"";width:56px;height:5px;border-radius:3px;background:#111;opacity:.28;transition:opacity .15s,width .15s}#lgh:hover::before,#lgh:focus-visible::before,#lgh.on::before{opacity:1;width:84px;background:#d12c10}#lgh:focus-visible{outline:2px solid #1463ff}#lgb details:not([open])~#lgh{display:none}#lgb #log li:first-child{font-size:16px;font-weight:700;color:var(--ink)}
 #rs{display:block;position:absolute;left:-13px;top:0;bottom:0;width:10px;cursor:col-resize;touch-action:none;z-index:7}
 #rs::after{content:"";position:absolute;left:4px;top:0;bottom:0;width:2px;background:var(--ink);opacity:.15}
 #rs:hover::after,#rs.on::after{opacity:1;background:var(--red)}}
@@ -254,7 +254,7 @@ header{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-items:center;
 <aside>
 <div id="rs" role="separator" aria-orientation="vertical" aria-label="Trage ca să schimbi lățimea panoului" title="Trage ca să schimbi lățimea panoului"></div>
 <div id="tk" hidden aria-label="Bursa: prețul unui pachet de acțiuni"></div>
-<section class="box" id="lgb"><details open><summary>Ce s-a întâmplat</summary><ol id="log"></ol></details></section>
+<section class="box" id="lgb"><details open><summary>Ce s-a întâmplat</summary><ol id="log"></ol></details><div id="lgh" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Trage ca să schimbi înălțimea jurnalului" title="Trage în jos ca să vezi mai mult. Dublu clic: înapoi la mărimea obișnuită."></div></section>
 <section class="box" id="panel"></section>
 <ul class="box" id="pl" aria-label="Jucători"></ul>
 </aside>
@@ -1115,6 +1115,13 @@ $('#panel').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nm
 $('#fast').onclick=()=>{fast=!fast;save();draw()};
 // Camera: rotirea tablei și unghiul de înclinare, ținute minte pe dispozitiv
 // lățimea panoului din dreapta: se trage de marginea lui și se ține minte
+{const h=$('#lgh'),lg=$('#log'),set=v=>{v=Math.max(80,Math.min(Math.round(innerHeight*.8),v));$('#lgb').style.setProperty('--lh',v+'px');return v},save=v=>{try{localStorage.setItem('exit-jurnal',v)}catch{}};let y0=0,h0=0,cur=0;
+ try{const v=+localStorage.getItem('exit-jurnal');if(v)cur=set(v)}catch{}
+ h.addEventListener('pointerdown',e=>{e.preventDefault();y0=e.clientY;h0=cur||168;h.setPointerCapture(e.pointerId);h.classList.add('on')});
+ h.addEventListener('pointermove',e=>{if(!h.classList.contains('on'))return;cur=set(h0+e.clientY-y0)});
+ const end=()=>{if(!h.classList.contains('on'))return;h.classList.remove('on');save(cur)};h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);
+ h.addEventListener('dblclick',()=>{cur=0;$('#lgb').style.removeProperty('--lh');try{localStorage.removeItem('exit-jurnal')}catch{}});
+ h.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();cur=set((cur||168)+(e.key==='ArrowDown'?40:-40));save(cur)}})}
 {const as=document.querySelector('main>aside'),rs=$('#rs'),set=w=>{w=Math.max(300,Math.min(900,w));document.querySelector('main').style.setProperty('--aw',w+'px');as.classList.toggle('two',w>=660);return w};
  let w=+localStorage.getItem('exit-aw')||0;if(w)set(w);
  rs.addEventListener('pointerdown',e=>{rs.setPointerCapture(e.pointerId);rs.classList.add('on');e.preventDefault()});
