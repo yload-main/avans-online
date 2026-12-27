@@ -866,7 +866,7 @@ function play(){
   let h=who+money+headOf(p.pos);
   if(a.k==='biz'){const c=T[p.pos].c;return h+info(p.pos)+`<div class="row">${B('c:buy','Cumpără cu '+lei(c),1,spend(p)<c)}${B('c:no','Nu acum',spend(p)<c)}</div>`+(p.c<c&&spend(p)>=c?'<p>O parte din bani vine din depozit, cu taxă de 5%.</p>':'')}
   if(a.k==='desk')return h+`<p>${T[30].d}</p><div class="row">${B('c:pay','Plătește '+ron(T[30].c),1,!canLei(G,p,T[30].c))}${B('c:wait','Stau o tură',!canLei(G,p,T[30].c))}</div>`;
-  if(a.k==='shop')return h+`<div class="it">${shop(p,false)}</div>`+B('c:done','Am terminat',1);
+  if(a.k==='shop'){const can=ITEMS.some(x=>canLearn(p,x.id)&&spend(p)>=lvPrice(p,x));return h+`<p>${can?'Alege ce înveți, apoi apasă „Mergi mai departe”.':`Nu ai destui bani pentru niciun curs acum: ai ${lei(spend(p))} de cheltuit. Mergi mai departe.`}</p><div class="it">${shop(p,false)}</div>`+B('c:done','Mergi mai departe',1)}
  }
  const own=owned(G,G.turn),oth=Object.keys(G.own).filter(t=>G.own[t]!==G.turn&&!G.p[G.own[t]].out);
  return who+money+(G.phase==='roll'?B('roll',G.again?'Dublă! Mai arunci o dată':'Aruncă zarurile',1):B('end',G.again&&!p.out?'Continuă: mai arunci o dată':'Gata, urmează altul',1))+(!p.out&&canExit(G,G.turn)?B('exit','Fă exit: vinde firmele cu '+lei(valuation(G,G.turn)),1):'')+(p.out?'':
