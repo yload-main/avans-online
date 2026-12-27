@@ -173,11 +173,21 @@ input,select{border:2px solid var(--ink);border-radius:0}
 #log li,.facts p{border-bottom:1px solid #d0d0d0}
 .pill{border-radius:0}
 #rules{background:#111111;color:#ffffff}#rules h2,#rules h3{color:#ffffff}#rules h2{font:900 56px/.9 Archivo,system-ui,sans-serif;font-stretch:75%;text-transform:uppercase}
+/* Toate căsuțele au aceeași alcătuire: număr sus, desen, nume centrat, preț pe două rânduri jos */
+.t .ft{display:none}
+@container (min-width:46px) and (min-height:46px){
+.t .ft{display:flex;flex-direction:column;justify-content:center;flex:none;height:calc(24px*var(--z,1));align-self:stretch}
+.t svg{width:calc(20px*var(--z,1));height:calc(20px*var(--z,1));margin:calc(3px*var(--z,1)) 0 0}
+.t.c svg{width:calc(30px*var(--z,1));height:calc(30px*var(--z,1))}
+.t.own svg{width:calc(17px*var(--z,1));height:calc(17px*var(--z,1));visibility:hidden}
+.t.own p{font-size:calc(8.6px*var(--z,1))}
+.t p{font-size:calc(9.6px*var(--z,1));text-wrap:balance;hyphenate-limit-chars:9 4 4;justify-content:center;padding-inline:1px}
+}
 /* Ecrane late: tabla în stânga, cât încape pe înălțime; informațiile în dreapta, pe una sau două coloane */
 main{max-width:1900px}
 @media(min-width:1000px){main{grid-template-columns:minmax(0,min(100vh - 110px,100vw - 400px)) minmax(340px,1fr);justify-content:start}
-#bw{padding-inline:3.8%}body.zoom main{grid-template-columns:minmax(0,max-content) minmax(340px,1fr)}body.zoom #bw{grid-row:2/5}body.zoom main>aside{grid-template-columns:minmax(0,1fr)}}
-@media(min-width:1500px){main{grid-template-columns:minmax(0,min(100vh - 110px,100vw - 780px)) minmax(680px,1fr)}main>aside{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr}#panel{grid-row:1/3}
+#bw{padding-inline:5.5%}body.zoom #bw{padding:26px 5.5% 30px}body.zoom main{grid-template-columns:minmax(0,max-content) minmax(340px,1fr)}body.zoom #bw{grid-row:2/5}body.zoom main>aside{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:1700px){main{grid-template-columns:minmax(0,min(100vh - 110px,100vw - 780px)) minmax(680px,1fr)}main>aside{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr}#panel{grid-row:1/3}
 body.zoom main{grid-template-columns:minmax(0,max-content) minmax(340px,1fr)}}
 </style></head><body>
 <main>
@@ -727,7 +737,7 @@ const die=n=>{const P={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,
 const place=i=>i<=10?[11,11-i]:i<=20?[21-i,1]:i<=30?[1,i-19]:[i-29,11];
 const num=n=>fmt(n);
 const foot=t=>t.k==='biz'?`<strong>${num(t.c)}</strong><em>tarif ${num(t.r)}</em>`:t.k==='cost'?`<strong>−${num(t.c)}</strong><em>lei</em>`:t.k==='gain'?`<strong>+${num(t.c)}</strong>`:({start:`<strong>+${num(R.pay)}</strong><em>pe an</em>`,bank:'<strong>5%</strong><em>la depozit</em>',loz:'<em>tragi o știre</em>',shop:'<em>înveți la curs</em>',tax:'<strong>10%</strong><em>din euro</em>',train:'<em>stai o tură</em>',desk:`<strong>−${num(t.c||0)}</strong><em>sau o tură</em>`})[t.k]||'';
-$('#board').innerHTML=T.map((t,i)=>{const[r,c]=place(i),a=i%10?(i>10&&i<20?90:i>30?-90:0):0;return `<button type="button" class="t${a?' s':''}${i%10?'':' c'}${t.k==='biz'?' z':''}${i>20&&i<30?' tp':''}" data-t="${i}" style="grid-area:${r}/${c};--c:${col(t)};--f:${fg(t)};--a:${a}deg" aria-label="${i}. ${t.n}"><div><b>${i}</b>${ic(t.i)}<p lang="ro">${t.n}</p>${foot(t)}</div></button>`}).join('')+`<div id="mid"><div class="top"><span aria-hidden="true">exit</span><button id="dice" type="button" aria-label="Aruncă zarurile"></button></div><div id="flats"></div><div id="say" aria-live="polite"></div></div><div id="bld" aria-hidden="true"></div><div id="tok"></div>`;
+$('#board').innerHTML=T.map((t,i)=>{const[r,c]=place(i),a=i%10?(i>10&&i<20?90:i>30?-90:0):0;return `<button type="button" class="t${a?' s':''}${i%10?'':' c'}${t.k==='biz'?' z':''}${i>20&&i<30?' tp':''}" data-t="${i}" style="grid-area:${r}/${c};--c:${col(t)};--f:${fg(t)};--a:${a}deg" aria-label="${i}. ${t.n}"><div><b>${i}</b>${ic(t.i)}<p lang="ro">${t.n}</p><span class="ft">${foot(t)}</span></div></button>`}).join('')+`<div id="mid"><div class="top"><span aria-hidden="true">exit</span><button id="dice" type="button" aria-label="Aruncă zarurile"></button></div><div id="flats"></div><div id="say" aria-live="polite"></div></div><div id="bld" aria-hidden="true"></div><div id="tok"></div>`;
 const tiles=[...document.querySelectorAll('.t')];
 
 let G=null,seats=[{n:TN[0],bot:0,tk:0},{n:TN[1],bot:1,tk:1},{n:TN[2],bot:1,tk:2}],fast=false,look=null,epoch=0,busy=false,ask0=false,openers={},short=false,prevC=null,lozKey='',NET=null,ONLINE=false,netErr='',lastRid=-1,myName='',myCode='',netK=0,copied=false;const RM=matchMedia('(prefers-reduced-motion:reduce)');
@@ -736,7 +746,7 @@ const KEY='avans-2027';
 const save=()=>{try{G&&!NET?localStorage.setItem(KEY,JSON.stringify({G,seats,fast,short})):0}catch{}};
 
 function draw(){
- const g=G||{p:(NET&&NET.lobby?NET.lobby.players:seats).map(s=>({...s,c:R.start,d:0,pos:0,home:false,loan:0,it:[],out:false})),own:{},turn:0,dice:[3,4],log:[],phase:'setup',note:NET?`Camera ${NET.room}: aștepți jucătorii.`:'Alege jucătorii și pornește jocul.'};
+ const g=G||{p:(NET&&NET.lobby?NET.lobby.players:seats).map(s=>({...s,c:R.start,l:R.lei0,d:0,pos:0,home:false,loan:0,it:[],out:false})),own:{},turn:0,dice:[3,4],log:[],phase:'setup',note:NET?`Camera ${NET.room}: aștepți jucătorii.`:'Alege jucătorii și pornește jocul.'};
  tiles.forEach((b,i)=>{b.classList.toggle('on',G?g.p[g.turn].pos===i:false);const o=g.own[i];b.querySelector('u')?.remove();b.classList.toggle('own',o!==undefined);if(o!==undefined){const u=document.createElement('u');u.style.setProperty('--o',PC[g.p[o].tk]);b.append(u)}});
  $('#flats').style.setProperty('--n',g.p.length<5?2:3);
  {const f=$('#flats'),k=g.p.map((p,i)=>[p.tk,p.n,p.it.join(''),p.out,G?valuation(G,i):0].join()).join('|');if(f.dataset.k!==k){f.dataset.k=k;f.innerHTML=g.p.map(p=>`<div>${flat(p)}</div>`).join('')+(g.p.length%2?'<div>'+LOZ+'</div>':'')}}
@@ -766,7 +776,7 @@ function flights(g){
 function tokens(g){
  const B=$('#board'),box=$('#tok'),bl=$('#bld'),own=G?g.own||{}:{};
  const lv=g.lv||{},bk=Object.keys(own).map(i=>i+':'+g.p[own[i]].tk+':'+(lv[i]||0)).join()+'|'+B.offsetWidth;
- if(bl.dataset.k!==bk){const had=new Set((bl.dataset.k||'').split('|')[0].split(','));bl.dataset.k=bk;bl.innerHTML=Object.keys(own).map(i=>{const e=tiles[i],w=e.offsetWidth,hh=e.offsetHeight,z=+B.style.getPropertyValue('--z')||1,bd=11*z,l=lv[i]||0,s=Math.min(w,hh)*[.92,1.05,1.15][l],dx=i>10&&i<20?w/2-bd:i>30?bd-w/2:0,dy=i<10?bd-hh/2:i>20&&i<30?hh/2-bd:0;
+ if(bl.dataset.k!==bk){const had=new Set((bl.dataset.k||'').split('|')[0].split(','));bl.dataset.k=bk;bl.innerHTML=Object.keys(own).map(i=>{const e=tiles[i],w=e.offsetWidth,hh=e.offsetHeight,z=+B.style.getPropertyValue('--z')||1,bd=11*z,l=lv[i]||0,s=Math.min(w,hh)*[.5,.58,.66][l],off=13*z,dx=i>10&&i<20?w/2-bd-off:i>30?bd-w/2+off:0,dy=i<10?bd-hh/2+off:i>20&&i<30?hh/2-bd-off:0;
   return `<img src="img/${['pravalie','birou','sediu'][l]}-${g.p[own[i]].tk}.webp" alt="" style="width:${s}px;left:${e.offsetLeft+w/2+dx}px;top:${e.offsetTop+hh/2+dy+s*.22}px;${had.has(i+':'+g.p[own[i]].tk+':'+l)?'animation:none':''}">`}).join('')}
  if(box.children.length!==g.p.length||box.dataset.k!==g.p.map(p=>p.tk).join()){box.innerHTML=g.p.map(p=>'<i><img src="img/pion-'+p.tk+'.webp" alt=""></i>').join('');box.dataset.k=g.p.map(p=>p.tk).join()}
  g.p.forEach((p,i)=>{const e=tiles[p.pos],s=box.children[i],same=g.p.filter(q=>!q.out&&q.pos===p.pos),k=same.indexOf(p),n=same.length;
