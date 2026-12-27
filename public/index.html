@@ -49,7 +49,7 @@ header button{padding-inline:12px}
 #tok{position:absolute;inset:0;pointer-events:none;z-index:4;transform-style:preserve-3d}
 #tok i,#bld img{position:absolute;transform-style:preserve-3d}
 #tok i{width:clamp(36px,12%,100px);aspect-ratio:1;transition:left .14s linear,top .14s linear;z-index:2}
-#tok img{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 100%;transform:translate(-50%,-100%) translateZ(1px) rotateZ(calc(-1*var(--r,0deg))) rotateX(calc(-1*var(--a) - 8deg))}
+#tok img,#tok .pn{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 100%;transform:translate(-50%,-100%) translateZ(1px) rotateZ(calc(-1*var(--r,0deg))) rotateX(calc(-1*var(--a) - 8deg))}
 #bld{position:absolute;inset:0;pointer-events:none;z-index:3;transform-style:preserve-3d}
 #bld img{transform-origin:50% 100%;transform:translate(-50%,-100%) translateZ(1px) rotateZ(calc(-1*var(--r,0deg))) rotateX(calc(-1*var(--a) - 8deg));animation:drop .7s cubic-bezier(.3,.7,.4,1)}
 @keyframes pop{from{transform:translate(-50%,-100%) translateZ(1px) rotateZ(calc(-1*var(--r,0deg))) rotateX(calc(-1*var(--a) - 8deg)) scale(.2)}}
@@ -264,6 +264,9 @@ header{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-items:center;
 #mid.haslog #say{position:absolute;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%)}
 /* umbra pionului, culcată pe tablă */
 #tok i::before{content:"";position:absolute;left:-21%;top:-27%;width:50%;height:42%;border-radius:50%;background:radial-gradient(closest-side,#11111166,#11111133 55%,#11111100);transform:translateZ(.5px)}
+/* pionii: 16 cadre randate în Blender; cel aflat la rând se rotește */
+#tok .pn{background-size:1600% 100%;background-repeat:repeat-x;background-position:0 0}
+@media(prefers-reduced-motion:no-preference){#tok i.on .pn{animation:pspin 2.4s steps(16) infinite}}@keyframes pspin{to{background-position:calc(1600%/15) 0}}
 </style></head><body>
 <main>
 <header><h1>Exit</h1><p>Jocul antreprenorilor, ediția 2027</p><button id="snd" type="button" aria-pressed="false">Sunet oprit</button><button id="fast" type="button" aria-pressed="false">Ritm normal</button><button id="gdb" type="button">Ghid cu voce</button><button id="howb" type="button">Cum se joacă</button><button id="new" type="button">Joc nou</button></header>
@@ -983,9 +986,9 @@ function tokens(g){
  const lv=g.lv||{},bk=Object.keys(own).map(i=>i+':'+g.p[own[i]].tk+':'+(lv[i]||0)).join()+'|'+B.offsetWidth;
  if(bl.dataset.k!==bk){const had=new Set((bl.dataset.k||'').split('|')[0].split(','));bl.dataset.k=bk;bl.innerHTML=Object.keys(own).map(i=>{const e=tiles[i],w=e.offsetWidth,hh=e.offsetHeight,z=+B.style.getPropertyValue('--z')||1,bd=11*z,l=lv[i]||0,s=Math.min(w,hh)*[.5,.58,.66][l],off=13*z,dx=i>10&&i<20?w/2-bd-off:i>30?bd-w/2+off:0,dy=i<10?bd-hh/2+off:i>20&&i<30?hh/2-bd-off:0;
   return `<img src="img/${['pravalie','birou','sediu'][l]}-${g.p[own[i]].tk}.webp" alt="" style="width:${s}px;left:${e.offsetLeft+w/2+dx}px;top:${e.offsetTop+hh/2+dy+s*.22}px;${had.has(i+':'+g.p[own[i]].tk+':'+l)?'animation:none':''}">`}).join('')}
- if(box.children.length!==g.p.length||box.dataset.k!==g.p.map(p=>p.tk).join()){box.innerHTML=g.p.map(p=>'<i><img src="img/pion-'+p.tk+'.webp" alt=""></i>').join('');box.dataset.k=g.p.map(p=>p.tk).join()}
+ if(box.children.length!==g.p.length||box.dataset.k!==g.p.map(p=>p.tk).join()){box.innerHTML=g.p.map(p=>'<i><b class="pn" style="background-image:url(img/pion-'+p.tk+'-rot.webp)"></b></i>').join('');box.dataset.k=g.p.map(p=>p.tk).join()}
  g.p.forEach((p,i)=>{const e=tiles[p.pos],s=box.children[i],same=g.p.filter(q=>!q.out&&q.pos===p.pos),k=same.indexOf(p),n=same.length;
-  s.style.display=p.out?'none':'';if(s.dataset.p!==undefined&&+s.dataset.p!==p.pos&&!RM.matches)s.animate([{translate:'0 0',scale:1},{translate:'0 -9px',scale:1.2},{translate:'0 0',scale:1}],{duration:fast?70:170});s.dataset.p=p.pos;
+  s.style.display=p.out?'none':'';s.classList.toggle('on',!!G&&i===g.turn&&g.phase!=='over');if(s.dataset.p!==undefined&&+s.dataset.p!==p.pos&&!RM.matches)s.animate([{translate:'0 0',scale:1},{translate:'0 -9px',scale:1.2},{translate:'0 0',scale:1}],{duration:fast?70:170});s.dataset.p=p.pos;
   const dx=n>1?((k%2)-.5)*e.offsetWidth*.42:0,dy=n>1?((k>>1)-(Math.ceil(n/2)-1)/2)*e.offsetHeight*.36:0;
   s.style.left=e.offsetLeft+e.offsetWidth/2+dx+'px';s.style.top=e.offsetTop+e.offsetHeight/2+dy+s.offsetHeight*.15+'px'});
 }
