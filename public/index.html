@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ro"><head><meta charset="utf-8">
-<title>Avans, jocul primei case</title>
-<meta name="claude:search" content="Avans este un joc de societate românesc cu zaruri, plasat în 2027, pentru 2–6 jucători pe același ecran sau contra calculatorului. Cumperi afaceri, iei apartament în rate, îl mobilezi și pui bani în depozit. Tablă cu 40 de căsuțe pe fond crem cu puncte, cu contururi bleumarin și roșu cărămiziu, căsuțe mari cu nume și preț, muzică de fundal și sunet de zaruri. Board game, joc de familie, joc de economie, asemănător cu Monopoly.">
+<title>La cheie, jocul primei case</title>
+<meta name="claude:search" content="La cheie este un joc de societate românesc cu zaruri, plasat în 2027, pentru 2–6 jucători pe același ecran sau contra calculatorului. Cumperi afaceri, iei apartament în rate, îl mobilezi și pui bani în depozit. Tablă cu 40 de căsuțe pe fond crem cu puncte, cu contururi bleumarin și roșu cărămiziu, căsuțe mari cu nume și preț, muzică de fundal și sunet de zaruri. Board game, joc de familie, joc de economie, asemănător cu Monopoly.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Fraunces:opsz,wght@9..144,700..900&display=swap">
 <style>
@@ -19,7 +19,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 input,select{min-height:44px;border:2px solid var(--line);border-radius:12px;background:var(--card);padding:6px 12px;width:100%;font-size:16px}
 main{max-width:1240px;margin:auto;padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 header{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
-header h1{font-size:40px;font-weight:800;font-stretch:88%;text-transform:uppercase;color:var(--red);text-shadow:2.5px 2.5px 0 var(--ink)}header p{flex:1 1 200px;font-weight:500}
+header h1{white-space:nowrap;font-size:40px;font-weight:800;font-stretch:88%;text-transform:uppercase;color:var(--red);text-shadow:2.5px 2.5px 0 var(--ink)}header p{flex:1 1 200px;font-weight:500}
 header button{padding-inline:12px}
 @media(max-width:520px){header{gap:8px}header p{flex-basis:150px}header button{flex:1 1 30%;padding-inline:2px;font-size:14px;font-stretch:80%;white-space:nowrap}}
 #board{position:relative;aspect-ratio:1;width:100%;display:grid;grid-template:1.9fr repeat(9,minmax(0,1fr)) 1.9fr/1.9fr repeat(9,minmax(0,1fr)) 1.9fr;gap:2px;background:var(--ink);border:clamp(4px,1vw,8px) solid var(--ink);border-radius:12px;color:#fff;transform-style:preserve-3d;transform-origin:50% 50%;transform:scale(var(--sc,1)) rotateX(var(--a)) rotateZ(var(--r,0deg));margin-top:calc(-.32%*var(--an));margin-bottom:calc(26px - .2%*var(--an));transition:transform .35s cubic-bezier(.3,.8,.3,1);touch-action:pan-y}
@@ -56,7 +56,7 @@ header button{padding-inline:12px}
 
 #mid{transform-style:preserve-3d;grid-area:2/2/11/11;color:var(--ink);display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(4px,1.6%,14px);padding:clamp(6px,3%,22px);background:radial-gradient(#e6dcc3 1.2px,transparent 1.5px) 0 0/10px 10px #fffaf0}
 #mid .top{display:flex;justify-content:space-between;align-items:center;gap:8px;transform-style:preserve-3d}
-#mid .top span{text-transform:uppercase;font-stretch:88%;text-shadow:0 .02em 0 #8f2a1b,0 .04em 0 #8f2a1b,0 .06em 0 #7a2216,0 .08em 0 #7a2216,0 .1em 0 var(--ink),0 .12em 0 var(--ink),0 .2em .12em #1c1b3355;font:800 clamp(26px,7vw,64px)/1 Bricolage Grotesque,system-ui,sans-serif;color:var(--red)}
+#mid .top span{white-space:nowrap;text-transform:uppercase;font-stretch:88%;text-shadow:0 .02em 0 #8f2a1b,0 .04em 0 #8f2a1b,0 .06em 0 #7a2216,0 .08em 0 #7a2216,0 .1em 0 var(--ink),0 .12em 0 var(--ink),0 .2em .12em #1c1b3355;font:800 clamp(26px,7vw,64px)/1 Bricolage Grotesque,system-ui,sans-serif;color:var(--red)}
 @media(min-width:1000px){#mid .top span{font-size:58px}}
 #dice{all:unset;display:flex;gap:2px;cursor:pointer;border-radius:10px;transform-style:preserve-3d;--s:clamp(46px,11.5vw,84px);margin:-12px -6px -12px 0}#dice:focus-visible{outline:3px solid #1463ff;outline-offset:3px}#dice[disabled]{cursor:default}
 #dice img{width:var(--s);height:var(--s);transform-origin:50% 100%;transform:translateZ(1px) rotateZ(calc(-1*var(--r,0deg))) rotateX(calc(-1*var(--a) - 8deg))}
@@ -139,7 +139,7 @@ main>aside{display:grid;gap:16px;align-content:start}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <main>
-<header><h1>Avans</h1><p>Jocul primei case, ediția 2027</p><button id="snd" type="button" aria-pressed="false">Sunet oprit</button><button id="fast" type="button" aria-pressed="false">Ritm normal</button><button id="new" type="button">Joc nou</button></header>
+<header><h1>La cheie</h1><p>Jocul primei case, ediția 2027</p><button id="snd" type="button" aria-pressed="false">Sunet oprit</button><button id="fast" type="button" aria-pressed="false">Ritm normal</button><button id="new" type="button">Joc nou</button></header>
 <div id="bw"><div id="board" aria-label="Tabla de joc"></div><div id="cam" role="group" aria-label="Vederea tablei"><button type="button" data-c="l" aria-label="Rotește tabla spre stânga" title="Rotește spre stânga">↺</button><button type="button" data-c="r" aria-label="Rotește tabla spre dreapta" title="Rotește spre dreapta">↻</button><button type="button" data-c="d" aria-label="Tablă mai plată" title="Mai plat">▽</button><button type="button" data-c="u" aria-label="Tablă mai înclinată" title="Mai înclinat">△</button><button type="button" data-c="-" aria-label="Micșorează tabla" title="Micșorează">−</button><button type="button" data-c="+" aria-label="Mărește tabla" title="Mărește">+</button><button type="button" id="grip" aria-label="Trage ca să mărești sau să micșorezi tabla" title="Ține apăsat și trage ca să mărești">⤡</button><button type="button" data-c="0" title="Mărimea, rotirea și unghiul de la început">Inițial</button><span>Trage de tablă ca să o rotești sau să-i schimbi unghiul.</span></div></div></div>
 <aside>
 <section class="box" id="panel"></section>
@@ -573,7 +573,7 @@ const die=n=>{const P={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,
 const place=i=>i<=10?[11,11-i]:i<=20?[21-i,1]:i<=30?[1,i-19]:[i-29,11];
 const num=n=>lei(n).slice(0,-4);
 const foot=t=>t.k==='biz'?`<strong>${num(t.c)}</strong><em>tarif ${num(t.r)}</em>`:t.k==='cost'?`<strong>−${num(t.c)}</strong>`:t.k==='gain'?`<strong>+${num(t.c)}</strong>`:({start:`<strong>+${num(R.pay)}</strong><em>salariu</em>`,bank:'<strong>5%</strong><em>la depozit</em>',loz:'<em>tragi un loz</em>',home:`<em>avans ${num(R.down)}</em>`,shop:'<em>preț întreg</em>',tax:'<strong>10%</strong><em>din bani</em>',train:'<em>stai o tură</em>',desk:`<strong>−${num(t.c||0)}</strong><em>sau o tură</em>`})[t.k]||'';
-$('#board').innerHTML=T.map((t,i)=>{const[r,c]=place(i),a=i%10?(i>10&&i<20?90:i>30?-90:0):0;return `<button type="button" class="t${a?' s':''}${i%10?'':' c'}${t.k==='biz'?' z':''}${i>20&&i<30?' tp':''}" data-t="${i}" style="grid-area:${r}/${c};--c:${col(t)};--f:${fg(t)};--a:${a}deg" aria-label="${i}. ${t.n}"><div><b>${i}</b>${ic(t.i)}<p lang="ro">${t.n}</p>${foot(t)}</div></button>`}).join('')+`<div id="mid"><div class="top"><span aria-hidden="true">avans</span><button id="dice" type="button" aria-label="Aruncă zarurile"></button></div><div id="flats"></div><div id="say" aria-live="polite"></div></div><div id="bld" aria-hidden="true"></div><div id="tok"></div>`;
+$('#board').innerHTML=T.map((t,i)=>{const[r,c]=place(i),a=i%10?(i>10&&i<20?90:i>30?-90:0):0;return `<button type="button" class="t${a?' s':''}${i%10?'':' c'}${t.k==='biz'?' z':''}${i>20&&i<30?' tp':''}" data-t="${i}" style="grid-area:${r}/${c};--c:${col(t)};--f:${fg(t)};--a:${a}deg" aria-label="${i}. ${t.n}"><div><b>${i}</b>${ic(t.i)}<p lang="ro">${t.n}</p>${foot(t)}</div></button>`}).join('')+`<div id="mid"><div class="top"><span aria-hidden="true">la cheie</span><button id="dice" type="button" aria-label="Aruncă zarurile"></button></div><div id="flats"></div><div id="say" aria-live="polite"></div></div><div id="bld" aria-hidden="true"></div><div id="tok"></div>`;
 const tiles=[...document.querySelectorAll('.t')];
 
 let G=null,seats=[{n:'Covrig',bot:0,tk:0},{n:'Pisica',bot:1,tk:1},{n:'Tramvai',bot:1,tk:2}],fast=false,look=null,epoch=0,busy=false,ask0=false,openers={},short=false,prevC=null,lozKey='',NET=null,ONLINE=false,netErr='',lastRid=-1,myName='',myCode='',netK=0,copied=false;const RM=matchMedia('(prefers-reduced-motion:reduce)');

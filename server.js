@@ -1,4 +1,4 @@
-// Avans online: camere cu cod de patru litere. Serverul ține regulile, paginile doar desenează.
+// La cheie online: camere cu cod de patru litere. Serverul ține regulile, paginile doar desenează.
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const E = require('./engine.js');
 const PUB = path.join(__dirname, 'public'), PORT = process.env.PORT || 8430;
@@ -158,7 +158,7 @@ http.createServer(async (req, res) => {
     if (e) { res.writeHead(404); return res.end('Nu există.'); }
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)], 'Cache-Control': path.extname(file) === '.html' ? 'no-cache' : 'public, max-age=86400' }); res.end(d);
   });
-}).listen(PORT, () => console.log('Avans online pe portul ' + PORT));
+}).listen(PORT, () => console.log('La cheie online pe portul ' + PORT));
 
 process.on('uncaughtException', e => console.error('eroare', e));
 process.on('unhandledRejection', e => console.error('eroare', e));

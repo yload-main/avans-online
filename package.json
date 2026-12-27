@@ -2,7 +2,7 @@
   "name": "avans-online",
   "version": "1.0.0",
   "private": true,
-  "description": "Avans, jocul primei case: server pentru joc online cu camere",
+  "description": "La cheie, jocul primei case: server pentru joc online cu camere",
   "main": "server.js",
   "scripts": { "start": "node server.js" },
   "engines": { "node": ">=18" }
