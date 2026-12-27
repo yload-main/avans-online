@@ -1,5 +1,5 @@
 // Regulile jocului, fără interfață. Starea G este JSON simplu, deci se poate salva oricând.
-const R = { start: 20000, lei0: 10000, pay: 18000, payOn: 24000, int: 5, fee: 5, online: 15, prof: 0, sal: 5000, vm: 20, exit: 1000000, lvMax: 5, lvc: 2000, lvb: 15, lvs: 3, campWin: 5000000, campMin: 500000, campKeep: 20, vat: 21, fx0: 5, spread: .1, auto: .5 };
+const R = { start: 20000, lei0: 10000, pay: 18000, payOn: 24000, int: 5, fee: 5, online: 15, prof: 0, sal: 5000, vm: 20, pairV: 25, exit: 1000000, lvMax: 5, lvc: 2000, lvb: 15, lvs: 3, campWin: 5000000, campMin: 500000, campKeep: 20, vat: 21, fx0: 5, spread: .1, auto: .5 };
 // Banii jocului sunt euro. Cheltuielile mărunte și TVA-ul se plătesc în lei, din contul în lei.
 // Fiecare firmă crește în două trepte, pe ideea ei de business (u: numele treptelor, s: domeniul).
 // Cu ambele firme de aceeași culoare ai o multinațională: tarif dublu.
@@ -192,7 +192,7 @@ const canLearn = (p, id) => ilv(p, id) < R.lvMax;
 const maxed = p => ITEMS.every(x => ilv(p, x.id) === R.lvMax);
 const boost = (G, t) => G.own[t] === undefined ? 1 : 1 + R.lvb * skill(G.p[G.own[t]]) / 100;
 const rent = (G, t) => r100(T[t].r * MULT[lvl(G, t)] * (hasPair(G, t) ? 2 : 1) * boost(G, t));
-const value = (G, t) => rent(G, t) * R.vm; // evaluarea firmei: de douăzeci de ori tariful
+const value = (G, t) => hasPair(G, t) ? r100(rent(G, t) / 2 * R.vm * (100 + R.pairV) / 100) : rent(G, t) * R.vm; // evaluarea: de douăzeci de ori tariful; perechea dublează tariful, dar la evaluare adaugă doar 25%
 const profit = (G, i) => r100(owned(G, i).reduce((s, t) => s + rent(G, t), 0) * R.prof / 100); // profitul pe un an, plătit de bancă la Start
 const staff = (G, i) => owned(G, i).reduce((s, t) => s + EMP[lvl(G, t)], 0);
 const wages = (G, i) => r100(staff(G, i) * R.sal * (1 + R.lvs * skill(G.p[i]) / 100)); // salariile pe un an, în lei, plătite la Start

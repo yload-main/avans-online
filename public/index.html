@@ -209,6 +209,7 @@ main>aside.two{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:
 #panel:has(details[open]) .wal>.stks,#panel:has(details[open]) .wal>.rest{display:none}
 @media(min-width:1000px){body:not(.zoom) main>aside{position:sticky;top:8px;align-self:start;max-height:calc(100vh - 16px);overflow-y:auto;overflow-x:visible;scrollbar-width:thin;padding-left:13px;margin-left:-13px}body:not(.zoom) #rs{left:0}}
 .warn{flex:1 1 100%;display:grid;gap:6px;border:2px solid var(--ink);border-left-width:8px;padding:10px 12px;font-size:14px;line-height:1.35;margin-top:6px}.warn.hot{border-color:#d12c10;background:#fdecea}.warn b{font-weight:800}.rt .warn span,.warn span{text-transform:none;letter-spacing:0;font-size:14px;font-weight:400;color:var(--ink);opacity:1}.rt .warn b{font-size:15px}.warn button{justify-self:start;min-height:44px}
+#mid{transition:rotate .25s}
 </style></head><body>
 <main>
 <header><h1>Exit</h1><p>Jocul antreprenorilor, ediția 2027</p><button id="snd" type="button" aria-pressed="false">Sunet oprit</button><button id="fast" type="button" aria-pressed="false">Ritm normal</button><button id="howb" type="button">Cum se joacă</button><button id="new" type="button">Joc nou</button></header>
@@ -226,7 +227,7 @@ main>aside.two{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:
 <section><h3>Cum câștigi</h3><p>Faci exit: îți vinzi toate firmele și te retragi. Ai voie când ai toate cele șase competențe de antreprenor, cel puțin o firmă crescută la maximum și firme evaluate în total la un milion de euro. Câștigi și dacă toți ceilalți ies din joc.</p></section>
 <section><h3>Rândul tău</h3><p>Pornești cu 20.000 € și 10.000 lei. Dai cu două zaruri și mergi înainte, niciodată înapoi. La dublă mai arunci o dată. O tură de tablă e un an: când treci de Start încasezi 18.000 € din contracte și plătești TVA-ul strâns și salariile pe un an; dacă te oprești chiar acolo, încasezi 24.000 €.</p></section>
 <section><h3>Firmele</h3><p>Cine se oprește pe o firmă liberă o poate cumpăra. Cine se oprește pe a altcuiva îi plătește tariful. Fiecare firmă are o pereche de aceeași culoare: dacă le ai pe amândouă, ai o multinațională și tariful se dublează la amândouă.</p></section>
-<section><h3>Creșterea firmei</h3><p>Fiecare firmă crește pe ideea ei: la plimbările cu barca îți iei a doua barcă și apoi o flotă, la terasă pui mai multe mese. La rândul tău poți investi într-o firmă a ta, o singură treaptă pe tură: prima treaptă costă trei sferturi din prețul firmei și ridică tariful de 2,5 ori, a doua costă o dată și jumătate prețul și ridică tariful de 6 ori. O firmă e evaluată la de 20 de ori tariful ei.</p></section>
+<section><h3>Creșterea firmei</h3><p>Fiecare firmă crește pe ideea ei: la plimbările cu barca îți iei a doua barcă și apoi o flotă, la terasă pui mai multe mese. La rândul tău poți investi într-o firmă a ta, o singură treaptă pe tură: prima treaptă costă trei sferturi din prețul firmei și ridică tariful de 2,5 ori, a doua costă o dată și jumătate prețul și ridică tariful de 6 ori. O firmă e evaluată la de 20 de ori tariful ei. Multinaționala îți dublează tariful încasat, dar la evaluare adaugă doar 25%.</p></section>
 <section><h3>Angajații și salariile</h3><p>O firmă are un angajat la început, trei după prima treaptă și șase după a doua. De fiecare dată când treci de Start plătești salariile pe un an: 5.000 lei pentru fiecare angajat. Dacă nu se oprește nimeni la firmele tale, salariile te costă mai mult decât încasezi. Angajații buni costă: fiecare nivel de competență peste primul scumpește salariile cu 3%.</p></section>
 <section><h3>Euro și lei</h3><p>Firmele, tarifele și cursurile sunt în euro. Cheltuielile de pe tablă, salariile și TVA-ul se plătesc în lei, din contul în lei. Schimbi la casa de schimb, la rândul tău; cursul pornește de la 5 lei și se mișcă în fiecare rundă, între 4,50 și 5,60. Dacă nu ai lei când trebuie să plătești, banca schimbă singură, cu 50 de bani mai prost la fiecare euro.</p></section>
 <section><h3>TVA</h3><p>Din fiecare tarif încasat de la alt jucător, 21% este TVA: banii îți rămân în cont, dar îi datorezi statului. Când treci de Start îi plătești în lei, la cursul zilei.</p></section>
@@ -240,7 +241,7 @@ main>aside.two{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:
 </div></section>
 <script>
 // Regulile jocului, fără interfață. Starea G este JSON simplu, deci se poate salva oricând.
-const R = { start: 20000, lei0: 10000, pay: 18000, payOn: 24000, int: 5, fee: 5, online: 15, prof: 0, sal: 5000, vm: 20, exit: 1000000, lvMax: 5, lvc: 2000, lvb: 15, lvs: 3, campWin: 5000000, campMin: 500000, campKeep: 20, vat: 21, fx0: 5, spread: .1, auto: .5 };
+const R = { start: 20000, lei0: 10000, pay: 18000, payOn: 24000, int: 5, fee: 5, online: 15, prof: 0, sal: 5000, vm: 20, pairV: 25, exit: 1000000, lvMax: 5, lvc: 2000, lvb: 15, lvs: 3, campWin: 5000000, campMin: 500000, campKeep: 20, vat: 21, fx0: 5, spread: .1, auto: .5 };
 // Banii jocului sunt euro. Cheltuielile mărunte și TVA-ul se plătesc în lei, din contul în lei.
 // Fiecare firmă crește în două trepte, pe ideea ei de business (u: numele treptelor, s: domeniul).
 // Cu ambele firme de aceeași culoare ai o multinațională: tarif dublu.
@@ -433,7 +434,7 @@ const canLearn = (p, id) => ilv(p, id) < R.lvMax;
 const maxed = p => ITEMS.every(x => ilv(p, x.id) === R.lvMax);
 const boost = (G, t) => G.own[t] === undefined ? 1 : 1 + R.lvb * skill(G.p[G.own[t]]) / 100;
 const rent = (G, t) => r100(T[t].r * MULT[lvl(G, t)] * (hasPair(G, t) ? 2 : 1) * boost(G, t));
-const value = (G, t) => rent(G, t) * R.vm; // evaluarea firmei: de douăzeci de ori tariful
+const value = (G, t) => hasPair(G, t) ? r100(rent(G, t) / 2 * R.vm * (100 + R.pairV) / 100) : rent(G, t) * R.vm; // evaluarea: de douăzeci de ori tariful; perechea dublează tariful, dar la evaluare adaugă doar 25%
 const profit = (G, i) => r100(owned(G, i).reduce((s, t) => s + rent(G, t), 0) * R.prof / 100); // profitul pe un an, plătit de bancă la Start
 const staff = (G, i) => owned(G, i).reduce((s, t) => s + EMP[lvl(G, t)], 0);
 const wages = (G, i) => r100(staff(G, i) * R.sal * (1 + R.lvs * skill(G.p[i]) / 100)); // salariile pe un an, în lei, plătite la Start
@@ -1025,7 +1026,9 @@ new ResizeObserver(e=>{const w=e[0].contentRect.width;$('#board').style.setPrope
 const CAM={a:0,r:0,z:1},camDef=()=>matchMedia('(max-width:700px)').matches?13:20;
 function cam(save){const w=$('#bw'),B=$('#board'),t=CAM.r*Math.PI/180,sx=Math.sin(t),cy=Math.cos(t);CAM.a=Math.max(0,Math.min(58,CAM.a));CAM.z=Math.max(.5,Math.min(2.4,CAM.z||1));if(Math.abs(CAM.z-1)<.03)CAM.z=1;
  {const bd=document.body,zm=CAM.z>1;if(!bd.classList.contains('zoom')&&!B.style.width)cam.base=B.offsetWidth||cam.base||800;bd.classList.toggle('zoom',zm);B.style.width=CAM.z===1?'':zm?Math.round(cam.base*CAM.z)+'px':CAM.z*100+'%'}
- w.style.setProperty('--a',CAM.a+'deg');w.style.setProperty('--an',CAM.a);w.style.setProperty('--r',CAM.r+'deg');w.style.setProperty('--sc',((1-.12*Math.abs(Math.sin(2*t)))/(Math.abs(sx)+Math.abs(cy))).toFixed(4));
+ w.style.setProperty('--a',CAM.a+'deg');w.style.setProperty('--an',CAM.a);w.style.setProperty('--r',CAM.r+'deg');
+ {const q=Math.round(CAM.r/90),M=$('#mid');if(M){M.style.rotate=(-q*90)+'deg';M.style.setProperty('--r',(CAM.r-q*90)+'deg')}B.querySelectorAll('.t').forEach(b=>{const i=+b.dataset.t,a=i%10?(i>10&&i<20?90:i>30?-90:0):0;const e=((a+CAM.r)%360+540)%360-180;b.style.setProperty('--a',(i%10?a+(Math.abs(e)>135?180:0):-q*90)+'deg')})} // textul rămâne de citit oricum e rotită tabla
+w.style.setProperty('--sc',((1-.12*Math.abs(Math.sin(2*t)))/(Math.abs(sx)+Math.abs(cy))).toFixed(4));
  const k=CAM.a/20;B.style.boxShadow=[[2,'#34325c'],[5,'#2a2850'],[9,'#201f40'],[13,'#17162f'],[16,'#0e0d20']].map(([d,c])=>`${(sx*d*k).toFixed(1)}px ${(cy*d*k).toFixed(1)}px 0 ${c}`).join()+`,${(sx*34*k).toFixed(1)}px ${(cy*34*k).toFixed(1)}px 26px #11111150`;
  if(save)try{localStorage.setItem(KEY+'-cam',JSON.stringify(CAM))}catch{}}
 try{Object.assign(CAM,{a:camDef()},JSON.parse(localStorage.getItem(KEY+'-cam')||'{}'))}catch{CAM.a=camDef()}cam();
