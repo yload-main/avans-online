@@ -262,6 +262,8 @@ header{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-items:center;
 #ml li:first-child{color:#111111;font-weight:700;font-size:calc(15.5px*var(--z,1));padding:calc(7px*var(--z,1)) 0}
 #ml .pill{font-size:calc(12px*var(--z,1));padding:calc(3px*var(--z,1)) calc(6px*var(--z,1))}
 #mid.haslog #say{position:absolute;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%)}
+/* umbra pionului, culcată pe tablă */
+#tok i::before{content:"";position:absolute;left:-21%;top:-27%;width:50%;height:42%;border-radius:50%;background:radial-gradient(closest-side,#11111166,#11111133 55%,#11111100);transform:translateZ(.5px)}
 </style></head><body>
 <main>
 <header><h1>Exit</h1><p>Jocul antreprenorilor, ediția 2027</p><button id="snd" type="button" aria-pressed="false">Sunet oprit</button><button id="fast" type="button" aria-pressed="false">Ritm normal</button><button id="gdb" type="button">Ghid cu voce</button><button id="howb" type="button">Cum se joacă</button><button id="new" type="button">Joc nou</button></header>
