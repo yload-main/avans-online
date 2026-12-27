@@ -1179,7 +1179,7 @@ function tokens(g){
   return `<i data-i="${i}" data-tk="${g.p[own[i]].tk}" data-l="${l}" style="left:${e.offsetLeft+w/2+dx}px;top:${e.offsetTop+hh/2+dy}px"></i>`}).join('')}
  if(box.children.length!==g.p.length||box.dataset.k!==g.p.map(p=>p.tk).join()){box.innerHTML=g.p.map(p=>'<i data-tk="'+p.tk+'" style="--pc:'+PC[p.tk]+'"></i>').join('');box.dataset.k=g.p.map(p=>p.tk).join()}
  g.p.forEach((p,i)=>{const e=tiles[p.pos],s=box.children[i],same=g.p.filter(q=>!q.out&&q.pos===p.pos),k=same.indexOf(p),n=same.length;
-  s.style.display=p.out?'none':'';s.classList.toggle('on',!!G&&i===g.turn&&g.phase!=='over');s.dataset.p=p.pos;
+  s.style.display=p.out?'none':'';s.classList.toggle('on',!!G&&i===g.turn&&g.phase!=='over');s.classList.toggle('me',!!NET&&!!G&&i===NET.me&&g.phase!=='over');s.dataset.p=p.pos;
   const dx=n>1?((k%2)-.5)*e.offsetWidth*.42:0,dy=n>1?((k>>1)-(Math.ceil(n/2)-1)/2)*e.offsetHeight*.36:0;
   const q=p.pos,o=.13,ox=q>10&&q<20?-e.offsetWidth*o:q>30?e.offsetWidth*o:0,oy=q>0&&q<10?e.offsetHeight*o:q>20&&q<30?-e.offsetHeight*o:0;
   s.style.left=e.offsetLeft+e.offsetWidth/2+dx+ox+'px';s.style.top=e.offsetTop+e.offsetHeight/2+dy+oy+'px'});
@@ -1482,4 +1482,4 @@ if(/[?&]regie\b/.test(location.search)){const pr=document.createElement('div');p
  pr.innerHTML='<span style="letter-spacing:.14em;text-transform:uppercase;font-size:11px">Probă regie</span>';sc.forEach(([n,f])=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.style.cssText='min-height:34px;padding:6px 10px;border-radius:10px;border:0;background:rgba(255,255,255,.1);color:#f4efe7;font:inherit;text-align:left;cursor:pointer';b.onclick=()=>{try{if(!G)return alert('Pornește întâi un joc.');f()}catch(e){console.error(e)}};pr.append(b)});document.body.append(pr)}
 }
 if(document.documentElement.classList.contains('noapte')){const c=document.getElementById('cam');c&&document.body.appendChild(c)}
-</script><script defer src="lib/voce-1.js?v=1798401134"></script><script defer src="lib/scena3d-lux.js?v=1798426000" onerror="document.body.classList.add('no3d')"></script></body></html>
+</script><script defer src="lib/voce-1.js?v=1798401134"></script><script defer src="lib/scena3d-lux.js?v=1798427000" onerror="document.body.classList.add('no3d')"></script></body></html>
