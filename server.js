@@ -25,7 +25,7 @@ const unseal = t => {
     return JSON.parse(Buffer.concat([d.update(b.subarray(28)), d.final()]).toString());
   } catch { return null; }
 };
-const BOTS = ['Covrig', 'Pisica', 'Tramvai', 'Zacuscă', 'Papuc', 'Umbrelă'];
+const BOTS = ['Investitorul', 'Inventatorul', 'Negustorul', 'Meșterul', 'Strategul', 'Fondatorul'];
 const view = (r, me, save) => JSON.stringify({
   me, rid: r.rid, room: r.code, save,
   lobby: { host: r.host, short: r.short, camp: r.camp, players: r.players.map(p => ({ n: p.n, tk: p.tk, bot: p.bot, on: p.bot || p.conns.size > 0 })) },
@@ -67,6 +67,11 @@ function act(r, me, b) {
     pump(r); return {};
   }
   if (!G) {
+    if (a === 'name') { // fiecare își poate schimba numele până pornește jocul
+      const n = clean(b.name); if (!n) return { err: 'Scrie un nume.' };
+      if (r.players.some((q, i) => i !== me && q.n === n)) return { err: 'Numele ăsta e deja luat în cameră.' };
+      p.n = n; pump(r); return {};
+    }
     if (!host) return { err: 'Doar gazda poate schimba camera.' };
     if (a === 'addbot' && r.players.length < 6) seat(r, BOTS.find(n => !r.players.some(q => q.n === n)) || 'Calculator', true);
     else if (a === 'rembot') { const k = r.players.map(q => q.bot).lastIndexOf(true); if (k >= 0) r.players.splice(k, 1); rehost(); }
@@ -154,7 +159,8 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' });
       const p = r.players[me]; p.conns.add(res); p.afk = false;
       const beat = setInterval(() => res.write('\n'), 15000);
-      req.on('close', () => { clearInterval(beat); p.conns.delete(res); if (rooms.get(r.code) === r) pump(r); });
+      // «close» pe răspuns: pe versiunile noi de Node, cel de pe cerere vine imediat după citirea corpului
+      res.on('close', () => { clearInterval(beat); if (!p.conns.delete(res)) return; if (rooms.get(r.code) === r) pump(r); });
       pump(r); return;
     }
     return json(res, 404, { err: 'Nu există.' });

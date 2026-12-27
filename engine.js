@@ -130,15 +130,17 @@ function market(G) { // o dată pe rundă
   G.fd = Math.round((f - fx(G)) * 100) / 100; G.fx = f;
   G.log.unshift('Bursa: ' + s.join(', ') + `. Cursul: un euro face ${rate(f)}.`);
 }
+// orice sumă venită din afară devine număr întreg pozitiv sau zero
+const whole = v => { v = Math.floor(+v); return Number.isFinite(v) && v > 0 ? v : 0; };
 function buyLei(G, eur) { // schimbi euro în lei la casa de schimb
-  const p = cur(G); eur = Math.floor(eur);
+  const p = cur(G); eur = whole(eur);
   if (!free(G) || !(eur > 0) || eur > p.c) return false;
   const got = Math.floor(eur * (fx(G) - R.spread));
   p.c -= eur; p.l = (p.l || 0) + got;
   say(G, `${p.n} schimbă ${lei(eur)} și primește ${ron(got)}.`); return true;
 }
 function sellLei(G, l) {
-  const p = cur(G); l = Math.min(Math.floor(l), p.l || 0);
+  const p = cur(G); l = Math.min(whole(l), p.l || 0);
   const got = Math.floor(l / (fx(G) + R.spread));
   if (!free(G) || !(l > 0) || got < 1) return false;
   p.l -= l; p.c += got;
@@ -154,13 +156,13 @@ function payLei(G, i, amt) { // plată în lei; dacă nu ajung, banca schimbă s
 }
 const wealth = (G, p) => p.c + p.d + stockVal(G, p) + Math.floor((p.l || 0) / fx(G));
 function buyStock(G, id, n) {
-  const p = cur(G), s = STK.find(x => x.id === id); n = Math.floor(n || 1);
+  const p = cur(G), s = STK.find(x => x.id === id); n = whole(n === undefined ? 1 : n);
   if (!s || !free(G) || n < 1 || n > 500 || p.c < px(G, id) * n) return false;
   p.c -= px(G, id) * n; p.sh[id] = sh(p, id) + n;
   say(G, `${p.n} cumpără ${n === 1 ? 'un pachet' : n + ' pachete'} de acțiuni ${s.n} cu ${lei(px(G, id) * n)}.`); return true;
 }
 function sellStock(G, id, n) {
-  const p = cur(G), s = STK.find(x => x.id === id); n = Math.min(Math.floor(n || 1), sh(p, id));
+  const p = cur(G), s = STK.find(x => x.id === id); n = Math.min(whole(n === undefined ? 1 : n), sh(p, id));
   if (!s || !free(G) || n < 1) return false;
   p.c += px(G, id) * n; p.sh[id] -= n;
   say(G, `${p.n} vinde ${n === 1 ? 'un pachet' : n + ' pachete'} de acțiuni ${s.n} cu ${lei(px(G, id) * n)}.`); return true;
@@ -392,8 +394,8 @@ function endCamp(G) { // campania se poate încheia oricând: câștigă cea mai
   say(G, `Campania s-a încheiat după ${G.rounds ? G.rounds + 1 + ' runde' : 'o rundă'}. ${r.p.n} câștigă: ${r.p.av ? lei(r.p.av) + ' puși deoparte din exituri, ' : ''}avere de ${lei(r.s)} cu tot cu firme.`);
   return true;
 }
-function deposit(G, amt) { const p = cur(G); amt = Math.min(amt, p.c); if (!free(G) || amt <= 0) return; p.c -= amt; p.d += amt; say(G, `${p.n} pune ${lei(amt)} în depozit.`); }
-function takeOut(G, amt) { const p = cur(G); amt = Math.min(amt, p.d); if (!free(G) || amt <= 0) return; const got = Math.floor(amt * (100 - R.fee) / 100); p.d -= amt; p.c += got; say(G, `${p.n} scoate ${lei(amt)} din depozit și primește ${lei(got)}.`); }
+function deposit(G, amt) { const p = cur(G); amt = Math.min(whole(amt), p.c); if (!free(G) || amt <= 0) return; p.c -= amt; p.d += amt; say(G, `${p.n} pune ${lei(amt)} în depozit.`); }
+function takeOut(G, amt) { const p = cur(G); amt = Math.min(whole(amt), p.d); if (!free(G) || amt <= 0) return; const got = Math.floor(amt * (100 - R.fee) / 100); p.d -= amt; p.c += got; say(G, `${p.n} scoate ${lei(amt)} din depozit și primește ${lei(got)}.`); }
 function sell(G, t, amt) {
   const o = G.own[t], p = cur(G);
   if (o === undefined || spend(p) < amt) return;
@@ -401,7 +403,7 @@ function sell(G, t, amt) {
   say(G, `${G.p[o].n} îi vinde lui ${p.n} „${T[t].n}” cu ${lei(amt)}.` + (hasPair(G, t) ? ` ${p.n} are acum o multinațională.` : ''));
 }
 function putUp(G, t, to, amt) { // îți vinzi o firmă altui jucător, cu treptele ei cu tot
-  const p = cur(G), q = G.p[to]; amt = Math.floor(amt);
+  const p = cur(G), q = G.p[to]; amt = whole(amt);
   if (!free(G) || !T[t] || G.own[t] !== G.turn || !q || to === G.turn || q.out || !(amt > 0)) return false;
   if (q.bot) {
     if (amt <= worth(G, t) && spend(q) - amt >= 3000) { pay(G, to, amt, G.turn); G.own[t] = to; say(G, `${p.n} îi vinde lui ${q.n} „${T[t].n}” cu ${lei(amt)}.`); }
@@ -411,7 +413,7 @@ function putUp(G, t, to, amt) { // îți vinzi o firmă altui jucător, cu trept
 }
 const answerer = G => G.ask && G.ask.k === 'offer' ? (G.ask.sale ? G.ask.to : G.own[G.ask.t]) : G.turn;
 function offer(G, t, amt) {
-  const p = cur(G), o = G.own[t];
+  const p = cur(G), o = G.own[t]; amt = whole(amt);
   if (!free(G) || o === undefined || o === G.turn || !(amt > 0) || spend(p) < amt) return false;
   if (G.p[o].bot) {
     if (amt >= Math.max(worth(G, t), value(G, t)) * (hasPair(G, t) ? 2.5 : 1.6)) sell(G, t, amt);

@@ -230,6 +230,8 @@ header{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-items:center;
 @media(max-width:999px){#board{max-width:max(300px,min(100%,calc(100vh - 236px)))}}
 @media(min-width:1000px) and (max-width:1199px){main{grid-template-columns:minmax(0,min(100vh - 196px,820px)) minmax(320px,1fr)}body:not(.zoom) main>aside{max-height:calc(100vh - 176px)}#cam span{display:none}}
 @media(min-width:700px) and (max-width:999px){main>aside{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}main>aside>#lgb{grid-column:1/-1}main>aside>#rs{display:none}}
+.lob li.me{grid-template-columns:30px minmax(0,1fr)}.lob li.me>span:last-child{grid-column:2;justify-self:start}.lob .nm{display:flex;gap:6px;min-width:0}.lob .nm input{flex:1;min-width:0;min-height:40px;font:700 16px Inter,sans-serif;padding:0 8px;border:2px solid var(--ink)}.lob .nm button{flex:none;min-height:40px;padding-inline:10px;font-size:14px}#panel .err{color:#d12c10;font-weight:700}
+.mine{border:2px solid var(--ink);border-left-width:8px;padding:10px 12px;margin-bottom:14px}.mine h3{margin:0 0 4px;font-size:16px}.mine p{margin:0 0 6px;font-size:14px}
 </style></head><body>
 <main>
 <header><h1>Exit</h1><p>Jocul antreprenorilor, ediția 2027</p><button id="snd" type="button" aria-pressed="false">Sunet oprit</button><button id="fast" type="button" aria-pressed="false">Ritm normal</button><button id="gdb" type="button">Ghid cu voce</button><button id="howb" type="button">Cum se joacă</button><button id="new" type="button">Joc nou</button></header>
@@ -394,15 +396,17 @@ function market(G) { // o dată pe rundă
   G.fd = Math.round((f - fx(G)) * 100) / 100; G.fx = f;
   G.log.unshift('Bursa: ' + s.join(', ') + `. Cursul: un euro face ${rate(f)}.`);
 }
+// orice sumă venită din afară devine număr întreg pozitiv sau zero
+const whole = v => { v = Math.floor(+v); return Number.isFinite(v) && v > 0 ? v : 0; };
 function buyLei(G, eur) { // schimbi euro în lei la casa de schimb
-  const p = cur(G); eur = Math.floor(eur);
+  const p = cur(G); eur = whole(eur);
   if (!free(G) || !(eur > 0) || eur > p.c) return false;
   const got = Math.floor(eur * (fx(G) - R.spread));
   p.c -= eur; p.l = (p.l || 0) + got;
   say(G, `${p.n} schimbă ${lei(eur)} și primește ${ron(got)}.`); return true;
 }
 function sellLei(G, l) {
-  const p = cur(G); l = Math.min(Math.floor(l), p.l || 0);
+  const p = cur(G); l = Math.min(whole(l), p.l || 0);
   const got = Math.floor(l / (fx(G) + R.spread));
   if (!free(G) || !(l > 0) || got < 1) return false;
   p.l -= l; p.c += got;
@@ -418,13 +422,13 @@ function payLei(G, i, amt) { // plată în lei; dacă nu ajung, banca schimbă s
 }
 const wealth = (G, p) => p.c + p.d + stockVal(G, p) + Math.floor((p.l || 0) / fx(G));
 function buyStock(G, id, n) {
-  const p = cur(G), s = STK.find(x => x.id === id); n = Math.floor(n || 1);
+  const p = cur(G), s = STK.find(x => x.id === id); n = whole(n === undefined ? 1 : n);
   if (!s || !free(G) || n < 1 || n > 500 || p.c < px(G, id) * n) return false;
   p.c -= px(G, id) * n; p.sh[id] = sh(p, id) + n;
   say(G, `${p.n} cumpără ${n === 1 ? 'un pachet' : n + ' pachete'} de acțiuni ${s.n} cu ${lei(px(G, id) * n)}.`); return true;
 }
 function sellStock(G, id, n) {
-  const p = cur(G), s = STK.find(x => x.id === id); n = Math.min(Math.floor(n || 1), sh(p, id));
+  const p = cur(G), s = STK.find(x => x.id === id); n = Math.min(whole(n === undefined ? 1 : n), sh(p, id));
   if (!s || !free(G) || n < 1) return false;
   p.c += px(G, id) * n; p.sh[id] -= n;
   say(G, `${p.n} vinde ${n === 1 ? 'un pachet' : n + ' pachete'} de acțiuni ${s.n} cu ${lei(px(G, id) * n)}.`); return true;
@@ -656,8 +660,8 @@ function endCamp(G) { // campania se poate încheia oricând: câștigă cea mai
   say(G, `Campania s-a încheiat după ${G.rounds ? G.rounds + 1 + ' runde' : 'o rundă'}. ${r.p.n} câștigă: ${r.p.av ? lei(r.p.av) + ' puși deoparte din exituri, ' : ''}avere de ${lei(r.s)} cu tot cu firme.`);
   return true;
 }
-function deposit(G, amt) { const p = cur(G); amt = Math.min(amt, p.c); if (!free(G) || amt <= 0) return; p.c -= amt; p.d += amt; say(G, `${p.n} pune ${lei(amt)} în depozit.`); }
-function takeOut(G, amt) { const p = cur(G); amt = Math.min(amt, p.d); if (!free(G) || amt <= 0) return; const got = Math.floor(amt * (100 - R.fee) / 100); p.d -= amt; p.c += got; say(G, `${p.n} scoate ${lei(amt)} din depozit și primește ${lei(got)}.`); }
+function deposit(G, amt) { const p = cur(G); amt = Math.min(whole(amt), p.c); if (!free(G) || amt <= 0) return; p.c -= amt; p.d += amt; say(G, `${p.n} pune ${lei(amt)} în depozit.`); }
+function takeOut(G, amt) { const p = cur(G); amt = Math.min(whole(amt), p.d); if (!free(G) || amt <= 0) return; const got = Math.floor(amt * (100 - R.fee) / 100); p.d -= amt; p.c += got; say(G, `${p.n} scoate ${lei(amt)} din depozit și primește ${lei(got)}.`); }
 function sell(G, t, amt) {
   const o = G.own[t], p = cur(G);
   if (o === undefined || spend(p) < amt) return;
@@ -665,7 +669,7 @@ function sell(G, t, amt) {
   say(G, `${G.p[o].n} îi vinde lui ${p.n} „${T[t].n}” cu ${lei(amt)}.` + (hasPair(G, t) ? ` ${p.n} are acum o multinațională.` : ''));
 }
 function putUp(G, t, to, amt) { // îți vinzi o firmă altui jucător, cu treptele ei cu tot
-  const p = cur(G), q = G.p[to]; amt = Math.floor(amt);
+  const p = cur(G), q = G.p[to]; amt = whole(amt);
   if (!free(G) || !T[t] || G.own[t] !== G.turn || !q || to === G.turn || q.out || !(amt > 0)) return false;
   if (q.bot) {
     if (amt <= worth(G, t) && spend(q) - amt >= 3000) { pay(G, to, amt, G.turn); G.own[t] = to; say(G, `${p.n} îi vinde lui ${q.n} „${T[t].n}” cu ${lei(amt)}.`); }
@@ -675,7 +679,7 @@ function putUp(G, t, to, amt) { // îți vinzi o firmă altui jucător, cu trept
 }
 const answerer = G => G.ask && G.ask.k === 'offer' ? (G.ask.sale ? G.ask.to : G.own[G.ask.t]) : G.turn;
 function offer(G, t, amt) {
-  const p = cur(G), o = G.own[t];
+  const p = cur(G), o = G.own[t]; amt = whole(amt);
   if (!free(G) || o === undefined || o === G.turn || !(amt > 0) || spend(p) < amt) return false;
   if (G.p[o].bot) {
     if (amt >= Math.max(worth(G, t), value(G, t)) * (hasPair(G, t) ? 2.5 : 1.6)) sell(G, t, amt);
@@ -857,8 +861,9 @@ function gshow(i,me){const el=$('#gid');clearTimeout(gtm);gstop();const txt=gsay
  const speak=()=>{try{const u=new SpeechSynthesisUtterance(txt);u.lang='ro-RO';u.onend=done;u.onerror=done;el.classList.add('talk');speechSynthesis.speak(u)}catch{done()}};
  try{const a=new Audio('sunet/ghid/'+gk(i)+'.mp3');gau=a;a.volume=1;a.onended=done;a.onerror=()=>{if(gau===a){gau=null;speak()}};el.classList.add('talk');const p=a.play();p&&p.catch(()=>{if(gau===a)done()})}catch{speak()}
  gtm=setTimeout(()=>{if(!el.classList.contains('talk'))el.hidden=true},20000)}
-function guide(){if(!G||!gmode||G.phase==='over')return;const me=NET?NET.me:G.turn,p=G.p[me];if(!p||G.turn!==me||(!NET&&p.bot)||p.out)return;
- if(G.phase==='roll'||G.phase==='move'){gkey='';return}const k=me+'|'+p.pos;if(k===gkey)return;gkey=k;gshow(p.pos,me)}
+function ghide(){if($('#gid').hidden)return;clearTimeout(gtm);gstop();$('#gid').hidden=true}
+function guide(){if(!G||!gmode||G.phase==='over'){ghide();return}const me=NET?NET.me:G.turn,p=G.p[me];if(!p||G.turn!==me||(!NET&&p.bot)||p.out){gkey='';ghide();return}
+ if(G.phase==='roll'||(G.ask&&G.ask.k==='offer')){gkey=G.phase==='roll'?'':gkey;ghide();return}if(G.phase==='move'){gkey='';return}const k=me+'|'+p.pos;if(k===gkey)return;gkey=k;gshow(p.pos,me)}
 function toast(log){const k=log.length+'|'+log.slice(0,3).join('|');if(toastKey===null||k===toastKey||!log.length){toastKey=k;return}toastKey=k;document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.setAttribute('aria-hidden','true');d.innerHTML=`<span>${esc(log[0].split('\t')[0])}</span>${pill(log[0])}`;document.body.append(d);clearTimeout(toastT);toastT=setTimeout(()=>d.remove(),3800)}
 // Regulile pe scurt: apar o dată când intri și oricând din butonul de sus
 function how(){const d=document.getElementById('how');document.getElementById('howl').innerHTML=[
@@ -881,7 +886,7 @@ function draw(){
  $('#dice').disabled=!(G&&G.phase==='roll'&&!cur(G).bot&&!busy);
  $('#say').textContent=g.note||(G?`La rând: ${cur(G).n}`:'');
  tokens(g);flights(g);
- $('#pl').innerHTML=g.p.map((p,i)=>`<li class="${G&&i===g.turn?'on ':''}${p.out?'x':''}">${pw(p.tk,'k')}<b>${esc(p.n)}</b><b>${p.out?'':lei(p.c)}</b>${p.out||p.c<1000?'':`<s class="pile" style="height:${4+3*Math.min(13,Math.ceil(p.c/2000))}px" aria-hidden="true"></s>`}<p>${p.out?'A ieșit din joc':[ron(p.l||0),`depozit ${lei(p.d)}`,...(G&&stockVal(G,p)?[`acțiuni ${lei(stockVal(G,p))}`]:[]),...(G&&G.camp?[`${lei(p.av||0)} puși deoparte`]:[]),`${p.it.length} din 6 competențe`,(n=>n===1?'o firmă':n+' firme')(Object.values(g.own).filter(o=>o===i).length)+(G&&valuation(G,i)?` evaluate la ${lei(valuation(G,i))}`:'')].join(', ')}</p></li>`).join('');
+ $('#pl').innerHTML=g.p.map((p,i)=>`<li class="${G&&i===g.turn?'on ':''}${p.out?'x':''}">${pw(p.tk,'k')}<b>${esc(p.n)}</b><b>${p.out?'':lei(p.c)}</b>${p.out||p.c<1000?'':`<s class="pile" style="height:${4+3*Math.min(13,Math.ceil(p.c/2000))}px" aria-hidden="true"></s>`}<p>${p.out?'A ieșit din joc':[ron(p.l||0),`depozit ${lei(p.d)}`,...(G&&stockVal(G,p)?[`acțiuni ${lei(stockVal(G,p))}`]:[]),...(G&&G.camp?[`${lei(p.av||0)} puși deoparte`]:[]),`${p.it.length} din 6 competențe`,(n=>(n===1?'o firmă':n+' firme')+(G&&valuation(G,i)?` evaluat${n===1?'ă':'e'} la ${lei(valuation(G,i))}`:''))(Object.values(g.own).filter(o=>o===i).length)].join(', ')}</p></li>`).join('');
  toast(g.log);guide();
  $('#log').innerHTML=g.log.slice(0,30).map(s=>`<li><span>${esc(s.split('\t')[0])}</span><span class="pills">${pill(s)}</span></li>`).join('')||'<li>Încă nimic. Aruncă zarurile.</li>';
  $('#fast').textContent=fast?'Ritm rapid':'Ritm normal';$('#fast').setAttribute('aria-pressed',fast);
@@ -922,18 +927,21 @@ function panel(){
  let h='';
  if(ask0)h=`<h2>Începi alt joc?</h2><p>Partida de acum se pierde.</p><div class="row">${B('newyes','Da, joc nou',1)}${B('newno','Nu, continuă')}</div>`;
  else if(look!==null)h=headOf(look)+info(look)+B('close','Închide',1);
- else if(NET&&!G){const l=NET.lobby,url=location.origin+location.pathname+'#'+NET.room;h=l?`<h2>Camera ${NET.room}</h2><p>Trimite linkul celor cu care joci. Cine îl deschide își scrie numele și intră direct aici.</p><p class="lnk">${esc(url)}</p><div class="row">${B('copy',copied?'Link copiat':'Copiază linkul',0)}</div><ul class="lob">${l.players.map((p,i)=>`<li>${pw(p.tk)}<b>${esc(p.n)}${i===NET.me?' (tu)':''}</b><span>${p.bot?'calculator':i===l.host?'gazdă':p.on?'conectat':'deconectat'}</span></li>`).join('')}</ul>`+(NET.me===l.host?`<div class="row">${B('addbot','Adaugă calculator',0,l.players.length>5)}${B('rembot','Scoate calculator',0,!l.players.some(p=>p.bot))}</div><label class="chk"><input type="checkbox" id="nsh" ${$('#nsh')?.checked?'checked':''}> Partidă scurtă: 12 runde, câștigă punctele</label><label class="chk"><input type="checkbox" id="ncp" ${$('#ncp')?.checked?'checked':''}> Campanie: pe mai multe zile, câștigă primele 5 milioane din exituri</label>${B('start',l.players.length<2?'Așteaptă încă un jucător':'Începe jocul',1,l.players.length<2)}`:`<p>Aștepți ca ${esc(l.players[l.host].n)} să pornească jocul.</p>`)+B('leave','Ieși din cameră'):'<h2>Se conectează…</h2>'}
+ else if(NET&&!G){const l=NET.lobby,url=location.origin+location.pathname+'#'+NET.room;h=l?`<h2>Camera ${NET.room}</h2><p>Trimite linkul celor cu care joci. Cine îl deschide își scrie numele și intră direct aici.</p><p class="lnk">${esc(url)}</p><div class="row">${B('copy',copied?'Link copiat':'Copiază linkul',0)}</div><ul class="lob">${l.players.map((p,i)=>`<li${i===NET.me?' class="me"':''}>${pw(p.tk)}${i===NET.me?`<span class="nm"><input id="nme" maxlength="16" autocomplete="off" aria-label="Numele tău" value="${esc(document.activeElement?.id==='nme'?$('#nme').value:p.n)}">${B('name','Schimbă numele')}</span>`:`<b>${esc(p.n)}</b>`}<span>${p.bot?'calculator':i===l.host?'gazdă':p.on?'conectat':'deconectat'}</span></li>`).join('')}</ul>${netErr?`<p class="err">${esc(netErr)}</p>`:''}`+(NET.me===l.host?`<div class="row">${B('addbot','Adaugă calculator',0,l.players.length>5)}${B('rembot','Scoate calculator',0,!l.players.some(p=>p.bot))}</div><label class="chk"><input type="checkbox" id="nsh" ${$('#nsh')?.checked?'checked':''}> Partidă scurtă: 12 runde, câștigă punctele</label><label class="chk"><input type="checkbox" id="ncp" ${$('#ncp')?.checked?'checked':''}> Campanie: pe mai multe zile, câștigă primele 5 milioane din exituri</label>${B('start',l.players.length<2?'Așteaptă încă un jucător':'Începe jocul',1,l.players.length<2)}`:`<p>Aștepți ca ${esc(l.players[l.host].n)} să pornească jocul.</p>`)+B('leave','Ieși din cameră'):'<h2>Se conectează…</h2>'}
  else if(!G)h=`<h2>Cine joacă?</h2><p>Jucați pe rând pe același ecran sau contra calculatorului.</p>${seats.map((s,i)=>`<div class="seat">${pw(s.tk)}<input id="n${i}" data-i="${i}" maxlength="16" value="${esc(s.n)}" aria-label="Numele jucătorului ${i+1}"><select id="b${i}" data-i="${i}" aria-label="Cine îl conduce pe jucătorul ${i+1}"><option value="0">Om</option><option value="1" ${s.bot?'selected':''}>Calculator</option></select></div>`).join('')}<div class="row">${B('add','Adaugă jucător',0,seats.length>5)}${B('rem','Scoate ultimul',0,seats.length<3)}</div><label class="chk"><input type="checkbox" id="sh" ${short?'checked':''}> Partidă scurtă: 12 runde, câștigă punctele</label><label class="chk"><input type="checkbox" id="cp" ${camp?'checked':''}> Campanie: pe mai multe zile, câștigă primele 5 milioane din exituri</label>${B('start','Începe jocul',1)}${ONLINE?`<hr><h2>Joc online</h2><p>Fiecare joacă de pe telefonul lui. Unul creează camera și le trimite celorlalți linkul.</p><label for="onn">Numele tău</label><input id="onn" maxlength="16" autocomplete="nickname" value="${esc(myName)}">${B('mk','Creează o cameră',0)}<label for="occ">Ai primit un cod? Scrie-l aici</label><input id="occ" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" value="${esc(myCode)}" style="text-transform:uppercase">${B('jn','Intră în cameră',myCode?1:0)}${netErr?`<p class="err" role="alert">${esc(netErr)}</p>`:''}`:''}`;
  else if(G.phase==='over'){const w=G.p[G.win],pts=G.max&&G.rounds>=G.max,tot=p=>G.camp?campScore(G,G.p.indexOf(p)):wealth(G,p),rk=G.p.map((p,i)=>({p,i,s:G.camp?campScore(G,i):score(G,i)})).sort((a,b)=>(b.i===G.win)-(a.i===G.win)||a.p.out-b.p.out||(G.camp?(b.p.av||0)-(a.p.av||0):0)||b.s-a.s||tot(b.p)-tot(a.p)),top=k=>G.p.reduce((a,p)=>p.st[k]>(a?a.st[k]:0)?p:a,null),f=[['Runde jucate',pts?G.max:G.rounds+1]];
   let t=top('rp');if(t)f.push(['Cele mai multe tarife plătite',`${esc(t.n)}, ${lei(t.st.rp)}`]);t=top('rg');if(t)f.push(['Cele mai multe tarife încasate',`${esc(t.n)}, ${lei(t.st.rg)}`]);t=top('pf');if(t)f.push(['Cel mai mare profit din firme',`${esc(t.n)}, ${lei(t.st.pf)}`]);t=top('lz');if(t)f.push(['Cele mai multe știri trase',`${esc(t.n)}, ${t.st.lz}`]);
   h=`<div class="who">${pw(w.tk)}<h2>${esc(w.n)} a câștigat!</h2></div>${flat(w)}<p>${G.camp?`A câștigat campania după ${G.rounds?G.rounds+1+' runde':'o rundă'}: ${lei(w.av||0)} puși deoparte din ${w.ex===1?'un exit':(w.ex||0)+' exituri'}, avere de ${lei(campScore(G,G.win))} cu tot cu firme.`:pts?`Are cele mai multe puncte după ${G.max} runde: ${score(G,G.win)}.`:w.st.ex?`A făcut exit: și-a vândut firmele cu ${lei(w.st.ex)}, după ${G.rounds?G.rounds+1+' runde':'o rundă'}.`:`A rămas ultimul în joc, cu ${lei(tot(w))}, după ${G.rounds?G.rounds+1+' runde':'o rundă'}.`}</p><h3>Clasament</h3><ol class="rank">${rk.map((r,k)=>`<li><i>${k+1}</i>${pw(r.p.tk)}<b>${esc(r.p.n)}</b><strong>${r.p.out?'a ieșit':lei(tot(r.p))}</strong><span>${r.p.out?'a rămas fără bani':`${pts?r.s+(r.s===1?' punct: ':' puncte: '):''}${G.camp?(r.p.ex===1?'un exit, ':(r.p.ex||0)+' exituri, '):''}${r.p.it.length} din 6 competențe, firme de ${lei(valuation(G,r.i))}`}</span></li>`).join('')}</ol><div class="facts">${f.map(x=>`<p><span>${x[0]}</span><b>${x[1]}</b></p>`).join('')}</div>${NET?(NET.me===NET.lobby.host?B('rematch','Încă o partidă în aceeași cameră',1):`<p>${esc(NET.lobby.players[NET.lobby.host].n)} poate porni încă o partidă.</p>`)+B('leave','Ieși din cameră'):B('again','Încă o partidă',1)}`}
- else h=play();
- P.innerHTML=h;
+ else h=mine()+play();
+ const nf=document.activeElement?.id==='nme';P.innerHTML=h;if(nf){const e=$('#nme');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}
  {const ds=[...P.querySelectorAll('details')],on=ds.filter(d=>openers[d.id]).pop();ds.forEach(d=>{d.name='dr';openers[d.id]=d===on;d.addEventListener('toggle',()=>{if(d.open)ds.forEach(x=>openers[x.id]=x===d);else openers[d.id]=false});d.querySelector('summary').addEventListener('click',()=>setTimeout(()=>{if(d.open)d.scrollIntoView({block:'nearest',behavior:RM.matches?'auto':'smooth'})},60))});if(on)on.open=true}
  if(G)for(const k in keep){const e=document.getElementById(k);if(e&&P.contains(e)&&(!e.options||[...e.options].some(o=>o.value===keep[k])))e.value=keep[k]}
  if(had)(P.querySelector('.go:not(:disabled)')||P.querySelector('button'))?.focus({preventScroll:true});
 }
 const nl=a=>{const k=G.turn+':'+a.i+':'+G.rounds+':'+G.log.length;if(k===lozKey)return'';lozKey=k;return' new'};
+// Când e rândul altcuiva, îți vezi sus banii și firmele tale
+function mine(){const hs=G.p.map((p,i)=>p.bot?-1:i).filter(i=>i>=0),i=NET?NET.me:hs.length===1?hs[0]:-1,p=G.p[i];if(!p||p.out||p.bot||G.turn===i||(G.ask&&G.ask.k==='offer'&&answerer(G)===i))return '';const own=owned(G,i);
+ return `<div class="mine"><h3>Tu, ${esc(p.n)}: ${lei(p.c)} și ${ron(p.l||0)}</h3>${own.length?`<p>Firmele tale, evaluate la ${lei(valuation(G,i))}. Cine calcă pe ele îți plătește tariful.</p>`+own.map(t=>`<div class="fm"><b>${T[t].n}</b><span>${lvName(t,lvl(G,t))}${hasPair(G,t)?', multinațională':''}, tarif ${lei(rent(G,t))}, evaluare ${lei(value(G,t))}</span></div>`).join(''):'<p>Nu ai încă nicio firmă.</p>'}</div>`}
 function play(){
  const p=cur(G),a=G.ask,who=`<div class="who">${pw(p.tk)}<h2>${esc(p.n)}</h2>${G.max?`<span class="rd">Runda ${Math.min(G.rounds+1,G.max)} din ${G.max}</span>`:G.camp?`<span class="rd">Campanie, runda ${G.rounds+1}</span>`:''}</div>`;
  const money=`<div class="wal"><div class="wt"><div><span>În cont</span><strong>${lei(p.c)}</strong></div><div class="dep"><span>În depozit</span><b>${lei(p.d)}</b>${stockVal(G,p)?`<span>În acțiuni</span><b>${lei(stockVal(G,p))}</b>`:''}</div></div>${p.c>=100?`<div class="stks">${stacks(p.c)}</div>`:''}${p.c%100?`<p class="rest">${p.c>=100?'și ':''}${lei(p.c%100)} mărunt</p>`:''}${due(p)}${house(p)}${evb(p)}${cmp(p)}</div>`;
@@ -950,6 +958,7 @@ function play(){
  const own=owned(G,G.turn),oth=Object.keys(G.own).filter(t=>G.own[t]!==G.turn&&!G.p[G.own[t]].out);
  return who+money+(G.phase==='roll'?B('roll',G.again?'Dublă! Mai arunci o dată':'Aruncă zarurile',1):B('end',G.again&&!p.out?'Continuă: mai arunci o dată':'Gata, urmează altul',1))+(!p.out&&canExit(G,G.turn)?B('exit','Fă exit: vinde firmele cu '+lei(valuation(G,G.turn)),1):'')+(p.out?'':
  `<p>${goal(p)}</p>
+ ${own.length?`<details id="d4"><summary>Firmele tale (${own.length}): tarife și evaluare ${lei(valuation(G,G.turn))}</summary><div class="in"><p>Poți investi într-o singură treaptă pe tură. Ai ${staff(G,G.turn)===1?'un angajat':staff(G,G.turn)+' angajați'}: salariile, ${ron(wages(G,G.turn))}, se plătesc o dată pe an, când treci de Start.</p>${own.map(t=>`<div class="fm"><b>${T[t].n}</b><span>${lvName(t,lvl(G,t))}${hasPair(G,t)?', multinațională':''}, ${EMP[lvl(G,t)]===1?'un angajat':EMP[lvl(G,t)]+' angajați'}, tarif ${lei(rent(G,t))}, evaluare ${lei(value(G,t))}</span>${upCost(G,t)?B('up:'+t,T[t].u[lvl(G,t)]+': '+lei(upCost(G,t)),0,!!G.up||spend(p)<upCost(G,t)):''}</div>`).join('')}</div></details>`:''}
  <details id="d1"><summary>Depozit la bancă</summary><div class="in"><p>Aduce 5% la fiecare Start. La scoatere, banca oprește 5%.</p><label for="amt">Suma, în euro</label><input id="amt" type="number" inputmode="numeric" min="0" step="500" value="2000"><div class="row">${B('dep','Pune')}${B('out','Scoate',0,!p.d)}</div></div></details>
  <details id="d6"><summary>Bursă${stockVal(G,p)?`: ai acțiuni de ${lei(stockVal(G,p))}`:''}</summary><div class="in"><p>Prețul unui pachet se schimbă la începutul fiecărei runde. Poate urca sau scădea.</p>${STK.map(s=>{const d=(G.pd||{})[s.id]||0,n=sh(p,s.id);return `<div class="fm"><b>${s.n}</b><span>${s.s} · pachetul ${lei(px(G,s.id))} ${d?`<span class="pill ${d<0?'dn':'up'}">${d>0?'+':'−'}${lei(Math.abs(d))}</span>`:''}${n?` · ai ${n===1?'un pachet':n+' pachete'}, ${lei(n*px(G,s.id))}`:''}</span><div class="row">${B('sb:'+s.id,'Cumpără un pachet',0,p.c<px(G,s.id))}${B('ss:'+s.id,'Vinde un pachet',0,!n)}${n>1?B('sa:'+s.id,'Vinde tot'):''}</div></div>`}).join('')}</div></details>
  ${G.camp&&(!NET||NET.lobby?.host===NET.me)?`<details id="d9"><summary>Campanie: pauză sau încheiere</summary><div class="in"><p>Jocul se salvează singur. Închide pagina și revino altă dată: continui de unde ai rămas${NET?', cu același link de cameră, timp de 30 de zile':''}. Dacă vreți să terminați acum, câștigă cine a pus cel mai mult deoparte din exituri, apoi cea mai mare avere.</p>${B('endcamp','Încheie campania acum')}</div></details>`:''}
@@ -957,7 +966,7 @@ function play(){
  ${own.length&&G.p.some((q,k)=>k!==G.turn&&!q.out)?`<details id="d8"><summary>Vinde o firmă altui jucător</summary><div class="in"><p>Firma trece la cumpărător cu treptele ei cu tot, iar tu scapi de salarii. Banca ar da doar jumătate din cât ai investit.</p><label for="sf">Firma</label><select id="sf">${own.map(t=>`<option value="${t}">${T[t].n}, investiți ${lei(worth(G,t))}</option>`).join('')}</select><label for="st">Cumpărătorul</label><select id="st">${G.p.map((q,k)=>k!==G.turn&&!q.out?`<option value="${k}">${esc(q.n)}</option>`:'').join('')}</select><label for="sp">Prețul cerut, în euro</label><input id="sp" type="number" inputmode="numeric" min="0" step="500" value="${worth(G,own[0])}">${B('putup','Trimite oferta de vânzare')}</div></details>`:''}
  ${!maxed(p)?`<details id="d2"><summary>Cursuri online</summary><div class="in"><p>Înveți oricând e rândul tău, cu 15% mai scump decât la școala de business sau la conferință. Fiecare nivel peste primul îți crește tarifele cu 15% și salariile cu 3%.</p><div class="it">${shop(p,true)}</div></div></details>`:''}
  ${oth.length?`<details id="d3"><summary>Fă o ofertă pentru o firmă</summary><div class="in"><label for="of">Firma</label><select id="of">${oth.map(t=>`<option value="${t}">${T[t].n}, ${esc(G.p[G.own[t]].n)}</option>`).join('')}</select><label for="op">Suma oferită, în euro</label><input id="op" type="number" inputmode="numeric" min="0" step="500" value="6000">${B('offer','Trimite oferta')}</div></details>`:''}
- ${own.length?`<details id="d4"><summary>Firmele tale (${own.length})</summary><div class="in"><p>Poți investi într-o singură treaptă pe tură. Ai ${staff(G,G.turn)===1?'un angajat':staff(G,G.turn)+' angajați'}: salariile, ${ron(wages(G,G.turn))}, se plătesc o dată pe an, când treci de Start.</p>${own.map(t=>`<div class="fm"><b>${T[t].n}</b><span>${lvName(t,lvl(G,t))}${hasPair(G,t)?', multinațională':''}, ${EMP[lvl(G,t)]===1?'un angajat':EMP[lvl(G,t)]+' angajați'}, tarif ${lei(rent(G,t))}, evaluare ${lei(value(G,t))}</span>${upCost(G,t)?B('up:'+t,T[t].u[lvl(G,t)]+': '+lei(upCost(G,t)),0,!!G.up||spend(p)<upCost(G,t)):''}</div>`).join('')}</div></details>`:''}`);
+`);
 }
 const goal=p=>{const i=G.p.indexOf(p),o=owned(G,i),v=valuation(G,i);if(canExit(G,i))return 'Poți face exit: vinde firmele și câștigă.';if(!o.length)return 'Cumpără prima firmă: fără firme nu poți face exit.';if(p.it.length<6)return `Mai ai de învățat: ${ITEMS.filter(x=>!p.it.includes(x.id)).map(x=>x.n.toLowerCase()).join(', ')}.`;if(!o.some(t=>lvl(G,t)===TOP))return 'Crește o firmă până la ultima treaptă: deschide „Firmele tale”.';return `Firmele tale sunt evaluate la ${lei(v)}. Pentru exit îți mai trebuie ${lei(exitAt(G,i)-v)}.`};
 const shop=(p,on)=>ITEMS.map(x=>B((on?'on:':'it:')+x.id,`<span>${x.n}${ilv(p,x.id)?', nivelul '+ilv(p,x.id):''}</span><span>${!canLearn(p,x.id)?'Nivel maxim':(ilv(p,x.id)?'nivelul '+(ilv(p,x.id)+1)+': ':'')+lei(lvPrice(p,x,on))}</span>`,0,!canLearn(p,x.id)||spend(p)<lvPrice(p,x,on))).join('');
@@ -1027,8 +1036,8 @@ function act(a){
   api(a==='mk'?'create':'join',{name:n,room:myCode.trim()}).then(r=>{if(r.err){netErr=r.err;draw()}else netOpen(r)}).catch(()=>{netErr='Nu am putut ajunge la server.';draw()});return}
  if(NET&&a!=='close'&&a!=='newno'){
   if(a==='newyes'||a==='leave'){api('act',{room:NET.room,token:NET.token,a:'leave'}).catch(()=>{});ask0=false;look=null;netClose('');return}
-  const b={room:NET.room,token:NET.token,a};if($('#amt'))b.amt=num('amt');if($('#fxa'))b.fx=num('fxa');if($('#sf')){b.sf=+$('#sf').value;b.st=+$('#st').value;b.sp=num('sp')}if($('#of')){b.t=+$('#of').value;b.op=num('op')}if($('#nsh'))b.short=$('#nsh').checked;if($('#ncp'))b.camp=$('#ncp').checked;
-  api('act',b).then(r=>{if(r&&r.err&&G){G.note=r.err;draw()}}).catch(()=>{});return}
+  const b={room:NET.room,token:NET.token,a};if($('#amt'))b.amt=num('amt');if($('#fxa'))b.fx=num('fxa');if($('#sf')){b.sf=+$('#sf').value;b.st=+$('#st').value;b.sp=num('sp')}if($('#of')){b.t=+$('#of').value;b.op=num('op')}if(a==='name'){b.name=$('#nme').value;netErr=''}if($('#nsh'))b.short=$('#nsh').checked;if($('#ncp'))b.camp=$('#ncp').checked;
+  api('act',b).then(r=>{if(r&&r.err&&G){G.note=r.err;draw()}else if(r&&r.err){netErr=r.err;draw()}else if(a==='name'){myName=b.name.trim().slice(0,16);try{localStorage.setItem(KEY+'-nume',myName)}catch{}document.activeElement?.blur?.();draw()}}).catch(()=>{});return}
  if(a==='close')look=null;
  else if(a==='newno')ask0=false;
  else if(a==='newyes'||a==='again'){epoch++;busy=false;G=null;ask0=false;look=null;try{localStorage.removeItem(KEY)}catch{}}
@@ -1069,7 +1078,7 @@ function bar(){const b=$('#bar'),P=$('#panel');const row=[...P.querySelectorAll(
  b.innerHTML=bs.length?bs.map(x=>`<button type="button" data-a="${esc(x.dataset.a)}" class="${x.classList.contains('go')?'go':''}" ${x.disabled?'disabled':''}>${x.innerHTML}</button>`).join(''):st?`<span>${st}</span>`:'';b.hidden=!b.innerHTML;
  if(G&&G.ask&&G.ask.k==='shop'&&matchMedia('(max-width:999px)').matches&&bar.k!==G.turn+'|'+G.p[G.turn].pos){bar.k=G.turn+'|'+G.p[G.turn].pos;P.scrollIntoView({behavior:'smooth',block:'start'})}if(!G||!G.ask)bar.k=''}
 new MutationObserver(bar).observe($('#panel'),{childList:true});$('#bar').addEventListener('click',e=>{const x=e.target.closest('[data-a]');if(!x)return;const o=[...$('#panel').querySelectorAll('[data-a]')].find(y=>y.dataset.a===x.dataset.a&&!y.closest('details'));o&&o.click()});
-$('#snd').onclick=()=>sound(!snd);$('#gdb').onclick=()=>gset((gmode+2)%3);$('#gid').querySelector('button').onclick=()=>{gstop();$('#gid').hidden=true};gset(gmode);
+$('#panel').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nme'){e.preventDefault();act('name')}});$('#snd').onclick=()=>sound(!snd);$('#gdb').onclick=()=>gset((gmode+2)%3);$('#gid').querySelector('button').onclick=()=>{gstop();$('#gid').hidden=true};gset(gmode);
 $('#fast').onclick=()=>{fast=!fast;save();draw()};
 // Camera: rotirea tablei și unghiul de înclinare, ținute minte pe dispozitiv
 // lățimea panoului din dreapta: se trage de marginea lui și se ține minte
