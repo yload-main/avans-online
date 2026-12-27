@@ -133,6 +133,8 @@ details .in{display:grid;gap:10px}
 #pl svg.k{width:32px;grid-row:span 2}#pl b{overflow-wrap:anywhere}#pl b+b{white-space:nowrap;font:800 17px/1.3 Archivo,system-ui,sans-serif}#pl p{grid-column:2;font-size:14px;color:var(--mut)}
 #log{margin:0;padding:0;list-style:none;font-size:14px;max-height:220px;overflow:auto;display:grid;gap:6px;color:var(--mut)}#log li:first-child{color:var(--ink);font-weight:500}
 .seat{display:grid;grid-template-columns:36px minmax(0,1fr) 128px;gap:8px;align-items:center}
+/* Safari: un svg fără lățime scrisă ia toată lățimea panoului, nu coloana lui; medalioanele primesc o mărime implicită */
+:where(svg[viewBox^="0 0 32"]){width:36px;height:auto;flex:none}.seat>svg{width:36px}.lob li>svg{width:30px}
 #rules{background:#111111;color:#ffffff;margin-top:24px;padding:clamp(28px,4vw,56px) 16px}
 #rules>div{max-width:1208px;margin:auto;display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
 #rules h2{grid-column:1/-1;font-size:36px;color:var(--gold)}#rules h3{color:var(--gold)}#rules section{display:grid;gap:8px;align-content:start}#rules p{max-width:62ch}
@@ -354,6 +356,8 @@ html.noapte #panel details .fm>.ph{grid-column:1;font-size:11.5px;line-height:1.
 html.noapte #panel details .fm>button{grid-column:2;grid-row:1/span 3;align-self:center;width:100%;min-height:44px;padding:8px 10px;border-radius:12px;font-size:12.5px;line-height:1.25;white-space:normal}
 html.noapte #panel details input,html.noapte #panel details select{border:1px solid rgba(255,255,255,.18)!important;border-radius:12px!important;background-color:rgba(0,0,0,.28)!important;color:#f4efe7!important;min-height:44px;padding-inline:14px}html.noapte #panel details input:focus,html.noapte #panel details select:focus{border-color:#d9b76a!important;outline:0}html.noapte #panel details label{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#b9ad97;margin-bottom:-4px!important}html.noapte #panel details .fm>.row{grid-column:1/-1;margin-top:6px;display:grid;grid-template-columns:1fr 1fr;gap:8px}html.noapte #panel details .fm>.row>button{width:100%;min-width:0;padding-inline:8px;font-size:13px}html.noapte #panel details .fm:has(>.row)>b,html.noapte #panel details .fm:has(>.row)>span{grid-column:1/-1}
 /* panoul ascuns: rămâne doar butonul de zaruri, plutitor */
+/* tabletă culcată (1000-1199px): bara de acțiune de jos stătea peste bara camerei; camera urcă deasupra ei */
+@media(min-width:1000px) and (max-width:1199px){html.noapte body:not(.fp):has(#bar:not([hidden]))>#cam{bottom:calc(92px + env(safe-area-inset-bottom))}}
 #zarf{display:none}html.noapte body.fp #zarf{display:flex;position:fixed;z-index:60;right:22px;bottom:calc(22px + env(safe-area-inset-bottom));gap:10px;align-items:center}
 html.noapte #zarf button{min-height:54px;padding:0 26px;font:800 17px/1 Archivo,sans-serif;border:0;border-radius:999px;cursor:pointer}
 html.noapte #zarf button.go[hidden]{display:none}
