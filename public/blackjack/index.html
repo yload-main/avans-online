@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ro" class="noapte">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Blackjack · biroul de la etajul 60</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%230a0a0c%27/%3E%3Cpath d=%27M16 5c3 4 9 7 9 12 0 3-2 5-5 5-2 0-3-1-4-2 0 3 1 5 3 7H13c2-2 3-4 3-7-1 1-2 2-4 2-3 0-5-2-5-5 0-5 6-8 9-12z%27 fill=%27%23e2bf72%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..900&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* Același stil ca „Exit”, copia de lux: scenă 3D pe tot ecranul, interfață din sticlă mată, fără chenare, pastile, buton principal auriu. */
+:root{color-scheme:dark;--ink:#f4efe7;--mut:#b9b3aa;--aur:#d9b76a;--red:#ff9a86;--ok:#a8e6b2}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#05060a;color:var(--ink);font:500 15px/1.4 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+#scena{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:var(--ink);cursor:pointer;border:0;border-radius:999px;background:rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.28);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);transition:background .2s,opacity .25s,transform .12s}
+button:hover:not(:disabled){background:rgba(255,255,255,.2)}button:active:not(:disabled){transform:scale(.97)}
+button:disabled{opacity:.38;cursor:default}
+button:focus-visible{outline:2px solid var(--aur);outline-offset:2px}
+.sticla{background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.06));border-radius:26px;-webkit-backdrop-filter:blur(42px) saturate(1.9);backdrop-filter:blur(42px) saturate(1.9);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 .5px rgba(255,255,255,.1),0 22px 60px rgba(0,0,0,.38)}
+
+header{position:fixed;z-index:20;left:0;right:0;top:0;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:calc(14px + env(safe-area-inset-top)) 22px 0;pointer-events:none}
+header>*{pointer-events:auto}
+h1{margin:0;font:900 clamp(34px,4.6vw,58px)/.9 Archivo,sans-serif;letter-spacing:.01em;text-shadow:0 2px 24px rgba(0,0,0,.6);display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+h1 small{font:600 11px/1.2 Inter,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--ink);opacity:.82;padding-bottom:5px}
+nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+nav button{min-height:38px;padding:0 15px;font:700 13.5px/1 Archivo,sans-serif}
+
+#etichete{position:fixed;inset:0;z-index:10;pointer-events:none;overflow:hidden}
+.et{position:absolute;left:0;top:0;white-space:nowrap;padding:6px 13px;border-radius:999px;font:800 15px/1 Archivo,sans-serif;color:var(--ink);background:linear-gradient(180deg,rgba(40,40,48,.62),rgba(18,18,24,.62));-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 8px 24px rgba(0,0,0,.4);will-change:transform}
+.et i{font:600 10px/1 Inter,sans-serif;letter-spacing:.18em;text-transform:uppercase;font-style:normal;opacity:.7;margin-right:4px}
+.et b{color:var(--ok)}.et.bine{box-shadow:inset 0 0 0 1px rgba(168,230,178,.5),0 8px 24px rgba(0,0,0,.4)}
+.et.rau{color:var(--red)}.et.activ{box-shadow:inset 0 0 0 1.5px var(--aur),0 8px 24px rgba(0,0,0,.4);color:#f6e7c1}
+.et[hidden]{display:none}
+
+#cont{position:fixed;z-index:20;left:22px;top:calc(92px + env(safe-area-inset-top));padding:14px 20px;display:flex;gap:26px;align-items:flex-end}
+#cont span{display:block;font:600 10px/1 Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--mut);margin-bottom:7px}
+#cont strong{display:block;font:800 30px/1 Archivo,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+#cont div+div strong{font-size:21px;color:#f0d897;padding-bottom:2px}
+
+#actiuni{position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;justify-content:center;max-width:calc(100vw - 24px)}
+#actiuni>button{min-height:54px;padding:0 26px;font:800 17px/1 Archivo,sans-serif;white-space:nowrap}
+#actiuni button.aur{background:linear-gradient(180deg,#f0d897,#b98f43);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 24px rgba(185,143,67,.28);color:#16130c}
+#actiuni button.aur:hover:not(:disabled){background:linear-gradient(180deg,#f6e2ab,#c59a4c)}
+kbd{font:700 10px/1 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:.6;margin-left:8px;padding:3px 6px;border-radius:6px;background:rgba(0,0,0,.16)}
+button:not(.aur) kbd{background:rgba(255,255,255,.12)}
+.jetoane{display:flex;gap:8px;padding:6px 8px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.05));-webkit-backdrop-filter:blur(42px) saturate(1.9);backdrop-filter:blur(42px) saturate(1.9);box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 18px 50px rgba(0,0,0,.35)}
+.jt{width:50px;height:50px;padding:0;font:800 14px/1 Archivo,sans-serif;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35),inset 0 0 0 4px var(--m),inset 0 0 0 5px rgba(0,0,0,.4),0 4px 12px rgba(0,0,0,.45)}
+.jt.j100{--m:#b87a3e;background:radial-gradient(circle at 35% 28%,#2a1d12,#120d09 70%);color:#e0a468}
+.jt.j500{--m:#d9b76a;background:radial-gradient(circle at 35% 28%,#26262b,#0b0b0d 70%);color:#ecd08b}
+.jt.j1000{--m:#7a5b22;background:radial-gradient(circle at 35% 28%,#f3dc9c,#b98f43 75%);color:#16130c}
+.jt.j5000{--m:#0d0b07;background:radial-gradient(circle at 35% 28%,#f0d897,#c79d4e 55%,#0b0b0d 57%);color:#16130c}
+.jt:hover:not(:disabled){background-color:transparent;transform:translateY(-3px)}
+
+#toast{position:fixed;z-index:30;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translate(-50%,16px);opacity:0;pointer-events:none;max-width:min(640px,100vw - 24px);text-align:center;background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.07));color:var(--ink);border-radius:999px;padding:12px 22px;font:600 16px/1.3 Inter,sans-serif;-webkit-backdrop-filter:blur(42px) saturate(1.9);backdrop-filter:blur(42px) saturate(1.9);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 .5px rgba(255,255,255,.1),0 18px 50px rgba(0,0,0,.45);transition:opacity .45s,transform .45s cubic-bezier(.2,.8,.2,1)}
+#toast.arata{opacity:1;transform:translate(-50%,0)}
+#toast b{font-weight:800}#toast b.sus{color:var(--ok)}#toast b.jos{color:var(--red)}
+
+dialog{border:0;color:var(--ink);padding:26px 28px;max-width:min(560px,100vw - 28px);background:linear-gradient(180deg,rgba(46,46,54,.78),rgba(18,18,24,.82))}
+dialog::backdrop{background:rgba(4,4,8,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+dialog h2{margin:0 0 12px;font:900 30px/1 Archivo,sans-serif}
+dialog p{margin:0 0 10px;color:#e6e0d6}dialog ul{margin:0 0 14px;padding-left:18px;color:#e6e0d6}dialog li{margin:5px 0}
+dialog b{color:#f0d897;font-weight:700}
+dialog button{min-height:48px;padding:0 24px;font:800 16px/1 Archivo,sans-serif}
+dialog button.aur{background:linear-gradient(180deg,#f0d897,#b98f43);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 24px rgba(185,143,67,.28);color:#16130c}
+
+#inc{position:fixed;inset:0;z-index:200;display:grid;place-content:center;justify-items:center;gap:22px;background:radial-gradient(ellipse at 50% 40%,#17151a,#08080b 70%);color:var(--ink);transition:opacity .9s}
+#inc.gata{opacity:0;pointer-events:none}
+#inc b{font:900 clamp(44px,9vw,112px)/1 Archivo,sans-serif;letter-spacing:.02em}
+#inc i{display:block;width:min(240px,50vw);height:2px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}
+#inc i:before{content:"";display:block;height:100%;background:linear-gradient(90deg,#b98f43,#f0d897);transform-origin:0 50%;transform:scaleX(var(--p,0));transition:transform .5s}
+#inc span{font:600 12px/1 Inter,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--aur)}
+
+@media(max-width:900px){
+  h1 small{display:none}nav button{min-height:34px;padding:0 12px;font-size:12.5px}
+  #cont{left:12px;top:calc(64px + env(safe-area-inset-top));padding:10px 16px;gap:18px}#cont strong{font-size:22px}#cont div+div strong{font-size:17px}
+  #actiuni{gap:7px;flex-wrap:wrap}#actiuni>button{min-height:50px;padding:0 16px;font-size:15px}kbd{display:none}.jt{width:44px;height:44px}
+  #toast{bottom:calc(150px + env(safe-area-inset-bottom))}
+}
+@media(max-width:600px){
+  header{padding-left:12px;padding-right:12px}h1{font-size:27px}nav{gap:6px;max-width:200px}nav button{white-space:nowrap;min-height:30px;padding:0 10px;font-size:11.5px}
+  #cont{top:calc(52px + env(safe-area-inset-top));border-radius:20px}#actiuni{bottom:calc(14px + env(safe-area-inset-bottom));width:calc(100vw - 16px)}#actiuni>button{min-height:46px;padding:0 13px;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){#toast,button,#inc{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="scena" aria-label="Masa de blackjack"></canvas>
+<div id="inc" role="status" aria-live="polite"><b>BLACKJACK</b><i></i><span>Se pregătește masa</span></div>
+<header>
+  <h1>BLACKJACK <small>Biroul de la etajul 60</small></h1>
+  <nav>
+    <button type="button" id="bsunet">Sunet pornit</button>
+    <button type="button" id="btrabuc">Aprinde trabucul</button>
+    <button type="button" id="breguli">Cum se joacă</button>
+    <button type="button" id="bnou">Joc nou</button>
+  </nav>
+</header>
+<div id="etichete" aria-hidden="true"></div>
+<section id="cont" class="sticla" aria-live="polite">
+  <div><span>Sold</span><strong id="sold">—</strong></div>
+  <div><span id="mizaT">Miză</span><strong id="miza">—</strong></div>
+</section>
+<div id="actiuni" role="group" aria-label="Mutări"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="reguli" class="sticla">
+  <h2>Cum se joacă</h2>
+  <p>Joci contra casei. Câștigă mâna mai aproape de <b>21</b>, fără să treacă peste. Figurile fac 10, asul face 1 sau 11.</p>
+  <ul>
+    <li><b>Carte</b>: mai tragi o carte. <b>Stai</b>: rămâi cu ce ai.</li>
+    <li><b>Dublează</b>: dublezi miza și primești o singură carte.</li>
+    <li><b>Împarte</b>: două cărți de aceeași valoare devin două mâini, fiecare cu miza ei (cel mult patru mâini; așii primesc câte o carte).</li>
+    <li><b>Asigurare</b>: când casa arată as, poți pune jumătate din miză că are blackjack. Se plătește 2 la 1.</li>
+    <li><b>Blackjack</b> (as și o carte de 10 din prima) se plătește <b>3 la 2</b>.</li>
+    <li>Casa trage până la 17 și stă la orice 17. Se joacă din șase pachete.</li>
+    <li>Miza: între 100 € și 10.000 €. Soldul se păstrează pe acest calculator.</li>
+  </ul>
+  <p>Taste: <b>Space</b> mutarea principală, <b>S</b> stai, <b>D</b> dublează, <b>X</b> împarte, <b>A</b> asigurare, <b>1–4</b> jetoane.</p>
+  <button type="button" id="inchide" class="aur">Am înțeles</button>
+</dialog>
+<dialog id="falit" class="sticla">
+  <h2>Ai rămas fără bani</h2>
+  <p>Casa a luat tot de data asta. Începi din nou cu 20.000 €.</p>
+  <button type="button" id="fnou" class="aur">Joc nou</button>
+</dialog>
+<script src="lib/blackjack-1.js?v=1798386552"></script>
+</body>
+</html>
