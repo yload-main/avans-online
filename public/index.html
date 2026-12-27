@@ -29,7 +29,7 @@ header button{padding-inline:12px}
 .t svg{width:66cqmin;aspect-ratio:1;flex:none}
 .t b,.t p,.t strong,.t em{display:none}
 /* Cărți mari, ca pe tabla de carton: număr, desen, nume și preț */
-@container (min-width:56px) and (min-height:56px){
+@container (min-width:46px) and (min-height:46px){
 .t>div{justify-content:flex-start;transform:translate(-50%,-50%) rotate(var(--a,0deg))}
 .t.s>div{width:100cqh;height:100cqw}
 .t b{display:block;align-self:stretch;margin:0 -3px;padding:2px 0 1px;border-bottom:1.5px solid color-mix(in srgb,currentColor 45%,transparent);font:800 calc(11px*var(--z,1))/1 Inter,sans-serif}
@@ -173,6 +173,12 @@ input,select{border:2px solid var(--ink);border-radius:0}
 #log li,.facts p{border-bottom:1px solid #d0d0d0}
 .pill{border-radius:0}
 #rules{background:#111111;color:#ffffff}#rules h2,#rules h3{color:#ffffff}#rules h2{font:900 56px/.9 Archivo,system-ui,sans-serif;font-stretch:75%;text-transform:uppercase}
+/* Ecrane late: tabla în stânga, cât încape pe înălțime; informațiile în dreapta, pe una sau două coloane */
+main{max-width:1900px}
+@media(min-width:1000px){main{grid-template-columns:minmax(0,min(100vh - 110px,100vw - 400px)) minmax(340px,1fr);justify-content:start}
+#bw{padding-inline:3.8%}body.zoom main{grid-template-columns:minmax(0,max-content) minmax(340px,1fr)}body.zoom #bw{grid-row:2/5}body.zoom main>aside{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:1500px){main{grid-template-columns:minmax(0,min(100vh - 110px,100vw - 780px)) minmax(680px,1fr)}main>aside{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr}#panel{grid-row:1/3}
+body.zoom main{grid-template-columns:minmax(0,max-content) minmax(340px,1fr)}}
 </style></head><body>
 <main>
 <header><h1>Exit</h1><p>Jocul antreprenorilor, ediția 2027</p><button id="snd" type="button" aria-pressed="false">Sunet oprit</button><button id="fast" type="button" aria-pressed="false">Ritm normal</button><button id="new" type="button">Joc nou</button></header>
@@ -919,6 +925,8 @@ $('#new').onclick=()=>{if(G&&G.phase!=='over'){ask0=true;look=null;draw()}else a
 $('#snd').onclick=()=>sound(!snd);
 $('#fast').onclick=()=>{fast=!fast;save();draw()};
 // Camera: rotirea tablei și unghiul de înclinare, ținute minte pe dispozitiv
+// textul căsuțelor crește odată cu tabla
+new ResizeObserver(e=>{const w=e[0].contentRect.width;$('#board').style.setProperty('--z',Math.max(.78,Math.min(2.6,w/860)).toFixed(3))}).observe($('#board'));
 const CAM={a:0,r:0,z:1},camDef=()=>matchMedia('(max-width:700px)').matches?13:20;
 function cam(save){const w=$('#bw'),B=$('#board'),t=CAM.r*Math.PI/180,sx=Math.sin(t),cy=Math.cos(t);CAM.a=Math.max(0,Math.min(58,CAM.a));CAM.z=Math.max(.5,Math.min(2.4,CAM.z||1));if(Math.abs(CAM.z-1)<.03)CAM.z=1;
  {const bd=document.body,zm=CAM.z>1;if(!bd.classList.contains('zoom')&&!B.style.width)cam.base=B.offsetWidth||cam.base||800;bd.classList.toggle('zoom',zm);B.style.width=CAM.z===1?'':zm?Math.round(cam.base*CAM.z)+'px':CAM.z*100+'%'}
