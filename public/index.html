@@ -47,7 +47,7 @@ header button{padding-inline:12px}
 .t u{position:absolute;inset:0;border:clamp(3px,7cqmin,4px) solid var(--o);box-shadow:inset 0 0 0 1px #ffffff;pointer-events:none}
 .t.on{transform:translateZ(5px);outline:3px solid var(--gold);box-shadow:0 0 0 5px var(--ink);outline-offset:-1px;z-index:2}
 #tok{position:absolute;inset:0;pointer-events:none;z-index:4;transform-style:preserve-3d}
-#tok i,#bld img{position:absolute;transform-style:preserve-3d}
+#tok i,#bld img,#bld .bd{position:absolute;transform-style:preserve-3d}
 #tok i{width:clamp(36px,12%,100px);aspect-ratio:1;transition:left .14s linear,top .14s linear;z-index:2}
 #tok img,#tok .pn{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 100%;transform:translate(-50%,-100%) translateZ(1px) rotateZ(calc(-1*var(--r,0deg))) rotateX(calc(-1*var(--a) - 8deg))}
 #bld{position:absolute;inset:0;pointer-events:none;z-index:3;transform-style:preserve-3d}
@@ -267,6 +267,15 @@ header{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-items:center;
 /* pionii: 16 cadre randate în Blender; cel aflat la rând se rotește */
 #tok .pn{background-size:1600% 100%;background-repeat:repeat-x;background-position:0 0}
 @media(prefers-reduced-motion:no-preference){#tok i.on .pn{animation:pspin 2.4s steps(16) infinite}}@keyframes pspin{to{background-position:calc(1600%/15) 0}}
+/* zaruri și clădiri randate cadru cu cadru în Blender */
+#dice span{position:relative}
+.dz{position:absolute;left:50%;bottom:-38%;width:215%;aspect-ratio:1;translate:-50% 0;background-size:1200% 100%;background-position:100% 0;background-repeat:no-repeat;pointer-events:none}
+#dice.r span{animation:none}#dice.r .dz{animation:dz .8s steps(11) both}#dice.r span+span .dz{animation-duration:.9s}
+body.fast #dice.r .dz{animation-duration:.4s}
+@keyframes dz{from{background-position:0 0}to{background-position:100% 0}}
+#bld .bd{transform-origin:50% 100%;transform:translate(-50%,-100%) translateZ(1px) rotateZ(calc(-1*var(--r,0deg))) rotateX(calc(-1*var(--a) - 8deg));background-size:1000% 100%;background-position:100% 0;background-repeat:no-repeat;animation:bup .85s steps(9) both}
+@keyframes bup{from{background-position:0 0}to{background-position:100% 0}}
+@media(prefers-reduced-motion:reduce){#bld .bd{animation:none}}
 </style></head><body>
 <main>
 <header><h1>Exit</h1><p>Jocul antreprenorilor, ediția 2027</p><button id="snd" type="button" aria-pressed="false">Sunet oprit</button><button id="fast" type="button" aria-pressed="false">Ritm normal</button><button id="gdb" type="button">Ghid cu voce</button><button id="howb" type="button">Cum se joacă</button><button id="new" type="button">Joc nou</button></header>
@@ -891,7 +900,7 @@ function flat(p){ // cartea de vizită a jucătorului, mică și alb-negru: nume
  <text x="32" y="21" ${F} font-size="13" font-weight="800" fill="${p.out?'#767676':'#111111'}">${esc(p.n).slice(0,14)}</text>
  ${p.out?`<text x="8" y="46" ${F} font-size="11" font-weight="500" fill="#767676">a ieșit din joc</text>`:ITEMS.map((x,k)=>{const on=p.it.includes(x.id),X=8+k*12;return `<rect x="${X}" y="32" width="10" height="10" fill="${on?'#111111':'#ffffff'}" stroke="${on?'#111111':'#9a9a9a'}" stroke-width="1"/>${on?`<text x="${X+5}" y="40" text-anchor="middle" ${F} font-size="7.5" font-weight="800" fill="#ffffff">${ilv(p,x.id)}</text>`:''}`}).join('')+`<text x="84" y="40.500" ${F} font-size="8.5" font-weight="600" fill="#5c5c5c">${n===1?'o firmă':n+' firme'}</text><text x="8" y="56" font-family="Archivo,system-ui,sans-serif" font-size="13.5" font-weight="800" fill="#111111">${lei(v)}</text>`}</svg>`}
 const LOZ=`<svg viewBox="0 0 160 116" aria-hidden="true"><g transform="rotate(-9 80 58)"><path d="M28 30h112v66H28z" fill="#8f1c08"/><path d="M24 25h112v66H24z" fill="#ffffff" stroke="#d12c10" stroke-width="2"/><path d="M20 20h112v66H20z" fill="#ffffff" stroke="#d12c10" stroke-width="3"/><text x="76" y="49" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="800" font-size="21" fill="#d12c10">știrea</text><text x="76" y="71" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="700" font-size="21" fill="#d12c10">zilei</text></g></svg>`;
-const die=n=>{const P={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[n];return `<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="5" fill="#ffffff" stroke="#111111" stroke-width="2.5"/>${P.map(i=>`<circle cx="${12+i%3*12}" cy="${12+(i/3|0)*12}" r="4.3" fill="#111111"/>`).join('')}</svg>`};
+const die=n=>`<i class="dz" style="background-image:url(img/zar-${n}.webp)"></i>`;
 
 const place=i=>i<=10?[11,11-i]:i<=20?[21-i,1]:i<=30?[1,i-19]:[i-29,11];
 const num=n=>fmt(n);
@@ -984,8 +993,8 @@ function flights(g){
 function tokens(g){
  const B=$('#board'),box=$('#tok'),bl=$('#bld'),own=G?g.own||{}:{};
  const lv=g.lv||{},bk=Object.keys(own).map(i=>i+':'+g.p[own[i]].tk+':'+(lv[i]||0)).join()+'|'+B.offsetWidth;
- if(bl.dataset.k!==bk){const had=new Set((bl.dataset.k||'').split('|')[0].split(','));bl.dataset.k=bk;bl.innerHTML=Object.keys(own).map(i=>{const e=tiles[i],w=e.offsetWidth,hh=e.offsetHeight,z=+B.style.getPropertyValue('--z')||1,bd=11*z,l=lv[i]||0,s=Math.min(w,hh)*[.5,.58,.66][l],off=13*z,dx=i>10&&i<20?w/2-bd-off:i>30?bd-w/2+off:0,dy=i<10?bd-hh/2+off:i>20&&i<30?hh/2-bd-off:0;
-  return `<img src="img/${['pravalie','birou','sediu'][l]}-${g.p[own[i]].tk}.webp" alt="" style="width:${s}px;left:${e.offsetLeft+w/2+dx}px;top:${e.offsetTop+hh/2+dy+s*.22}px;${had.has(i+':'+g.p[own[i]].tk+':'+l)?'animation:none':''}">`}).join('')}
+ if(bl.dataset.k!==bk){const had=new Set((bl.dataset.k||'').split('|')[0].split(','));bl.dataset.k=bk;bl.innerHTML=Object.keys(own).map(i=>{const e=tiles[i],w=e.offsetWidth,hh=e.offsetHeight,z=+B.style.getPropertyValue('--z')||1,bd=11*z,l=lv[i]||0,s=Math.min(w,hh)*[.8,.9,.86][l],off=13*z,dx=i>10&&i<20?w/2-bd-off:i>30?bd-w/2+off:0,dy=i<10?bd-hh/2+off:i>20&&i<30?hh/2-bd-off:0;
+  return `<b class="bd" style="background-image:url(img/${['pravalie','birou','sediu'][l]}-${g.p[own[i]].tk}-anim.webp);aspect-ratio:${['1','360/340','340/460'][l]};width:${s}px;left:${e.offsetLeft+w/2+dx}px;top:${e.offsetTop+hh/2+dy+s*.22}px;${had.has(i+':'+g.p[own[i]].tk+':'+l)?'animation:none':''}"></b>`}).join('')}
  if(box.children.length!==g.p.length||box.dataset.k!==g.p.map(p=>p.tk).join()){box.innerHTML=g.p.map(p=>'<i><b class="pn" style="background-image:url(img/pion-'+p.tk+'-rot.webp)"></b></i>').join('');box.dataset.k=g.p.map(p=>p.tk).join()}
  g.p.forEach((p,i)=>{const e=tiles[p.pos],s=box.children[i],same=g.p.filter(q=>!q.out&&q.pos===p.pos),k=same.indexOf(p),n=same.length;
   s.style.display=p.out?'none':'';s.classList.toggle('on',!!G&&i===g.turn&&g.phase!=='over');if(s.dataset.p!==undefined&&+s.dataset.p!==p.pos&&!RM.matches)s.animate([{translate:'0 0',scale:1},{translate:'0 -9px',scale:1.2},{translate:'0 0',scale:1}],{duration:fast?70:170});s.dataset.p=p.pos;
@@ -1091,7 +1100,7 @@ const ping=(k,v)=>{if(!snd)return;try{const a=au(k,v);a.currentTime=0;const p=a.
 function sound(on){snd=on;try{localStorage.setItem(KEY+'-sunet',on?'1':'')}catch{}
  try{const m=au('fundal',.3,1);if(on){const p=m.play();p&&p.catch(()=>{})}else m.pause()}catch{}
  const b=$('#snd');b.textContent=on?'Sunet pornit':'Sunet oprit';b.setAttribute('aria-pressed',on)}
-function shake(){ping('zaruri',.8);if(G&&G.dice&&G.dice[0]===G.dice[1])setTimeout(()=>ping('dubla',.6),fast?150:450);draw();const d=$('#dice'),im=[...d.querySelectorAll('span')],v=(d.dataset.k||'').split(',');clearInterval(shake.t);if(RM.matches)return;d.classList.remove('r');void d.offsetWidth;d.classList.add('r');let n=0;const N=fast?4:8;shake.t=setInterval(()=>{n++;if(n>N||!im[0].isConnected){clearInterval(shake.t);d.classList.remove('r');im.forEach((e,k)=>e.innerHTML=die(+v[k]||1));return}im.forEach((e,k)=>e.innerHTML=die(1+(n*3+k*5)%6))},62)}
+function shake(){ping('zaruri',.8);if(G&&G.dice&&G.dice[0]===G.dice[1])setTimeout(()=>ping('dubla',.6),fast?150:450);draw();const d=$('#dice');clearTimeout(shake.t);if(RM.matches)return;d.classList.remove('r');void d.offsetWidth;d.classList.add('r');shake.t=setTimeout(()=>d.classList.remove('r'),fast?420:900)}
 // Joc online: serverul ține partida, pagina trimite doar ce apeși și desenează ce primește
 const api=(p,b)=>fetch('api/'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
 function netMsg(m){
