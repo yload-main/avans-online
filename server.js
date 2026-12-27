@@ -4,6 +4,8 @@ const zlib = require('zlib'), GZ = new Map();
 const E = require('./engine.js');
 const PUB = path.join(__dirname, 'public'), PORT = process.env.PORT || 8430;
 const AB = 'ABCDEFGHJKLMNPRSTUVXZ', rooms = new Map();
+// Voce: adresa unui releu (TURN), dacă e pus în setările serverului; fără el, vocea merge doar direct între jucători
+const ICE = process.env.TURN_URL ? [{ urls: process.env.TURN_URL.split(','), username: process.env.TURN_USER || '', credential: process.env.TURN_PASS || '' }] : undefined;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.mp3': 'audio/mpeg', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.js': 'text/javascript; charset=utf-8' };
 
 const newCode = () => { for (;;) { let c = ''; for (let i = 0; i < 4; i++) c += AB[crypto.randomInt(AB.length)]; if (!rooms.has(c)) return c; } };
@@ -124,7 +126,7 @@ http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   if (url.pathname.startsWith('/api/')) {
     const k = url.pathname.slice(5);
-    if (k === 'ping') return json(res, 200, { ok: true });
+    if (k === 'ping') return json(res, 200, { ok: true, ice: ICE });
     if (req.method !== 'POST') return json(res, 405, { err: 'Metodă greșită.' });
     let b; try { b = await body(req); } catch { return json(res, 400, { err: 'Cerere greșită.' }); }
     if (k === 'create') {
@@ -158,6 +160,12 @@ http.createServer(async (req, res) => {
     const [r, me] = find(b);
     if (!r) return json(res, 404, { err: 'Camera s-a închis.' });
     if (k === 'act') { let out; try { out = act(r, me, b); } catch (e) { console.error('act', e); out = { err: 'Mutarea nu a putut fi făcută.' }; } return json(res, 200, out); }
+    if (k === 'rtc') { // voce: serverul doar duce semnalele de legătură de la un jucător la altul (după culoarea pionului)
+      const from = r.players[me].tk, line = JSON.stringify({ rtc: { from, d: b.d } }) + '\n', to = Math.floor(+b.to);
+      if (!b.d || typeof b.d !== 'object' || line.length > 20000) return json(res, 200, { err: 'Semnal greșit.' });
+      r.players.forEach((q, i) => { if (i !== me && !q.bot && (to < 0 || q.tk === to)) q.conns.forEach(c => c.write(line)); });
+      return json(res, 200, {});
+    }
     if (k === 'events') {
       res.writeHead(200, { 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' });
       const p = r.players[me]; p.conns.add(res); p.afk = false;

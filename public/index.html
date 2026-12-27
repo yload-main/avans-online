@@ -1112,7 +1112,7 @@ async function run(){
 }
 // Sunet: melodia de fundal și zarurile. Pornește doar la clic, cum cere browserul.
 const AU={};let snd=false;
-const au=(k,v,loop)=>{if(!AU[k]){AU[k]=new Audio('sunet/'+k+'.mp3');AU[k].volume=v;AU[k].loop=!!loop}return AU[k]};
+window.EXIT_MUZ=()=>[AU.mz,AU.fundal].filter(Boolean);const au=(k,v,loop)=>{if(!AU[k]){AU[k]=new Audio('sunet/'+k+'.mp3');AU[k].volume=v;AU[k].loop=!!loop}return AU[k]};
 const ping=(k,v)=>{if(!snd)return;try{const a=au(k,v);a.currentTime=0;const p=a.play();p&&p.catch(()=>{})}catch{}};
 // Efecte sonore făcute pe loc din sunet sintetizat: lovituri de zar pe lemn, pionul de metal pe tablă, clădirea, banii, ștampila
 let AC=null;window.S3DS=(k,v=1)=>{if(!snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const T=AC.currentTime,out=AC.destination;
@@ -1131,8 +1131,8 @@ function shake(){ping('zaruri',.8);if(G&&G.dice&&G.dice[0]===G.dice[1])setTimeou
 // Joc online: serverul ține partida, pagina trimite doar ce apeși și desenează ce primește
 const api=(p,b)=>fetch('api/'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
 function netMsg(m){
- if(!NET)return;if(m.gone){netClose('Camera s-a închis.');return}
- NET.off=false;NET.lobby=m.lobby;NET.me=m.me;G=m.G||null;
+ if(!NET)return;if(m.rtc){window.VOCE&&VOCE.sig(m.rtc);return}if(m.gone){netClose('Camera s-a închis.');return}
+ NET.off=false;NET.lobby=m.lobby;NET.me=m.me;try{window.VOCE&&m.lobby&&VOCE.net({room:NET.room,token:NET.token,tk:m.lobby.players[m.me].tk,players:m.lobby.players})}catch{}G=m.G||null;
  if(m.save){NET.save=m.save;try{localStorage.setItem(KEY+'-net',JSON.stringify({room:NET.room,token:NET.token,me:NET.me,save:m.save}))}catch{}}
  if(G)G.p.forEach((p,i)=>{p.cpu=p.bot;p.bot=i!==NET.me});
  const roll=G&&lastRid>=0&&m.rid!==lastRid;lastRid=m.rid;roll?shake():draw();
@@ -1142,7 +1142,7 @@ function netOpen(s){
  try{localStorage.setItem(KEY+'-net',JSON.stringify({room:s.room,token:s.token,me:s.me,save:s.save||''}))}catch{}
  history.replaceState(null,'','#'+s.room);draw();netLoop(NET.k);
 }
-function netClose(msg){NET=null;G=null;netErr=msg;myCode='';try{localStorage.removeItem(KEY+'-net')}catch{}history.replaceState(null,'',location.pathname);draw()}
+function netClose(msg){NET=null;try{window.VOCE&&VOCE.net(null)}catch{}G=null;netErr=msg;myCode='';try{localStorage.removeItem(KEY+'-net')}catch{}history.replaceState(null,'',location.pathname);draw()}
 async function netLoop(k){
  while(NET&&NET.k===k){
   try{
@@ -1288,4 +1288,4 @@ const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({G,seats,fast}));
 hot?.ready?hot.ready(boot):boot(hot?.data);
 window.avans={get G(){return G},draw};
-}</script><script defer src="lib/scena3d-3.js?v=1798377762" onerror="document.body.classList.add('no3d')"></script></body></html>
+}</script><script defer src="lib/voce-1.js"></script><script defer src="lib/scena3d-3.js?v=1798377762" onerror="document.body.classList.add('no3d')"></script></body></html>
