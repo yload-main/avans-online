@@ -203,7 +203,7 @@ function land(G) {
   }
 }
 function buyItem(G, id, online) {
-  const p = cur(G), it = ITEMS.find(x => x.id === id), c = itemPrice(it, online);
+  const p = cur(G), it = ITEMS.find(x => x.id === id); if (!it) return false; const c = itemPrice(it, online);
   if (!p.home || p.it.includes(id) || spend(p) < c) return false;
   if (online ? !free(G) : !(G.ask && G.ask.k === 'shop')) return false;
   pay(G, G.turn, c); p.it.push(id);

@@ -43,9 +43,10 @@ function pump(r) {
   const off = G.ask && G.ask.k === 'offer', i = off ? G.own[G.ask.t] : G.turn, p = r.players[i];
   const away = !p.bot && p.conns.size === 0;
   if (!p.bot && !away) return;
-  const ms = away ? 60000 : G.ask && G.ask.k === 'loz' ? 2200 : G.phase === 'end' ? 1300 : 900;
+  const ms = away ? (p.afk ? 6000 : 60000) : G.ask && G.ask.k === 'loz' ? 2200 : G.phase === 'end' ? 1300 : 900;
   r.timer = setTimeout(() => {
     if (!p.bot && p.conns.size > 0) return pump(r);
+    if (away) p.afk = true;
     if (off) E.choose(G, 'no'); else { const roll = G.phase === 'roll'; E.bot(G); if (roll) r.rid++; }
     pump(r);
   }, ms);
@@ -140,10 +141,10 @@ http.createServer(async (req, res) => {
     }
     const [r, me] = find(b);
     if (!r) return json(res, 404, { err: 'Camera s-a închis.' });
-    if (k === 'act') return json(res, 200, act(r, me, b));
+    if (k === 'act') { let out; try { out = act(r, me, b); } catch (e) { console.error('act', e); out = { err: 'Mutarea nu a putut fi făcută.' }; } return json(res, 200, out); }
     if (k === 'events') {
       res.writeHead(200, { 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' });
-      const p = r.players[me]; p.conns.add(res);
+      const p = r.players[me]; p.conns.add(res); p.afk = false;
       const beat = setInterval(() => res.write('\n'), 15000);
       req.on('close', () => { clearInterval(beat); p.conns.delete(res); if (rooms.get(r.code) === r) pump(r); });
       pump(r); return;
@@ -158,6 +159,9 @@ http.createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)], 'Cache-Control': path.extname(file) === '.html' ? 'no-cache' : 'public, max-age=86400' }); res.end(d);
   });
 }).listen(PORT, () => console.log('Avans online pe portul ' + PORT));
+
+process.on('uncaughtException', e => console.error('eroare', e));
+process.on('unhandledRejection', e => console.error('eroare', e));
 
 // Camerele nefolosite de șase ore se închid
 setInterval(() => { const old = Date.now() - 6 * 3600e3; rooms.forEach(r => { if (r.seen < old) drop(r); }); }, 600e3).unref();
