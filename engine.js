@@ -21,17 +21,17 @@ const T = [
   { k: 'bank', n: 'Dobânda', i: 'pct', d: 'Primești pe loc 5% din banii aflați în depozit.' },
   { k: 'biz', g: 0, n: 'Pensiune la Sfântu Gheorghe', i: 'bed', c: 36000, r: 5400, s: 'turism', u: ['Încă patru camere', 'Pensiune cu restaurant'] },
   { k: 'cost', n: 'Utilități la sediu', i: 'bolt', c: 5000, d: 'Curent, gaze, internet. Vin în fiecare lună, cu sau fără clienți.' },
-  { k: 'loz', n: 'Loz în plic', i: 'ticket', d: 'Tragi un loz și faci ce scrie pe el.' },
+  { k: 'loz', n: 'Știrea zilei', i: 'news', d: 'Tragi o știre din piață și faci ce scrie pe ea.' },
   { k: 'biz', g: 1, n: 'Librărie la Iași', i: 'book', c: 40000, r: 6000, s: 'comerț', u: ['Colț de cafea și evenimente', 'A doua librărie'] },
   { k: 'cost', n: 'Abonamente la programe', i: 'gym', c: 2500, d: 'Facturare, e-mail, stocare. Fiecare puțin, toate la un loc mult.' },
   { k: 'biz', g: 1, n: 'Ceainărie în Copou', i: 'tea', c: 44000, r: 6600, s: 'horeca', u: ['Terasă în grădină', 'A doua ceainărie'] },
   { k: 'gain', n: 'Incubator de afaceri', i: 'key', c: 10000, d: 'Ai fost acceptat în program și primești o bursă de pornire.' },
-  { k: 'train', n: 'Tren oprit în câmp', i: 'train', d: 'Întârziere estimată: da. Stai o tură.' },
+  { k: 'train', n: 'Pană de curent', i: 'bolt', d: 'Toată strada e în beznă și nu se poate lucra. Stai o tură.' },
   { k: 'shop', n: 'Școală de business', i: 'shopfurn', d: 'Înveți o competență de antreprenor la prețul de curs.' },
   { k: 'biz', g: 2, n: 'Căsuță la târgul din Craiova', i: 'hut', c: 48000, r: 7200, s: 'comerț', u: ['Trei căsuțe la târg', 'Magazin în centru'] },
   { k: 'cost', n: 'Site și găzduire', i: 'mask', c: 1500, d: 'Domeniul expiră exact când ai mai mult de lucru.' },
   { k: 'biz', g: 2, n: 'Atelier de ceramică la Horezu', i: 'pot', c: 52000, r: 7800, s: 'meșteșug', u: ['Al doilea cuptor', 'Magazin online și export'] },
-  { k: 'loz', n: 'Loz în plic', i: 'ticket', d: 'Tragi un loz și faci ce scrie pe el.' },
+  { k: 'loz', n: 'Știrea zilei', i: 'news', d: 'Tragi o știre din piață și faci ce scrie pe ea.' },
   { k: 'biz', g: 3, n: 'Biciclete de închiriat pe Bega', i: 'bike', c: 56000, r: 8400, s: 'agrement', u: ['Încă douăzeci de biciclete', 'Stații în tot orașul'] },
   { k: 'tax', n: 'Declarația unică', i: 'doc', d: 'Plătești 10% din banii din cont. Depozitul nu se atinge.' },
   { k: 'biz', g: 3, n: 'Terasă la Timișoara', i: 'terrace', c: 60000, r: 9000, s: 'horeca', u: ['Mai multe mese', 'Terasă acoperită cu bucătărie'] },
@@ -40,15 +40,15 @@ const T = [
   { k: 'biz', g: 4, n: 'Atelier de lemn la Bârsana', i: 'wood', c: 64000, r: 9600, s: 'meșteșug', u: ['Utilaje noi', 'Atelier cu zece angajați'] },
   { k: 'cost', n: 'Reparații neprevăzute', i: 'tooth', c: 4500, d: 'Ce se poate strica se strică în plin sezon.' },
   { k: 'biz', g: 4, n: 'Pensiune la Breb', i: 'bed', c: 68000, r: 10200, s: 'turism', u: ['Încă o casă de oaspeți', 'Sat de vacanță'] },
-  { k: 'loz', n: 'Loz în plic', i: 'ticket', d: 'Tragi un loz și faci ce scrie pe el.' },
+  { k: 'loz', n: 'Știrea zilei', i: 'news', d: 'Tragi o știre din piață și faci ce scrie pe ea.' },
   { k: 'gain', n: 'Proiect cu fonduri europene', i: 'star', c: 25000, d: 'Aprobat din a treia depunere.' },
   { k: 'biz', g: 5, n: 'Cafenea la Brașov', i: 'coffee', c: 72000, r: 10800, s: 'horeca', u: ['Prăjitorie proprie', 'A doua cafenea'] },
   { k: 'cost', n: 'Mașina firmei', i: 'car', c: 4500, d: 'Revizie, asigurare și, dacă tot ați venit, ceva la frâne.' },
   { k: 'biz', g: 5, n: 'Căsuțe în copac la Zărnești', i: 'treehouse', c: 76000, r: 11400, s: 'turism', u: ['Încă trei căsuțe', 'Parc de aventură'] },
   { k: 'gain', n: 'Investitor providențial', i: 'key', c: 20000, d: 'Cineva crede în ideea ta și pune bani.' },
-  { k: 'desk', n: 'Dosar incomplet', i: 'folder', c: 2000, d: 'Mai lipsește o copie. Plătești 2.000 lei unui contabil care se pricepe sau stai o tură la coadă.' },
+  { k: 'desk', n: 'Control de la ANAF', i: 'folder', c: 5000, d: 'Inspectorii vor să vadă toate hârtiile. Plătești 5.000 lei amendă și scapi repede sau stai o tură cu ei prin dosare.' },
   { k: 'biz', g: 6, n: 'Studio de jocuri la Cluj', i: 'pad', c: 84000, r: 12600, s: 'IT', u: ['Echipă de zece oameni', 'Al doilea joc lansat'] },
-  { k: 'loz', n: 'Loz în plic', i: 'ticket', d: 'Tragi un loz și faci ce scrie pe el.' },
+  { k: 'loz', n: 'Știrea zilei', i: 'news', d: 'Tragi o știre din piață și faci ce scrie pe ea.' },
   { k: 'shop', n: 'Conferință de antreprenoriat', i: 'sale', d: 'Înveți o competență de antreprenor la prețul de curs.' },
   { k: 'biz', g: 6, n: 'Rulotă cu mâncare la Cluj', i: 'truck', c: 90000, r: 13500, s: 'horeca', u: ['A doua rulotă', 'Bucătărie centrală și trei rulote'] },
   { k: 'cost', n: 'Ieșire cu echipa', i: 'ring', c: 6000, d: 'Două zile la munte. Luni toată lumea vine cu chef de lucru.' },
@@ -107,13 +107,39 @@ const L = [
 
 const lei = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.') + ' lei';
 const r100 = n => Math.round(n / 100) * 100;
+const STK = [ // bursa: un pachet de acțiuni pornește de la 10.000 lei; la fiecare rundă se dă cu zarul pentru fiecare firmă
+  { id: 'cip', n: 'Cipuri Carpați', s: 'cipuri', m: [-1500, -500, 0, 500, 1000, 1500] },
+  { id: 'ai', n: 'Neuron AI', s: 'inteligență artificială', m: [-2500, -1000, -500, 500, 2000, 3000] },
+  { id: 'en', n: 'Soare Verde', s: 'energie', m: [-500, -500, 0, 500, 500, 1000] }
+];
+const PX0 = 10000, PXMIN = 1000;
+const px = (G, id) => (G.px || (G.px = {}))[id] || (G.px[id] = PX0);
+const sh = (p, id) => (p.sh || (p.sh = {}))[id] || 0;
+const stockVal = (G, p) => STK.reduce((a, s) => a + sh(p, s.id) * px(G, s.id), 0);
+function market(G) { // o dată pe rundă
+  G.pd = {};
+  const s = STK.map(x => { const d = x.m[Math.floor(Math.random() * 6)], v = Math.max(PXMIN, px(G, x.id) + d); G.pd[x.id] = v - G.px[x.id]; G.px[x.id] = v; return `${x.n} ${G.pd[x.id] > 0 ? '+' : G.pd[x.id] < 0 ? '−' : ''}${lei(Math.abs(G.pd[x.id]))}`; });
+  G.log.unshift('Bursa: ' + s.join(', ') + '.');
+}
+function buyStock(G, id, n) {
+  const p = cur(G), s = STK.find(x => x.id === id); n = Math.floor(n || 1);
+  if (!s || !free(G) || n < 1 || n > 500 || p.c < px(G, id) * n) return false;
+  p.c -= px(G, id) * n; p.sh[id] = sh(p, id) + n;
+  say(G, `${p.n} cumpără ${n === 1 ? 'un pachet' : n + ' pachete'} de acțiuni ${s.n} cu ${lei(px(G, id) * n)}.`); return true;
+}
+function sellStock(G, id, n) {
+  const p = cur(G), s = STK.find(x => x.id === id); n = Math.min(Math.floor(n || 1), sh(p, id));
+  if (!s || !free(G) || n < 1) return false;
+  p.c += px(G, id) * n; p.sh[id] -= n;
+  say(G, `${p.n} vinde ${n === 1 ? 'un pachet' : n + ' pachete'} de acțiuni ${s.n} cu ${lei(px(G, id) * n)}.`); return true;
+}
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 function newGame(seats, short) {
   return {
-    v: 4, max: short ? 12 : 0, turn: 0, phase: 'roll', dice: [3, 4], left: 0, again: 0, ask: null, note: '', win: null, rounds: 0,
-    own: {}, lv: {}, up: 0, deck: shuffle(L.map((_, i) => i)), log: [],
-    p: seats.map(s => ({ n: s.n, bot: !!s.bot, tk: s.tk, c: R.start, d: 0, pos: 0, it: [], skip: 0, out: false, st: { rp: 0, rg: 0, lz: 0 } }))
+    v: 5, max: short ? 12 : 0, turn: 0, phase: 'roll', dice: [3, 4], left: 0, again: 0, ask: null, note: '', win: null, rounds: 0,
+    own: {}, lv: {}, up: 0, px: Object.fromEntries(STK.map(s => [s.id, PX0])), pd: {}, deck: shuffle(L.map((_, i) => i)), log: [],
+    p: seats.map(s => ({ n: s.n, bot: !!s.bot, tk: s.tk, c: R.start, d: 0, sh: {}, pos: 0, it: [], skip: 0, out: false, st: { rp: 0, rg: 0, lz: 0 } }))
   };
 }
 const cur = G => G.p[G.turn];
@@ -141,6 +167,10 @@ function withdraw(p, net) { // scoate din depozit suma netă cerută; taxa este 
 function pay(G, i, amt, to) {
   const p = G.p[i];
   if (p.c < amt && p.d > 0) { withdraw(p, amt - p.c); G.log.unshift(`${p.n} scoate bani din depozit ca să plătească.`); }
+  for (const s of STK) {
+    const n = Math.min(sh(p, s.id), Math.ceil((amt - p.c) / px(G, s.id)));
+    if (n > 0) { p.c += n * px(G, s.id); p.sh[s.id] -= n; G.log.unshift(`${p.n} vinde acțiuni ${s.n} ca să plătească.`); }
+  }
   while (p.c < amt) {
     const b = owned(G, i).sort((a, z) => worth(G, a) - worth(G, z))[0];
     if (b === undefined) break;
@@ -151,7 +181,7 @@ function pay(G, i, amt, to) {
   p.c -= paid;
   if (to !== undefined) G.p[to].c += paid;
   if (paid < amt) {
-    p.out = true; p.it = []; p.d = 0;
+    p.out = true; p.it = []; p.d = 0; p.sh = {};
     say(G, `${p.n} a rămas fără bani și iese din joc.`);
     const a = alive(G);
     if (a.length === 1) { G.win = G.p.indexOf(a[0]); G.phase = 'over'; G.ask = null; }
@@ -197,7 +227,7 @@ function land(G) {
   else if (t.k === 'gain') { p.c += t.c; say(G, `${p.n} primește ${lei(t.c)}: ${t.n}.`); }
   else if (t.k === 'tax') { const x = r100(p.c / 10); pay(G, i, x); say(G, `${p.n} plătește ${lei(x)} la declarația unică.`); }
   else if (t.k === 'bank') { const x = interest(G, p); say(G, x ? `${p.n} primește dobândă ${lei(x)}.` : `${p.n} nu are bani în depozit, deci nu primește dobândă.`); }
-  else if (t.k === 'train') { p.skip = 1; G.again = 0; say(G, `${p.n} e în trenul oprit în câmp și stă o tură.`); }
+  else if (t.k === 'train') { p.skip = 1; G.again = 0; say(G, `${p.n} a rămas fără curent și stă o tură.`); }
   else if (t.k === 'desk') { G.ask = { k: 'desk' }; G.phase = 'ask'; }
   else if (t.k === 'loz') {
     if (!G.deck.length) G.deck = shuffle(L.map((_, j) => j));
@@ -249,8 +279,8 @@ function choose(G, v) {
     if (v === 'buy' && spend(p) >= t.c) { pay(G, i, t.c); G.own[p.pos] = i; say(G, `${p.n} cumpără „${t.n}” cu ${lei(t.c)}.` + (hasPair(G, p.pos) ? ' Are acum o multinațională: tarif dublu la amândouă.' : '')); }
     else say(G, `${p.n} nu cumpără „${t.n}”.`);
   } else if (a.k === 'desk') {
-    if (v === 'pay' && spend(p) >= T[30].c) { pay(G, i, T[30].c); say(G, `${p.n} plătește ${lei(T[30].c)} și scapă de coadă.`); }
-    else { p.skip = 1; G.again = 0; say(G, `${p.n} stă o tură la coadă.`); }
+    if (v === 'pay' && spend(p) >= T[30].c) { pay(G, i, T[30].c); say(G, `${p.n} plătește amenda de ${lei(T[30].c)} și scapă de control.`); }
+    else { p.skip = 1; G.again = 0; say(G, `${p.n} stă o tură cu inspectorii de la ANAF.`); }
   } else if (a.k === 'loz') card(G, L[a.i]);
 }
 function card(G, c) {
@@ -279,7 +309,7 @@ function card(G, c) {
 // Punctele din partida scurtă: fiecare competență 1, plus un punct la fiecare 50.000 lei din evaluarea firmelor
 const score = (G, i) => G.p[i].it.length + Math.floor(valuation(G, i) / 50000);
 function finish(G) {
-  const r = G.p.map((p, i) => ({ p, i, s: score(G, i) })).filter(x => !x.p.out).sort((a, b) => b.s - a.s || b.p.c + b.p.d - a.p.c - a.p.d)[0];
+  const r = G.p.map((p, i) => ({ p, i, s: score(G, i) })).filter(x => !x.p.out).sort((a, b) => b.s - a.s || b.p.c + b.p.d + stockVal(G, b.p) - a.p.c - a.p.d - stockVal(G, a.p))[0];
   G.win = r.i; G.phase = 'over'; G.ask = null;
   say(G, `S-au terminat cele ${G.max} runde. ${r.p.n} câștigă cu ${r.s} puncte!`);
 }
@@ -308,7 +338,7 @@ function endTurn(G) {
   G.again = 0;
   for (;;) {
     G.turn = (G.turn + 1) % G.p.length;
-    if (G.turn === 0) { G.rounds++; if (G.max && G.rounds >= G.max) return finish(G); }
+    if (G.turn === 0) { G.rounds++; market(G); if (G.max && G.rounds >= G.max) return finish(G); }
     const q = cur(G);
     if (q.out) continue;
     if (q.skip) { q.skip = 0; G.log.unshift(`${q.n} stă o tură.`); continue; }
@@ -325,6 +355,7 @@ function bot(G) {
     return choose(G, 'ok');
   }
   if (G.phase === 'end' && canExit(G, G.turn)) return exit(G);
+  if (G.phase === 'end' && p.c < 15000) { const s = STK.find(x => sh(p, x.id)); if (s && sellStock(G, s.id, sh(p, s.id))) return; }
   if (G.phase === 'end' && n && !done) {
     const it = ITEMS.find(x => !p.it.includes(x.id) && spend(p) - itemPrice(x, 1) >= 30000);
     if (it && buyItem(G, it.id, true)) return;
@@ -333,8 +364,12 @@ function bot(G) {
     const t = owned(G, G.turn).filter(x => upCost(G, x) && spend(p) - upCost(G, x) >= (done ? 25000 : 50000)).sort((a, z) => lvl(G, z) - lvl(G, a) || T[z].r - T[a].r)[0];
     if (t !== undefined && upgrade(G, t)) return;
   }
-  if (G.phase === 'end' && p.c >= 90000) return deposit(G, r100(p.c - 50000));
+  if (G.phase === 'end' && p.c >= 90000) {
+    const s = STK[(G.rounds + G.turn) % STK.length], k = Math.floor((p.c - 50000) / 2 / px(G, s.id));
+    if ((G.rounds + G.turn) % 2 && k > 0 && buyStock(G, s.id, k)) return;
+    return deposit(G, r100(p.c - 50000));
+  }
   if (G.phase === 'end') return endTurn(G);
   if (G.phase === 'roll') return roll(G);
 }
-if (typeof module !== 'undefined') module.exports = { R, ITEMS, T, L, newGame, bot, step, cur, alive, spend, score, roll, endTurn, deposit, takeOut, offer, choose, buyItem, upgrade, exit, canExit, valuation, value, worth, rent, lvl, upCost, lvName, TOP, owned, profit, hasPair };
+if (typeof module !== 'undefined') module.exports = { R, ITEMS, T, L, STK, px, sh, stockVal, buyStock, sellStock, newGame, bot, step, cur, alive, spend, score, roll, endTurn, deposit, takeOut, offer, choose, buyItem, upgrade, exit, canExit, valuation, value, worth, rent, lvl, upCost, lvName, TOP, owned, profit, hasPair };
