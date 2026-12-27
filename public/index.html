@@ -247,6 +247,11 @@ header{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-items:center;
 .warn details{margin-top:4px}.warn .fm button{min-height:38px;font-size:13px;padding-inline:8px}
 #flats [data-p],#pl li[data-p]{cursor:pointer}#flats [data-p]:hover,#flats [data-p]:focus-visible{outline:3px solid #111;outline-offset:2px}#pl li[data-p]:hover{background:#f1f1f1}.fm.sp{grid-template-columns:minmax(0,1fr) auto}.fm.sp strong{grid-column:2;grid-row:1/3;align-self:center;font:900 20px/1 Archivo,system-ui,sans-serif;white-space:nowrap}
 .t.lz{background:#ffffff;color:#d12c10}
+/* Alb-negru: culoarea grupului rămâne o dungă subțire, colțurile sunt albe */
+.t.z{background:#ffffff;color:#111111;box-shadow:inset 0 clamp(4px,16cqmin,7px) 0 var(--c)}
+.t.c{background:#ffffff;color:#111111}
+.t.z b{background:#ffffff;color:#111111;border-bottom:calc(5px*var(--z,1)) solid var(--c)}
+.t.z.tp b{border-bottom:0;border-top:calc(5px*var(--z,1)) solid var(--c)}
 </style></head><body>
 <main>
 <header><h1>Exit</h1><p>Jocul antreprenorilor, ediția 2027</p><button id="snd" type="button" aria-pressed="false">Sunet oprit</button><button id="fast" type="button" aria-pressed="false">Ritm normal</button><button id="gdb" type="button">Ghid cu voce</button><button id="howb" type="button">Cum se joacă</button><button id="new" type="button">Joc nou</button></header>
