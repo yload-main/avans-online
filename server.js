@@ -40,14 +40,14 @@ function pump(r) {
   clearTimeout(r.timer); r.timer = null; r.seen = Date.now(); r.seq++; cast(r);
   const G = r.G; if (!G || G.phase === 'over') return;
   if (G.phase === 'move') { r.timer = setTimeout(() => { E.step(G); pump(r); }, 170); return; }
-  const off = G.ask && G.ask.k === 'offer', i = off ? G.own[G.ask.t] : G.turn, p = r.players[i];
+  const i = E.answerer(G), p = r.players[i];
   const away = !p.bot && p.conns.size === 0;
   if (!p.bot && !away) return;
   const ms = away ? (p.afk ? 6000 : 60000) : G.ask && G.ask.k === 'loz' ? 2200 : G.phase === 'end' ? 1300 : 900;
   r.timer = setTimeout(() => {
     if (!p.bot && p.conns.size > 0) return pump(r);
     if (away) p.afk = true;
-    if (off) E.choose(G, 'no'); else { const roll = G.phase === 'roll'; E.bot(G); if (roll) r.rid++; }
+    if (G.ask && G.ask.k === 'offer') E.choose(G, 'no'); else { const roll = G.phase === 'roll'; E.bot(G); if (roll) r.rid++; }
     pump(r);
   }, ms);
 }
@@ -56,7 +56,7 @@ function act(r, me, b) {
   r.acted = true;
   const a = String(b.a || ''), p = r.players[me], host = me === r.host, G = r.G, hostP = r.players[r.host];
   const rehost = () => { const k = r.players.indexOf(hostP); r.host = k >= 0 && !hostP.bot ? k : r.players.findIndex(q => !q.bot); };
-  const amt = Math.max(0, Math.floor(+b.amt || 0)), op = Math.max(0, Math.floor(+b.op || 0)), t = Math.floor(+b.t);
+  const amt = Math.max(0, Math.floor(+b.amt || 0)), op = Math.max(0, Math.floor(+b.op || 0)), t = Math.floor(+b.t), fxa = Math.max(0, Math.floor(+b.fx || 0));
   if (a === 'leave') {
     if (G && G.phase !== 'over') { p.bot = true; p.token = null; G.p[me].bot = true; }
     else if (!G) r.players.splice(me, 1);
@@ -83,7 +83,7 @@ function act(r, me, b) {
   }
   if (G.phase === 'move') return {};
   if (G.ask && G.ask.k === 'offer') {
-    if (me !== G.own[G.ask.t] || (a !== 'c:yes' && a !== 'c:no')) return { err: 'Așteaptă răspunsul la ofertă.' };
+    if (me !== E.answerer(G) || (a !== 'c:yes' && a !== 'c:no')) return { err: 'Așteaptă răspunsul la ofertă.' };
     E.choose(G, a.slice(2));
   } else {
     if (me !== G.turn) return { err: 'Nu e rândul tău.' };
@@ -93,6 +93,9 @@ function act(r, me, b) {
     else if (a.startsWith('up:')) E.upgrade(G, +a.slice(3));
     else if (a === 'dep') E.deposit(G, amt);
     else if (a === 'out') E.takeOut(G, amt);
+    else if (a === 'fxb') { if (!E.buyLei(G, fxa)) return { err: 'Nu ai atâția euro.' }; }
+    else if (a === 'fxs') { if (!E.sellLei(G, fxa)) return { err: 'Nu ai atâția lei.' }; }
+    else if (a === 'putup') E.putUp(G, Math.floor(+b.sf), Math.floor(+b.st), Math.max(0, Math.floor(+b.sp || 0)));
     else if (a.startsWith('sb:')) E.buyStock(G, a.slice(3), 1);
     else if (a.startsWith('ss:')) E.sellStock(G, a.slice(3), 1);
     else if (a.startsWith('sa:')) E.sellStock(G, a.slice(3), 1e6);
