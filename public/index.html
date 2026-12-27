@@ -199,9 +199,11 @@ main>aside.two{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:
 @keyframes toast{0%{opacity:0;transform:translate(-50%,-14px)}6%,88%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-8px)}}
 @media(min-width:1000px){.toast{left:calc((100vw - min(var(--aw,430px),100vw - 420px))/2);max-width:min(640px,100vw - min(var(--aw,430px),100vw - 420px) - 40px)}}
 @media(prefers-reduced-motion:reduce){.toast{animation-duration:3.8s;animation-timing-function:steps(1,end)}}
+#how{border:0;border-top:10px solid #d12c10;padding:26px 28px 24px;max-width:min(640px,100vw - 24px);max-height:calc(100vh - 24px);overflow:auto;background:#fff;color:#111111;margin:auto}#how::backdrop{background:#111111cc}#how h2{font:900 30px/1 Archivo,sans-serif;text-transform:uppercase;margin:0 0 16px}#how ol{list-style:none;margin:0;padding:0;counter-reset:h}#how li{counter-increment:h;display:grid;grid-template-columns:38px 1fr;gap:12px;padding:11px 0;border-top:1px solid #111111;font:400 16px/1.4 Inter,sans-serif}#how li::before{content:counter(h);font:900 26px/1 Archivo,sans-serif;color:#d12c10}#how li b{font-weight:700}#how p{font:400 14px/1.45 Inter,sans-serif;color:#555;margin:12px 0 16px;border-top:1px solid #111111;padding-top:12px}#howx{width:100%;min-height:52px;border:0;background:#111111;color:#fff;font:800 18px/1 Archivo,sans-serif;cursor:pointer}#howx:hover{background:#d12c10}
 </style></head><body>
 <main>
-<header><h1>Exit</h1><p>Jocul antreprenorilor, ediția 2027</p><button id="snd" type="button" aria-pressed="false">Sunet oprit</button><button id="fast" type="button" aria-pressed="false">Ritm normal</button><button id="new" type="button">Joc nou</button></header>
+<header><h1>Exit</h1><p>Jocul antreprenorilor, ediția 2027</p><button id="snd" type="button" aria-pressed="false">Sunet oprit</button><button id="fast" type="button" aria-pressed="false">Ritm normal</button><button id="howb" type="button">Cum se joacă</button><button id="new" type="button">Joc nou</button></header>
+<dialog id="how" aria-labelledby="howt"><h2 id="howt">Cum se joacă, pe scurt</h2><ol id="howl"></ol><p id="howp"></p><button id="howx" type="button" class="pri">Am înțeles, hai să jucăm</button></dialog>
 <div id="bw"><div id="board" aria-label="Tabla de joc"></div><div id="cam" role="group" aria-label="Vederea tablei"><button type="button" data-c="l" aria-label="Rotește tabla spre stânga" title="Rotește spre stânga">↺</button><button type="button" data-c="r" aria-label="Rotește tabla spre dreapta" title="Rotește spre dreapta">↻</button><button type="button" data-c="d" aria-label="Tablă mai plată" title="Mai plat">▽</button><button type="button" data-c="u" aria-label="Tablă mai înclinată" title="Mai înclinat">△</button><button type="button" data-c="-" aria-label="Micșorează tabla" title="Micșorează">−</button><button type="button" data-c="+" aria-label="Mărește tabla" title="Mărește">+</button><button type="button" id="grip" aria-label="Trage ca să mărești sau să micșorezi tabla" title="Ține apăsat și trage ca să mărești">⤡</button><button type="button" data-c="0" title="Mărimea, rotirea și unghiul de la început">Inițial</button><span>Trage de tablă ca să o rotești sau să-i schimbi unghiul.</span></div></div></div>
 <aside>
 <div id="rs" role="separator" aria-orientation="vertical" aria-label="Trage ca să schimbi lățimea panoului" title="Trage ca să schimbi lățimea panoului"></div>
@@ -793,6 +795,18 @@ const save=()=>{try{G&&!NET?localStorage.setItem(KEY,JSON.stringify({G,seats,fas
 // Ultimul lucru întâmplat, mare, sus, pentru câteva secunde
 let toastKey=null,toastT=0;
 function toast(log){const k=log.length+'|'+log.slice(0,3).join('|');if(toastKey===null||k===toastKey||!log.length){toastKey=k;return}toastKey=k;document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.setAttribute('aria-hidden','true');d.innerHTML=`<span>${esc(log[0].split('\t')[0])}</span>${pill(log[0])}`;document.body.append(d);clearTimeout(toastT);toastT=setTimeout(()=>d.remove(),3800)}
+// Regulile pe scurt: apar o dată când intri și oricând din butonul de sus
+function how(){const d=document.getElementById('how');document.getElementById('howl').innerHTML=[
+ `<span><b>Scopul: exit.</b> Îți vinzi firmele și câștigi când ai toate cele ${ITEMS.length} competențe, o firmă crescută la maximum și firme evaluate la ${lei(R.exit)}.</span>`,
+ `<span><b>Dai cu zarurile și mergi.</b> Pe o firmă liberă o poți cumpăra. Pe firma altcuiva îi plătești tariful. Două firme de aceeași culoare cer tarif dublu.</span>`,
+ `<span><b>Crești firmele.</b> Fiecare are două trepte: tariful și evaluarea urcă mult, dar ai și mai mulți angajați.</span>`,
+ `<span><b>Înveți competențe.</b> La curs (căsuțele 11 și 33) sau online. Fiecare are 5 niveluri; fiecare nivel îți crește tarifele cu ${R.lvb}%.</span>`,
+ `<span><b>Ai grijă de lei.</b> Firmele sunt în euro, dar cheltuielile, TVA-ul și salariile (${ron(R.sal)} de angajat, la Start) se plătesc în lei. Schimbi la casa de schimb.</span>`,
+ `<span><b>Fără bani?</b> Vinde o firmă altui jucător înainte să ți-o ia banca la jumătate de preț.</span>`].map(x=>'<li>'+x+'</li>').join('');
+ document.getElementById('howp').textContent='În dreapta vezi mereu ce ai de făcut și cât îți mai trebuie până la exit. Toate regulile sunt jos, sub tablă.';
+ if(!d.open)d.showModal()}
+document.getElementById('howb').onclick=how;document.getElementById('howx').onclick=()=>document.getElementById('how').close();
+try{if(!sessionStorage.getItem('exit-how')){sessionStorage.setItem('exit-how','1');setTimeout(how,400)}}catch{setTimeout(how,400)}
 function draw(){
  const g=G||{p:(NET&&NET.lobby?NET.lobby.players:seats).map(s=>({...s,c:R.start,l:R.lei0,d:0,pos:0,home:false,loan:0,it:[],out:false})),own:{},turn:0,dice:[3,4],log:[],phase:'setup',note:NET?`Camera ${NET.room}: aștepți jucătorii.`:'Alege jucătorii și pornește jocul.'};
  tiles.forEach((b,i)=>{b.classList.toggle('on',G?g.p[g.turn].pos===i:false);const o=g.own[i];b.querySelector('u')?.remove();b.classList.toggle('own',o!==undefined);if(o!==undefined){const u=document.createElement('u');u.style.setProperty('--o',PC[g.p[o].tk]);b.append(u)}});
