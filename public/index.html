@@ -1135,7 +1135,7 @@ function netMsg(m){
  NET.off=false;NET.lobby=m.lobby;NET.me=m.me;try{window.VOCE&&m.lobby&&VOCE.net({room:NET.room,token:NET.token,tk:m.lobby.players[m.me].tk,players:m.lobby.players})}catch{}G=m.G||null;
  if(m.save){NET.save=m.save;try{localStorage.setItem(KEY+'-net',JSON.stringify({room:NET.room,token:NET.token,me:NET.me,save:m.save}))}catch{}}
  if(G)G.p.forEach((p,i)=>{p.cpu=p.bot;p.bot=i!==NET.me});
- const roll=G&&lastRid>=0&&m.rid!==lastRid;lastRid=m.rid;roll?shake():draw();
+ const roll=G&&lastRid>=0&&m.rid!==lastRid;lastRid=m.rid;try{roll?shake():draw()}catch(e){console.error('draw',e)}
 }
 function netOpen(s){
  epoch++;busy=false;G=null;ask0=false;look=null;lastRid=-1;copied=false;NET={room:s.room,token:s.token,me:s.me,save:s.save||'',lobby:null,k:++netK};
@@ -1148,11 +1148,11 @@ async function netLoop(k){
   try{
    const r=await fetch('api/events',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room:NET.room,token:NET.token})});
    if(r.status===404){if(!NET||NET.k!==k)return;const back=NET.save?await api('restore',{room:NET.room,token:NET.token,save:NET.save}).catch(()=>null):{err:1};if(!NET||NET.k!==k)return;if(back&&back.ok)continue;if(back){netClose('Camera s-a închis.');return}throw 0}
-   const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
-   for(;;){const{done,value}=await rd.read();if(done)break;if(!NET||NET.k!==k){rd.cancel();return}
+   const rd=r.body.getReader(),dec=new TextDecoder();let buf='',viu=false;const paza=setTimeout(()=>{if(!viu)rd.cancel().catch(()=>{})},12000);
+   for(;;){const{done,value}=await rd.read();if(done){clearTimeout(paza);break}viu=true;if(!NET||NET.k!==k){rd.cancel();return}
     buf+=dec.decode(value,{stream:true});let i;while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(line)netMsg(JSON.parse(line))}}
   }catch{}
-  if(NET&&NET.k===k){NET.off=true;draw();await new Promise(r=>setTimeout(r,1500))}
+  if(NET&&NET.k===k){NET.off=true;try{draw()}catch(e){console.error('draw',e)}await new Promise(r=>setTimeout(r,1500))}
  }
 }
 function netBoot(){
@@ -1288,4 +1288,4 @@ const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({G,seats,fast}));
 hot?.ready?hot.ready(boot):boot(hot?.data);
 window.avans={get G(){return G},draw};
-}</script><script defer src="lib/voce-1.js"></script><script defer src="lib/scena3d-3.js?v=1798377762" onerror="document.body.classList.add('no3d')"></script></body></html>
+}</script><script defer src="lib/voce-1.js?v=1798401134"></script><script defer src="lib/scena3d-3.js?v=1798377762" onerror="document.body.classList.add('no3d')"></script></body></html>

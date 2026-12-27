@@ -184,8 +184,9 @@ http.createServer(async (req, res) => {
     const ext = path.extname(file), head = { 'Content-Type': TYPES[ext], 'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=86400', 'Vary': 'Accept-Encoding' };
     // textul (pagina și scena 3D) pleacă comprimat; rezultatul se ține minte cât timp fișierul nu se schimbă
     if ((ext === '.html' || ext === '.js' || ext === '.svg') && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
-      let z = GZ.get(file); if (!z || z.n !== d.length) { z = { n: d.length, b: zlib.gzipSync(d, { level: 9 }) }; GZ.set(file, z) }
-      head['Content-Encoding'] = 'gzip'; res.writeHead(200, head); return res.end(z.b);
+      // comprimarea se face în fundal, o singură dată pe fișier: modelele 3D au câțiva MB și altfel ar ține serverul pe loc, cu tot cu camerele online
+      let z = GZ.get(file); if (!z || z.n !== d.length) { z = { n: d.length, p: new Promise(ok => zlib.gzip(d, { level: 6 }, (er, b) => ok(er ? null : b))) }; GZ.set(file, z) }
+      return z.p.then(b => { if (!b) { res.writeHead(200, head); return res.end(d) } head['Content-Encoding'] = 'gzip'; res.writeHead(200, head); res.end(b) });
     }
     res.writeHead(200, head); res.end(d);
   });

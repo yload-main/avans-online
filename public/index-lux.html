@@ -331,6 +331,7 @@ html.noapte .rt{padding-top:12px}
 html.noapte #zarf button{min-height:54px;padding:0 26px;font:800 17px/1 Archivo,sans-serif;border:0;border-radius:999px;cursor:pointer}
 html.noapte #zarf button.go[hidden]{display:none}
 html.noapte body.fp main>aside>*{display:none!important}
+html.noapte #pl li[data-p]:hover,html.noapte #pl li[data-p]:focus-visible{background:rgba(255,255,255,.1)!important;color:inherit!important}html.noapte #flats [data-p]:hover,html.noapte #flats [data-p]:focus-visible{outline-color:#d9b76a!important}
 html.noapte body.fp #bar{display:none!important}html.noapte #bar:not([hidden]){background:rgba(14,14,17,.55);border-top:0;backdrop-filter:blur(34px) saturate(1.8);-webkit-backdrop-filter:blur(34px) saturate(1.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 -10px 30px rgba(0,0,0,.4)}
 html.noapte body.fp.cer main>aside>#panel{display:block!important}
 @media(min-width:1000px){html.noapte body.fp main{grid-template-columns:minmax(0,1fr)!important}html.noapte body.fp main>aside{position:fixed;right:22px;top:84px;width:min(400px,92vw);max-height:calc(100vh - 180px);overflow:auto;z-index:58}}
@@ -1214,7 +1215,7 @@ function netMsg(m){
  NET.off=false;NET.lobby=m.lobby;NET.me=m.me;try{window.VOCE&&m.lobby&&VOCE.net({room:NET.room,token:NET.token,tk:m.lobby.players[m.me].tk,players:m.lobby.players})}catch{}G=m.G||null;
  if(m.save){NET.save=m.save;try{localStorage.setItem(KEY+'-net',JSON.stringify({room:NET.room,token:NET.token,me:NET.me,save:m.save}))}catch{}}
  if(G)G.p.forEach((p,i)=>{p.cpu=p.bot;p.bot=i!==NET.me});
- const roll=G&&lastRid>=0&&m.rid!==lastRid;lastRid=m.rid;roll?shake():draw();
+ const roll=G&&lastRid>=0&&m.rid!==lastRid;lastRid=m.rid;try{roll?shake():draw()}catch(e){console.error('draw',e)}
 }
 function netOpen(s){
  epoch++;busy=false;G=null;ask0=false;look=null;lastRid=-1;copied=false;NET={room:s.room,token:s.token,me:s.me,save:s.save||'',lobby:null,k:++netK};
@@ -1227,11 +1228,11 @@ async function netLoop(k){
   try{
    const r=await fetch('api/events',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({room:NET.room,token:NET.token})});
    if(r.status===404){if(!NET||NET.k!==k)return;const back=NET.save?await api('restore',{room:NET.room,token:NET.token,save:NET.save}).catch(()=>null):{err:1};if(!NET||NET.k!==k)return;if(back&&back.ok)continue;if(back){netClose('Camera s-a închis.');return}throw 0}
-   const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
-   for(;;){const{done,value}=await rd.read();if(done)break;if(!NET||NET.k!==k){rd.cancel();return}
+   const rd=r.body.getReader(),dec=new TextDecoder();let buf='',viu=false;const paza=setTimeout(()=>{if(!viu)rd.cancel().catch(()=>{})},12000);
+   for(;;){const{done,value}=await rd.read();if(done){clearTimeout(paza);break}viu=true;if(!NET||NET.k!==k){rd.cancel();return}
     buf+=dec.decode(value,{stream:true});let i;while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(line)netMsg(JSON.parse(line))}}
   }catch{}
-  if(NET&&NET.k===k){NET.off=true;draw();await new Promise(r=>setTimeout(r,1500))}
+  if(NET&&NET.k===k){NET.off=true;try{draw()}catch(e){console.error('draw',e)}await new Promise(r=>setTimeout(r,1500))}
  }
 }
 function netBoot(){
@@ -1367,4 +1368,4 @@ const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({G,seats,fast}));
 hot?.ready?hot.ready(boot):boot(hot?.data);
 window.avans={get G(){return G},draw};
-}</script><script defer src="lib/voce-1.js"></script><script defer src="lib/scena3d-lux.js" onerror="document.body.classList.add('no3d')"></script></body></html>
+}</script><script defer src="lib/voce-1.js?v=1798401134"></script><script defer src="lib/scena3d-lux.js?v=1798401134" onerror="document.body.classList.add('no3d')"></script></body></html>
