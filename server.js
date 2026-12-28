@@ -202,13 +202,16 @@ function act(r, me, b) {
 const json = (res, code, o) => { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(o)); };
 const body = req => new Promise((ok, no) => { let s = ''; req.on('data', d => { s += d; if (s.length > 65536) { no(); req.destroy(); } }); req.on('end', () => { try { ok(JSON.parse(s || '{}')); } catch { no(); } }); req.on('error', no); });
 const DIAG = [];
+// Versiunea paginii: se schimbă la orice publicare care schimbă jocul. O primesc doar paginile care o cer (v >= 3); cele mai vechi ar lua-o drept stare de joc
+let BUILD = ''; try { BUILD = crypto.createHash('sha256').update(fs.readFileSync(path.join(PUB, 'index-lux.html'))).digest('hex').slice(0, 12); } catch { }
+const zi = (res, b) => { if (BUILD && b.v >= 3) res.write('{"ver":"' + BUILD + '"}\n'); };
 const find = b => { const r = rooms.get(String(b.room || '').toUpperCase()); if (!r) return []; const me = r.players.findIndex(p => p.token && p.token === b.token); return me < 0 ? [] : [r, me]; };
 
 const handle = async (req, res) => {
   const url = new URL(req.url, 'http://x');
   if (url.pathname.startsWith('/api/')) {
     const k = url.pathname.slice(5);
-    if (k === 'ping') return json(res, 200, { ok: true, ice: ICE });
+    if (k === 'ping') return json(res, 200, { ok: true, ice: ICE, ver: BUILD });
     if (k === 'top') return json(res, 200, clasament());
     if (req.method !== 'POST') return json(res, 405, { err: 'Metodă greșită.' });
     let b; try { b = await body(req); } catch { return json(res, 400, { err: 'Cerere greșită.' }); }
@@ -259,7 +262,7 @@ const handle = async (req, res) => {
       r.tv.add(res); jl(r, 'televizor-conectat', { ecrane: r.tv.size });
       const beat = setInterval(() => res.write('\n'), 15000);
       res.on('close', () => { clearInterval(beat); if (r.tv.delete(res)) jl(r, 'televizor-deconectat', { ecrane: r.tv.size }); });
-      res.write('{"me":-1,"tv":1,' + corp(r, undefined, false));
+      zi(res, b); res.write('{"me":-1,"tv":1,' + corp(r, undefined, false));
       return;
     }
     const [r, me] = find(b);
@@ -286,6 +289,7 @@ const handle = async (req, res) => {
       const beat = setInterval(() => res.write('\n'), 15000);
       // «close» pe răspuns: pe versiunile noi de Node, cel de pe cerere vine imediat după citirea corpului
       res.on('close', () => { clearInterval(beat); if (!p.conns.delete(res)) return; jl(r, 'deconectat', { cine: p.n, fluxuri: p.conns.size }); if (rooms.get(r.code) === r) pump(r); });
+      zi(res, b);
       // primul flux al jucătorului schimbă «conectat» pentru toți; altfel starea merge doar la fluxul nou, fără să repornească cronometrul turei
       if (nou || !r.timer) pump(r); else res.write(view(r, me, r.G && r.G.phase === 'move' ? undefined : seal(r)));
       return;

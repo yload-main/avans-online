@@ -215,7 +215,9 @@ const creditCap = (G, i) => Math.floor(owned(G, i).reduce((s, t) => s + bankPays
 const botPays = (G, t) => Math.max(worth(G, t), r100(value(G, t) * .6)); // cât dă cel mult calculatorul
 const valuation = (G, i) => owned(G, i).reduce((s, t) => s + value(G, t), 0);
 const itemPrice = (it, online) => online ? r100(it.c * (100 + R.online) / 100) : it.c;
-const canExit = (G, i) => { const p = G.p[i]; return p.it.length === ITEMS.length && owned(G, i).some(t => lvl(G, t) === TOP) && valuation(G, i) >= exitAt(G, i); };
+// condițiile de exit fără credit; exitul se face doar fără datorii la bancă
+const gataExit = (G, i) => { const p = G.p[i]; return p.it.length === ITEMS.length && owned(G, i).some(t => lvl(G, t) === TOP) && valuation(G, i) >= exitAt(G, i); };
+const canExit = (G, i) => gataExit(G, i) && !(G.p[i].loan > 0);
 // În campanie, fiecare exit făcut ridică pragul următorului cu jumătate din pragul de bază
 function exitAt(G, i) { return G.camp ? R.campMin : R.exit; } // în campanie poți ieși și cu o firmă mică: contează cât strângi
 const campScore = (G, i) => (G.p[i].av || 0) + wealth(G, G.p[i]) + valuation(G, i);
@@ -544,6 +546,11 @@ function bot(G) {
     return choose(G, 'ok');
   }
   if (G.phase === 'end' && canExit(G, G.turn)) return exit(G);
+  if (G.phase === 'end' && p.loan > 0 && gataExit(G, G.turn)) { // doar creditul îl mai ține: îl plătește tot, la nevoie din depozit și din acțiuni
+    if (p.c >= p.loan && repay(G, p.loan)) return;
+    if (p.d > 0 && takeOut(G, p.d)) return;
+    const s = STK.find(x => sh(p, x.id)); if (s && p.c + stockVal(G, p) >= p.loan && sellStock(G, s.id, sh(p, s.id))) return;
+  }
   if (G.phase === 'end' && p.loan > 0 && p.c > 6000 && repay(G, p.c - 4000)) return;
   if (G.phase === 'end' && p.c < 3000) { const s = STK.find(x => sh(p, x.id)); if (s && sellStock(G, s.id, sh(p, s.id))) return; }
   if (G.phase === 'end' && n && !done) {
@@ -574,4 +581,4 @@ function bot(G) {
   if (G.phase === 'end') return endTurn(G);
   if (G.phase === 'roll') return roll(G);
 }
-if (typeof module !== 'undefined') module.exports = { autoExit, shGain, shOut, aucNext, aucStart, aucStep, auction, bankPays, botPays, creditCap, repay, sellBank, R, ITEMS, T, L, STK, px, sh, stockVal, buyStock, sellStock, fx, rate, ron, buyLei, sellLei, payLei, canLei, wealth, staff, wages, putUp, answerer, EMP, exitAt, campScore, ilv, skill, lvPrice, canLearn, maxed, endCamp, newGame, bot, step, retire, expand, pairCost, pairOf, cur, alive, spend, score, roll, endTurn, deposit, takeOut, offer, choose, buyItem, upgrade, exit, canExit, valuation, value, worth, rent, lvl, upCost, lvName, TOP, owned, profit, hasPair };
+if (typeof module !== 'undefined') module.exports = { autoExit, gataExit, shGain, shOut, aucNext, aucStart, aucStep, auction, bankPays, botPays, creditCap, repay, sellBank, R, ITEMS, T, L, STK, px, sh, stockVal, buyStock, sellStock, fx, rate, ron, buyLei, sellLei, payLei, canLei, wealth, staff, wages, putUp, answerer, EMP, exitAt, campScore, ilv, skill, lvPrice, canLearn, maxed, endCamp, newGame, bot, step, retire, expand, pairCost, pairOf, cur, alive, spend, score, roll, endTurn, deposit, takeOut, offer, choose, buyItem, upgrade, exit, canExit, valuation, value, worth, rent, lvl, upCost, lvName, TOP, owned, profit, hasPair };

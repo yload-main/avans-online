@@ -309,7 +309,7 @@ document.addEventListener('DOMContentLoaded',function(){var b=document.getElemen
 </main>
 <section id="rules"><div>
 <h2>Regulile jocului</h2>
-<section><h3>Cum câștigi</h3><p>Faci exit: îți vinzi toate firmele și te retragi. Ai voie când ai toate cele șase competențe de antreprenor, cel puțin o firmă crescută la maximum și firme evaluate în total la un milion de euro. Câștigi și dacă toți ceilalți ies din joc.</p></section>
+<section><h3>Cum câștigi</h3><p>Faci exit: îți vinzi toate firmele și te retragi. Ai voie când ai toate cele șase competențe de antreprenor, cel puțin o firmă crescută la maximum și firme evaluate în total la un milion de euro. Dacă ai credit la bancă, îl plătești întâi: cu datorii nu poți face exit. Câștigi și dacă toți ceilalți ies din joc.</p></section>
 <section><h3>Rândul tău</h3><p>Pornești cu 30.000 € și 10.000 lei. Dai cu două zaruri și mergi înainte, niciodată înapoi. La dublă mai arunci o dată. O tură de tablă e un an: când treci de Start încasezi 30.000 € din contracte și plătești TVA-ul strâns și salariile pe un an; dacă te oprești chiar acolo, încasezi 40.000 €.</p></section>
 <section><h3>Firmele</h3><p>Cine se oprește pe o firmă liberă o poate cumpăra. Cine se oprește pe a altcuiva îi plătește tariful. Fiecare firmă are o pereche de aceeași culoare: dacă le ai pe amândouă, ai o multinațională și tariful se dublează la amândouă.</p></section>
 <section><h3>Creșterea firmei</h3><p>Fiecare firmă crește pe ideea ei: la plimbările cu barca îți iei a doua barcă și apoi o flotă, la terasă pui mai multe mese. La rândul tău poți investi într-o firmă a ta, o singură treaptă pe tură: prima treaptă costă trei sferturi din prețul firmei și ridică tariful de 2,5 ori, a doua costă o dată și jumătate prețul și ridică tariful de 6 ori. O firmă e evaluată la de 20 de ori tariful ei. Multinaționala îți dublează tariful încasat, dar la evaluare adaugă doar 25%.</p></section>
@@ -321,7 +321,7 @@ document.addEventListener('DOMContentLoaded',function(){var b=document.getElemen
 <section><h3>Bursa</h3><p>Poți cumpăra acțiuni la trei firme cotate: Nvidia, Tesla și Apple. Un pachet pornește de la 2.000 €. La începutul fiecărei runde prețurile se mișcă: pot urca sau scădea, cel mai tare la Tesla și cel mai puțin la Apple. Cumperi și vinzi la rândul tău, la prețul zilei, fără comision.</p></section>
 <section><h3>Fără bani</h3><p>Ca să nu ajungi la faliment, poți vinde o firmă altui jucător, la prețul pe care îl cereți voi, sau poți accepta oferta lui. Dacă tot nu poți plăti, banca folosește pe rând leii, depozitul și acțiunile, apoi îți dă credit, cu dobândă de 20% la fiecare Start, până la o optime din evaluarea firmelor tale. La rândul tău dai creditul înapoi sau vinzi băncii firma pe care o alegi, la un sfert din evaluare. Dacă treci de limita de credit, intri în insolvență: banca îți ia singură firme, cât mai puține. Dacă nici așa nu ajunge, ieși din joc.</p></section>
 <section><h3>Partidă scurtă</h3><p>Bifați „Partidă scurtă” la început și jucați 12 runde. Câștigă cine are cele mai multe puncte: fiecare nivel de competență 1 punct și câte un punct la fiecare 10.000 € din evaluarea firmelor. La egalitate contează averea.</p></section>
-<section><h3>Campanie</h3><p>Bifați „Campanie” la început ca să jucați pe mai multe zile. Jocul se salvează singur și îl reluați de unde ați rămas. Un exit nu mai încheie jocul: îți vinzi firmele, pui deoparte 80% din bani ca avere, păstrezi 20% și competențele și pornești următoarea afacere. Poți face exit de cum ai cele șase competențe, o firmă crescută la maximum și firme evaluate la 500.000 €, deci un exit mic aduce puțin, iar unul mare aduce mult. Câștigă cine strânge primul cinci milioane de euro puși deoparte din exituri. Dacă dai faliment nu ieși din joc: o iei de la capăt cu 10.000 € și 5.000 lei. Campania se poate încheia oricând: câștigă cine a pus cel mai mult deoparte din exituri, apoi cea mai mare avere.</p></section>
+<section><h3>Campanie</h3><p>Bifați „Campanie” la început ca să jucați pe mai multe zile. Jocul se salvează singur și îl reluați de unde ați rămas. Un exit nu mai încheie jocul: îți vinzi firmele, pui deoparte 80% din bani ca avere, păstrezi 20% și competențele și pornești următoarea afacere. Poți face exit de cum ai cele șase competențe, o firmă crescută la maximum și firme evaluate la 500.000 € și niciun credit neplătit, deci un exit mic aduce puțin, iar unul mare aduce mult. Câștigă cine strânge primul cinci milioane de euro puși deoparte din exituri. Dacă dai faliment nu ieși din joc: o iei de la capăt cu 10.000 € și 5.000 lei. Campania se poate încheia oricând: câștigă cine a pus cel mai mult deoparte din exituri, apoi cea mai mare avere.</p></section>
 <section><h3>Știrea zilei</h3><p>Sunt 44 de știri, amestecate la început. Cele care te trimit pe altă căsuță te duc tot înainte, așa că încasezi anul dacă treci de Start.</p></section>
 </div></section>
 <script>
@@ -542,7 +542,9 @@ const creditCap = (G, i) => Math.floor(owned(G, i).reduce((s, t) => s + bankPays
 const botPays = (G, t) => Math.max(worth(G, t), r100(value(G, t) * .6)); // cât dă cel mult calculatorul
 const valuation = (G, i) => owned(G, i).reduce((s, t) => s + value(G, t), 0);
 const itemPrice = (it, online) => online ? r100(it.c * (100 + R.online) / 100) : it.c;
-const canExit = (G, i) => { const p = G.p[i]; return p.it.length === ITEMS.length && owned(G, i).some(t => lvl(G, t) === TOP) && valuation(G, i) >= exitAt(G, i); };
+// condițiile de exit fără credit; exitul se face doar fără datorii la bancă
+const gataExit = (G, i) => { const p = G.p[i]; return p.it.length === ITEMS.length && owned(G, i).some(t => lvl(G, t) === TOP) && valuation(G, i) >= exitAt(G, i); };
+const canExit = (G, i) => gataExit(G, i) && !(G.p[i].loan > 0);
 // În campanie, fiecare exit făcut ridică pragul următorului cu jumătate din pragul de bază
 function exitAt(G, i) { return G.camp ? R.campMin : R.exit; } // în campanie poți ieși și cu o firmă mică: contează cât strângi
 const campScore = (G, i) => (G.p[i].av || 0) + wealth(G, G.p[i]) + valuation(G, i);
@@ -871,6 +873,11 @@ function bot(G) {
     return choose(G, 'ok');
   }
   if (G.phase === 'end' && canExit(G, G.turn)) return exit(G);
+  if (G.phase === 'end' && p.loan > 0 && gataExit(G, G.turn)) { // doar creditul îl mai ține: îl plătește tot, la nevoie din depozit și din acțiuni
+    if (p.c >= p.loan && repay(G, p.loan)) return;
+    if (p.d > 0 && takeOut(G, p.d)) return;
+    const s = STK.find(x => sh(p, x.id)); if (s && p.c + stockVal(G, p) >= p.loan && sellStock(G, s.id, sh(p, s.id))) return;
+  }
   if (G.phase === 'end' && p.loan > 0 && p.c > 6000 && repay(G, p.c - 4000)) return;
   if (G.phase === 'end' && p.c < 3000) { const s = STK.find(x => sh(p, x.id)); if (s && sellStock(G, s.id, sh(p, s.id))) return; }
   if (G.phase === 'end' && n && !done) {
