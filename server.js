@@ -62,7 +62,7 @@ function pump(r) {
   r.timer = setTimeout(() => {
     if (!p.bot && p.conns.size > 0) return pump(r);
     if (away) p.afk = true;
-    if (G.ask && G.ask.k === 'offer') E.choose(G, 'no'); else { const roll = G.phase === 'roll'; E.bot(G); if (roll) r.rid++; }
+    if (G.ask && G.ask.k === 'offer') E.choose(G, 'no'); else if (G.ask && G.ask.k === 'auc' && !p.bot) E.choose(G, 'pass'); /* omul plecat nu licitează */ else { const roll = G.phase === 'roll'; E.bot(G); if (roll) r.rid++; }
     pump(r);
   }, ms);
 }
@@ -108,7 +108,10 @@ function act(r, me, b) {
   }
   if (a === 'endcamp') { if (!host) return { err: 'Doar gazda poate încheia campania.' }; E.endCamp(G); pump(r); return {}; }
   if (G.phase === 'move') return {};
-  if (G.ask && G.ask.k === 'offer') {
+  if (G.ask && G.ask.k === 'auc') {
+    if (me !== E.answerer(G) || (a !== 'c:bid' && a !== 'c:pass')) return { err: 'E o licitație în curs. Așteaptă-ți rândul la licitat.' };
+    E.choose(G, a.slice(2));
+  } else if (G.ask && G.ask.k === 'offer') {
     if (me !== E.answerer(G) || (a !== 'c:yes' && a !== 'c:no')) return { err: 'Așteaptă răspunsul la ofertă.' };
     E.choose(G, a.slice(2));
   } else {

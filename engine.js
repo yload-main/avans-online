@@ -276,6 +276,7 @@ function retire(G, i) { // retragere: jucătorul iese din joc, firmele lui redev
   const a = alive(G);
   if (a.length === 1) { G.win = G.p.indexOf(a[0]); G.phase = 'over'; G.ask = null; return true; }
   if (G.turn === i) { G.ask = null; G.left = 0; G.again = 0; G.note = ''; G.phase = 'end'; endTurn(G); } // era rândul lui: rândul trece mai departe
+  else if (G.ask && G.ask.k === 'auc') { const t = G.ask.t; G.ask = null; G.phase = 'end'; G.log.unshift(`Licitația pentru „${T[t].n}” s-a anulat. Firma rămâne liberă.`); } // cineva s-a retras în timpul licitației
   else if (G.ask && G.ask.k === 'offer' && answerer(G) === i) { G.phase = G.ask.back || 'end'; G.ask = null; } // i se făcuse o ofertă: oferta cade
   return true;
 }
@@ -392,6 +393,7 @@ function exit(G) { // vinzi toate firmele la evaluare și câștigi
 function choose(G, v) {
   const a = G.ask, p = cur(G), i = G.turn;
   if (!a) return;
+  if (a.k === 'auc') return aucAct(G, v);
   if (a.k === 'offer') {
     const { t, amt, back } = a, o = G.own[t];
     G.ask = null; G.phase = back;
@@ -408,7 +410,7 @@ function choose(G, v) {
   if (a.k === 'biz') {
     const t = T[p.pos];
     if (v === 'buy' && spend(p) >= t.c) { pay(G, i, t.c); G.own[p.pos] = i; say(G, `${p.n} cumpără „${t.n}” cu ${lei(t.c)}.` + (hasPair(G, p.pos) ? ' Are acum o multinațională: tarif dublu la amândouă.' : '')); }
-    else say(G, `${p.n} nu cumpără „${t.n}”.`);
+    else { say(G, `${p.n} nu cumpără „${t.n}”.`); auction(G, p.pos); }
   } else if (a.k === 'desk') {
     if (v === 'pay' && canLei(G, p, T[30].c)) { if (payLei(G, i, T[30].c)) say(G, `${p.n} plătește amenda de ${ron(T[30].c)} și scapă de control.`); }
     else { p.skip = 1; G.again = 0; say(G, `${p.n} stă o tură cu inspectorii de la ANAF.`); }
@@ -471,7 +473,32 @@ function putUp(G, t, to, amt) { // îți vinzi o firmă altui jucător, cu trept
   } else { G.ask = { k: 'offer', sale: 1, to, t, amt, back: G.phase }; G.phase = 'ask'; }
   return true;
 }
-const answerer = G => G.ask && G.ask.k === 'offer' ? (G.ask.sale ? G.ask.to : G.own[G.ask.t]) : G.turn;
+const answerer = G => G.ask && G.ask.k === 'auc' ? G.ask.who : G.ask && G.ask.k === 'offer' ? (G.ask.sale ? G.ask.to : G.own[G.ask.t]) : G.turn;
+// Licitație: firma liberă pe care jucătorul la rând n-o cumpără se strigă între toți jucătorii, pe rând; cine dă mai mult o ia
+const aucStart = t => Math.max(500, Math.round(T[t].c / 2 / 500) * 500), aucStep = t => Math.max(500, Math.round(T[t].c * .05 / 500) * 500);
+const aucNext = G => G.ask.hi === null ? aucStart(G.ask.t) : G.ask.bid + aucStep(G.ask.t); // cât trebuie să dea cel care licitează acum
+function auction(G, t) {
+  const n = G.p.length, inq = [];
+  for (let k = 1; k <= n; k++) { const j = (G.turn + k) % n, q = G.p[j]; if (!q.out && spend(q) >= aucStart(t)) inq.push(j); }
+  if (!inq.length) return false;
+  G.ask = { k: 'auc', t, bid: 0, hi: null, inq, who: inq[0] }; G.phase = 'ask';
+  say(G, `„${T[t].n}” iese la licitație, de la ${lei(aucStart(t))}.`);
+  return true;
+}
+function aucAct(G, v) {
+  const a = G.ask, i = a.who, q = G.p[i], x = aucNext(G), n = G.p.length;
+  if (v === 'bid' && !q.out && spend(q) >= x) { a.bid = x; a.hi = i; }
+  else a.inq = a.inq.filter(j => j !== i);
+  const rest = a.inq.filter(j => j !== a.hi && !G.p[j].out && spend(G.p[j]) >= aucNext(G));
+  if (!rest.length) {
+    G.ask = null; G.phase = 'end';
+    if (a.hi === null) { say(G, `Nimeni nu licitează pentru „${T[a.t].n}”. Rămâne liberă.`); return; }
+    const w = G.p[a.hi]; pay(G, a.hi, a.bid); G.own[a.t] = a.hi;
+    say(G, `${w.n} câștigă licitația: „${T[a.t].n}” cu ${lei(a.bid)}.` + (hasPair(G, a.t) ? ' Are acum o multinațională: tarif dublu la amândouă.' : ''));
+    return;
+  }
+  for (let k = 1; k <= n; k++) { const j = (i + k) % n; if (rest.includes(j)) { a.who = j; break; } }
+}
 function offer(G, t, amt) {
   const p = cur(G), o = G.own[t]; amt = whole(amt);
   if (!free(G) || o === undefined || o === G.turn || !(amt > 0) || spend(p) < amt) return false;
@@ -500,6 +527,7 @@ function endTurn(G) {
 function bot(G) {
   const p = cur(G), a = G.ask, done = p.it.length === ITEMS.length, n = owned(G, G.turn).length;
   if (G.phase === 'ask') {
+    if (a.k === 'auc') { const w = a.who, q = G.p[w], x = aucNext(G), lim = T[a.t].c * (G.own[pairOf(a.t)] === w ? 1.4 : 1); return choose(G, x <= lim && spend(q) - x >= 2000 ? 'bid' : 'pass'); } // calculatorul licitează până la prețul de listă, mai sus doar pentru perechea lui
     if (a.k === 'biz') return choose(G, spend(p) - T[p.pos].c >= (n ? 6000 : 2000) ? 'buy' : 'no');
     if (a.k === 'desk') return choose(G, (p.l || 0) >= T[30].c || p.c > 5000 ? 'pay' : 'wait');
     if (a.k === 'shop') { const it = ITEMS.find(x => !p.it.includes(x.id) && spend(p) - x.c >= 2400); if (it && buyItem(G, it.id)) return; const u = done && ITEMS.filter(x => canLearn(p, x.id) && spend(p) - lvPrice(p, x) >= 6000).sort((a, z) => ilv(p, a.id) - ilv(p, z.id))[0]; if (!u || !buyItem(G, u.id)) choose(G, 'done'); return; }
@@ -536,4 +564,4 @@ function bot(G) {
   if (G.phase === 'end') return endTurn(G);
   if (G.phase === 'roll') return roll(G);
 }
-if (typeof module !== 'undefined') module.exports = { bankPays, botPays, creditCap, repay, sellBank, R, ITEMS, T, L, STK, px, sh, stockVal, buyStock, sellStock, fx, rate, ron, buyLei, sellLei, payLei, canLei, wealth, staff, wages, putUp, answerer, EMP, exitAt, campScore, ilv, skill, lvPrice, canLearn, maxed, endCamp, newGame, bot, step, retire, expand, pairCost, pairOf, cur, alive, spend, score, roll, endTurn, deposit, takeOut, offer, choose, buyItem, upgrade, exit, canExit, valuation, value, worth, rent, lvl, upCost, lvName, TOP, owned, profit, hasPair };
+if (typeof module !== 'undefined') module.exports = { aucNext, aucStart, aucStep, auction, bankPays, botPays, creditCap, repay, sellBank, R, ITEMS, T, L, STK, px, sh, stockVal, buyStock, sellStock, fx, rate, ron, buyLei, sellLei, payLei, canLei, wealth, staff, wages, putUp, answerer, EMP, exitAt, campScore, ilv, skill, lvPrice, canLearn, maxed, endCamp, newGame, bot, step, retire, expand, pairCost, pairOf, cur, alive, spend, score, roll, endTurn, deposit, takeOut, offer, choose, buyItem, upgrade, exit, canExit, valuation, value, worth, rent, lvl, upCost, lvName, TOP, owned, profit, hasPair };
