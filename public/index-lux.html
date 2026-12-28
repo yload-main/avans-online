@@ -1510,14 +1510,14 @@ new ResizeObserver(e=>{const w=e[0].contentRect.width,B=$('#board');B.style.setP
  // căsuțe pe pixeli întregi: altfel liniile dintre ele ies inegale, iar textul neclar
  const W=Math.floor(w)-20;let t=Math.floor(W/12.300),c=0;for(let k=0;k<4;k++,t--){const r=W-9*t;c=r/2;if(r%2===0&&(c-t)%2===0)break}
  if(t>=46){const g=`${c}px repeat(9,${t}px) ${c}px`;B.style.gridTemplate=g+'/'+g}else B.style.gridTemplate=''}).observe($('#board'));
-const CAM={a:0,r:0,z:1,f:0,x:0,y:0},camDef=()=>matchMedia('(max-width:700px)').matches?34:42; // tabla stă înclinată ca să se vadă obiectele 3D din lateral, nu de sus
+const CAM={a:0,r:0,z:1,f:0,x:0,y:0},camDef=()=>!window.EXIT_LUX?22:matchMedia('(max-width:700px)').matches?34:42; /* stilul alb: tabla aproape de sus, ușor de citit */ // tabla stă înclinată ca să se vadă obiectele 3D din lateral, nu de sus
 function cam(save){const w=$('#bw'),B=$('#board'),t=CAM.r*Math.PI/180,sx=Math.sin(t),cy=Math.cos(t);CAM.a=Math.max(0,Math.min(78,CAM.a));CAM.f=Math.max(0,Math.min(80,+CAM.f||0));{const lim=(cam.base||800)*.6;CAM.x=Math.max(-lim,Math.min(lim,+CAM.x||0));CAM.y=Math.max(-lim,Math.min(lim,+CAM.y||0))}CAM.z=Math.max(.5,Math.min(2.4,CAM.z||1));if(Math.abs(CAM.z-1)<.03)CAM.z=1;
  {const bd=document.body,zm=CAM.z>1;if(!bd.classList.contains('zoom')&&!B.style.width)cam.base=B.offsetWidth||cam.base||800;bd.classList.toggle('zoom',zm);B.style.width=CAM.z===1?'':zm?Math.round(cam.base*CAM.z)+'px':CAM.z*100+'%'}
  w.style.setProperty('--a',CAM.a+'deg');w.style.setProperty('--an',Math.min(CAM.a,58));w.style.setProperty('--px',CAM.x+'px');w.style.setProperty('--py',CAM.y+'px');
  {const bwid=w.clientWidth||cam.base||800,def=matchMedia('(max-width:700px)').matches?1500:2400,F=$('#fov');let P=CAM.f?bwid/(2*Math.tan(CAM.f*Math.PI/360)):0,vf=CAM.f;if(P&&document.documentElement.classList.contains('noapte')){/* camera rămâne în încăpere: 3,9 m până la peretele din spate, 2,9 m până la tavan */const ppm=(B.offsetWidth||cam.base||800)*.84/.5,ar=CAM.a*Math.PI/180,dm=Math.min(3.9/Math.max(.05,Math.sin(ar)),2.9/Math.max(.05,Math.cos(ar)))*ppm;if(P>dm){P=dm;vf=Math.round(2*Math.atan(bwid/(2*P))*180/Math.PI)}}w.style.perspective=P?Math.round(P)+'px':'';if(F){const v=vf||Math.round(2*Math.atan(bwid/(2*def))*180/Math.PI);if(document.activeElement!==F)F.value=v;$('#fovv').textContent=Math.round(v)+'°'}}
 w.style.setProperty('--r',CAM.r+'deg');
  {const q=Math.round(CAM.r/90),M=$('#mid');if(M){M.style.rotate=(-q*90)+'deg';M.style.setProperty('--r',(CAM.r-q*90)+'deg')}B.querySelectorAll('.t').forEach(b=>{const i=+b.dataset.t,a=i%10?(i>10&&i<20?90:i>30?-90:0):0;const e=((a+CAM.r)%360+540)%360-180;b.style.setProperty('--a',(i%10?a+(Math.abs(e)>135?180:0):-q*90)+'deg')})} // textul rămâne de citit oricum e rotită tabla
-w.style.setProperty('--sc',(.84*(1-.12*Math.abs(Math.sin(2*t)))/(Math.abs(sx)+Math.abs(cy))).toFixed(4)); // tabla lasă loc mesei în jur
+w.style.setProperty('--sc',((window.EXIT_LUX?.84:.87)*(1-.12*Math.abs(Math.sin(2*t)))/(Math.abs(sx)+Math.abs(cy))).toFixed(4)); // tabla lasă loc mesei în jur
  const k=CAM.a/20;B.style.boxShadow=`${(sx*30*k).toFixed(1)}px ${(cy*30*k).toFixed(1)}px 30px #11111140`;
  if(cam.lz!==undefined&&cam.lz!==CAM.z){clearTimeout(cam.tz);cam.tz=setTimeout(()=>{try{tokens(G);setTimeout(()=>tokens(G),400)}catch{}},60)}cam.lz=CAM.z; // la altă mărime, piesele se reașază pe căsuțe
  window.S3D&&S3D.board();
@@ -1562,4 +1562,4 @@ if(/[?&]regie\b/.test(location.search)){const pr=document.createElement('div');p
  pr.innerHTML='<span style="letter-spacing:.14em;text-transform:uppercase;font-size:11px">Probă regie</span>';sc.forEach(([n,f])=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.style.cssText='min-height:34px;padding:6px 10px;border-radius:10px;border:0;background:rgba(255,255,255,.1);color:#f4efe7;font:inherit;text-align:left;cursor:pointer';b.onclick=()=>{try{if(!G)return alert('Pornește întâi un joc.');f()}catch(e){console.error(e)}};pr.append(b)});document.body.append(pr)}
 }
 if(document.documentElement.classList.contains('noapte')){const c=document.getElementById('cam');c&&document.body.appendChild(c)}
-</script><script defer src="lib/voce-1.js?v=1798401134"></script><script defer src="lib/scena3d-lux.js?v=1798455000" onerror="document.body.classList.add('no3d')"></script></body></html>
+</script><script defer src="lib/voce-1.js?v=1798401134"></script><script defer src="lib/scena3d-lux.js?v=1798460533" onerror="document.body.classList.add('no3d')"></script></body></html>
