@@ -292,7 +292,7 @@ const handle = async (req, res) => {
     // textul (pagina și scena 3D) pleacă comprimat; rezultatul se ține minte cât timp fișierul nu se schimbă
     if ((ext === '.html' || ext === '.js' || ext === '.svg') && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
       // comprimarea se face în fundal, o singură dată pe fișier: modelele 3D au câțiva MB și altfel ar ține serverul pe loc, cu tot cu camerele online
-      let z = GZ.get(file); if (!z || z.n !== d.length) { z = { n: d.length, p: new Promise(ok => zlib.gzip(d, { level: 6 }, (er, b) => ok(er ? null : b))) }; GZ.set(file, z) }
+      let z = GZ.get(file); if (!z || z.n !== tag) { z = { n: tag, p: new Promise(ok => zlib.gzip(d, { level: 6 }, (er, b) => ok(er ? null : b))) }; GZ.set(file, z) }
       return z.p.then(b => { if (!b) { res.writeHead(200, head); return res.end(d) } head['Content-Encoding'] = 'gzip'; res.writeHead(200, head); res.end(b) });
     }
     res.writeHead(200, head); res.end(d);
