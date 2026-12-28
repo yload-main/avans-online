@@ -201,6 +201,7 @@ function act(r, me, b) {
 
 const json = (res, code, o) => { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(o)); };
 const body = req => new Promise((ok, no) => { let s = ''; req.on('data', d => { s += d; if (s.length > 65536) { no(); req.destroy(); } }); req.on('end', () => { try { ok(JSON.parse(s || '{}')); } catch { no(); } }); req.on('error', no); });
+const DIAG = [];
 const find = b => { const r = rooms.get(String(b.room || '').toUpperCase()); if (!r) return []; const me = r.players.findIndex(p => p.token && p.token === b.token); return me < 0 ? [] : [r, me]; };
 
 const handle = async (req, res) => {
@@ -212,6 +213,10 @@ const handle = async (req, res) => {
     if (req.method !== 'POST') return json(res, 405, { err: 'Metodă greșită.' });
     let b; try { b = await body(req); } catch { return json(res, 400, { err: 'Cerere greșită.' }); }
     if (!b || typeof b !== 'object' || Array.isArray(b)) return json(res, 400, { err: 'Cerere greșită.' });
+    if (k === 'diag') { // de ce a căzut grafica: doar ecran, browser și momentul; fără nume, cameră sau adresă
+      const now = Date.now(); while (DIAG.length && DIAG[0] < now - 3600e3) DIAG.shift(); if (DIAG.length < 200) { DIAG.push(now); const o = {}; for (const x of ['n', 'w', 'h', 'dpr', 'pr', 'tr', 'lux', 's']) o[x] = Math.round((+b[x] || 0) * 100) / 100; jl(null, 'GRAFICA', { ce: String(b.ce).replace(/[^a-z-]/g, '').slice(0, 20), nav: String(b.nav).replace(/[^a-z]/g, '').slice(0, 10), ...o }); }
+      return json(res, 200, {});
+    }
     if (k === 'create') {
       { const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim(), now = Date.now(), l = (CRE.get(ip) || []).filter(t => t > now - 600e3); if (l.length >= 12) return json(res, 200, { err: 'Ai deschis prea multe camere. Încearcă peste câteva minute.' }); l.push(now); CRE.set(ip, l); if (CRE.size > 5000) CRE.clear(); }
       if (rooms.size > 500) return json(res, 200, { err: 'Sunt prea multe camere deschise. Încearcă mai târziu.' });
@@ -242,6 +247,8 @@ const handle = async (req, res) => {
         if (r.G && r.G.phase === 'over') r.G.rec = 1; /* o partidă readusă gata terminată nu se mai numără o dată în clasament */
         r.acted = false; r.back = Date.now(); rooms.set(r.code, r); jl(r, 'camera-recuperata', stare(r)); pump(r);
       }
+      // camera există, dar jucătorul nu mai are loc în ea (a ieșit): fără răspunsul ăsta pagina ar cere la nesfârșit
+      if (!find({ room: o.code, token: b.token }).length) return json(res, 200, { err: 'Nu mai ai loc în camera asta.' });
       return json(res, 200, { ok: true });
     }
     if (k === 'watch') { // televizor: oricine are codul camerei o poate privi, fără să primească un loc și fără să poată muta ceva
