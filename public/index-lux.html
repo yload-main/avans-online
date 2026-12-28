@@ -800,12 +800,12 @@ function land(G) {
     if (o === undefined) { G.ask = { k: 'biz' }; G.phase = 'ask'; }
     else if (o === i) say(G, `${p.n} trece pe la propria firmă: „${t.n}”.`);
     else { const x = rent(G, p.pos); p.st.rp += x; G.p[o].st.rg += x; { const e = (G.inc = G.inc || {})[p.pos]; if (!e || e.o !== o) G.inc[p.pos] = { o, v: x }; else e.v += x; } if (pay(G, i, x, o)) { const v = Math.round(x * R.vat / 100); G.p[o].vat = (G.p[o].vat || 0) + v; say(G, `${p.n} îi plătește lui ${G.p[o].n} ${lei(x)} la „${t.n}”. Din ei, ${lei(v)} sunt TVA de dat statului la Start.`); } }
-  } else if (t.k === 'cost') { if (payLei(G, i, t.c)) say(G, `${p.n} plătește ${ron(t.c)}: ${t.n}.`); }
+  } else if (t.k === 'cost') { if (!T.some((x, j) => x.k === 'biz' && G.own[j] === i)) say(G, `${p.n} nu are încă nicio firmă, deci nu plătește nimic: ${t.n}.`); /* costurile sunt ale firmei: fără firme nu ai ce plăti */ else if (payLei(G, i, t.c)) say(G, `${p.n} plătește ${ron(t.c)}: ${t.n}.`); }
   else if (t.k === 'gain') { p.c += t.c; say(G, `${p.n} primește ${lei(t.c)}: ${t.n}.`); }
-  else if (t.k === 'tax') { const x = r100(p.c / 10); pay(G, i, x); say(G, `${p.n} plătește ${lei(x)} impozit pe profit.`); }
+  else if (t.k === 'tax') { if (!T.some((x, j) => x.k === 'biz' && G.own[j] === i)) say(G, `${p.n} nu are încă nicio firmă, deci nu plătește impozit pe profit.`); else { const x = r100(p.c / 10); pay(G, i, x); say(G, `${p.n} plătește ${lei(x)} impozit pe profit.`); } }
   else if (t.k === 'bank') { const x = interest(G, p); say(G, x ? `${p.n} primește dobândă ${lei(x)}.` : `${p.n} nu are bani în depozit, deci nu primește dobândă.`); }
   else if (t.k === 'train') { p.skip = 1; G.again = 0; say(G, `${p.n} a rămas fără curent și stă o tură.`); }
-  else if (t.k === 'desk') { G.ask = { k: 'desk' }; G.phase = 'ask'; }
+  else if (t.k === 'desk') { if (!T.some((x, j) => x.k === 'biz' && G.own[j] === i)) say(G, `${p.n} nu are încă nicio firmă: inspectorii de la ANAF n-au ce controla.`); else { G.ask = { k: 'desk' }; G.phase = 'ask'; } }
   else if (t.k === 'loz') {
     if (!G.deck.length) G.deck = shuffle(L.map((_, j) => j));
     G.ask = { k: 'loz', i: G.deck.pop() }; G.phase = 'ask';
@@ -1122,12 +1122,12 @@ const gnow=(i,me)=>{const t=T[i],p=G.p[me];if(t.k!=='biz')return '';const o=G.ow
 let gmode=2,gkey='',gau=null,gtm=0;try{const v=localStorage.getItem('exit-ghid');if(v!==null)gmode=+v}catch{}
 function gset(m){gmode=m;try{localStorage.setItem('exit-ghid',m)}catch{}$('#gdb').textContent=['Ghid oprit','Ghid fără voce','Ghid cu voce'][m];if(m<2)gstop();if(!m)$('#gid').hidden=true}
 function gstop(){try{gau&&gau.pause()}catch{}gau=null;try{speechSynthesis.cancel()}catch{}$('#gid').classList.remove('talk')}
-function gshow(i,me){const el=$('#gid');clearTimeout(gtm);gstop();const txt=gsay(i),now=gnow(i,me);
+function gshow(i,me){const el=$('#gid');clearTimeout(gtm);gstop();const scutit=['cost','tax','desk'].includes(T[i].k)&&G&&!T.some((x,j)=>x.k==='biz'&&G.own[j]===me),txt=scutit?`${T[i].n}. Nu ai încă nicio firmă, deci nu plătești nimic.`:gsay(i),now=gnow(i,me);
  el.querySelector('p').textContent=txt;el.querySelector('em').textContent=now;el.hidden=false;
  const done=()=>{el.classList.remove('talk');clearTimeout(gtm);gtm=setTimeout(()=>{el.hidden=true},5000)};
  if(gmode<2){gtm=setTimeout(()=>{el.hidden=true},11000);return}
  const speak=()=>{try{const u=new SpeechSynthesisUtterance(txt);u.lang='ro-RO';u.onend=done;u.onerror=done;el.classList.add('talk');speechSynthesis.speak(u)}catch{done()}};
- /* firmele noi de pe 4, 7, 35 și 39 nu au încă replică înregistrată: fișierele vechi de acolo sunt ale căsuțelor de cost, deci aici vorbește vocea browserului */if([4,7,35,39].includes(gk(i))){speak();gtm=setTimeout(()=>{if(!el.classList.contains("talk"))el.hidden=true},20000);return}
+ /* firmele noi de pe 4, 7, 35 și 39 nu au încă replică înregistrată: fișierele vechi de acolo sunt ale căsuțelor de cost, deci aici vorbește vocea browserului */if(scutit||[4,7,35,39].includes(gk(i))){speak();gtm=setTimeout(()=>{if(!el.classList.contains("talk"))el.hidden=true},20000);return}
   try{const a=new Audio('sunet/ghid/'+gk(i)+'.mp3');gau=a;a.volume=1;a.onended=done;a.onerror=()=>{if(gau===a){gau=null;speak()}};el.classList.add('talk');const p=a.play();p&&p.catch(()=>{if(gau===a)done()})}catch{speak()}
  gtm=setTimeout(()=>{if(!el.classList.contains('talk'))el.hidden=true},20000)}
 function ghide(){if($('#gid').hidden)return;clearTimeout(gtm);gstop();$('#gid').hidden=true}
