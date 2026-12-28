@@ -48,11 +48,61 @@ const cast = r => {
   r.players.forEach((p, i) => p.conns.forEach(res => send(p, res, '{"me":' + i + ',' + (slab && res.lg ? (mic || (mic = corp(r, save, true))) : (plin || (plin = corp(r, save, false)))))));
 };
 const humans = r => r.players.filter(p => !p.bot);
-function drop(r) { clearTimeout(r.timer); r.players.forEach(p => p.conns.forEach(res => res.end(JSON.stringify({ gone: true }) + '\n'))); rooms.delete(r.code); }
+// Jurnalul serverului: câte o linie pentru fiecare lucru care se întâmplă într-o cameră, ca să se poată urmări un joc în direct din jurnalul de pe Render. Nu se scriu niciodată cheile jucătorilor.
+const LOG = process.env.JURNAL !== '0';
+const jl = (r, ev, o) => { if (!LOG) return; try { console.log(`[${r ? r.code : '----'}] ${ev}${o ? ' ' + (typeof o === 'string' ? o : JSON.stringify(o)) : ''}`); } catch { } };
+const stare = r => { const G = r.G; if (!G) return { faza: 'sala', jucatori: r.players.map(p => p.n + (p.bot ? ' (calc)' : p.conns.size ? '' : ' (plecat)')) }; return { faza: G.phase, rand: G.p[G.turn] && G.p[G.turn].n, intrebare: G.ask ? G.ask.k : null, runda: G.rounds, j: G.p.map((p, i) => ({ n: p.n, euro: p.c, lei: p.l || 0, depozit: p.d || 0, credit: p.loan || 0, pos: p.pos, comp: p.it.length, firme: Object.values(G.own).filter(o => o === i).length, eval: E.valuation ? E.valuation(G, i) : undefined, exit: E.canExit ? E.canExit(G, i) : undefined, ...(p.out ? { iesit: 1 } : {}), ...(r.players[i] && !r.players[i].bot && !r.players[i].conns.size ? { plecat: 1 } : {}) })) }; };
+// Clasamentul: fiecare partidă terminată într-o cameră se ține minte (cine a jucat, cine a câștigat, cu cât). Se păstrează într-un fișier lângă server; calculatoarele nu intră în clasament.
+const DATE = process.env.DATE_DIR || path.join(__dirname, 'date'), FCL = path.join(DATE, 'clasament.json');
+let PARTIDE = []; try { const v = JSON.parse(fs.readFileSync(FCL, 'utf8')); if (Array.isArray(v)) PARTIDE = v; } catch { }
+let scrieT = null; const scrie = () => { clearTimeout(scrieT); scrieT = setTimeout(() => { try { fs.mkdirSync(DATE, { recursive: true }); fs.writeFileSync(FCL + '.tmp', JSON.stringify(PARTIDE)); fs.renameSync(FCL + '.tmp', FCL); } catch (e) { console.error('clasament', e && e.message); } }, 300);  ghScrie(); };
+/* Pe Render fișierul de lângă server se pierde la fiecare repornire, așa că clasamentul se ține și într-un fișier dintr-un depozit GitHub separat: se citește la pornire și se scrie după fiecare partidă. Fără GH_TOKEN și GH_REPO rămâne doar fișierul local. */
+const GH = process.env.GH_TOKEN && process.env.GH_REPO ? { api: process.env.GH_API || 'https://api.github.com', repo: process.env.GH_REPO, f: process.env.GH_FILE || 'clasament.json', sha: null, gata: false, lucru: false, iar: false, t: null } : null;
+const ghCer = (met, extra, body) => fetch(GH.api + '/repos/' + GH.repo + '/contents/' + GH.f, { method: met, headers: Object.assign({ authorization: 'Bearer ' + process.env.GH_TOKEN, 'user-agent': 'joc-clasament', 'x-github-api-version': '2022-11-28', accept: 'application/vnd.github+json' }, extra || {}), body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(20000) });
+async function ghCiteste() {
+  const a = await ghCer('GET'); if (a.status === 404) { GH.sha = null; return []; } if (!a.ok) throw new Error('GitHub ' + a.status);
+  const o = await a.json(); GH.sha = o.sha; let txt = o.content ? Buffer.from(o.content, 'base64').toString('utf8') : '';
+  if (!txt && o.size) { const b = await ghCer('GET', { accept: 'application/vnd.github.raw+json' }); if (!b.ok) throw new Error('GitHub ' + b.status); txt = await b.text(); }
+  let v = []; try { v = JSON.parse(txt || '[]'); } catch { } return Array.isArray(v) ? v : [];
+}
+function ghAduna(v) { const are = new Set(PARTIDE.map(g => g.t + '|' + g.camera)); let n = 0; for (const g of v) if (g && Array.isArray(g.j) && !are.has(g.t + '|' + g.camera)) { PARTIDE.push(g); n++; } if (n) { PARTIDE.sort((x, y) => x.t - y.t); if (PARTIDE.length > 5000) PARTIDE = PARTIDE.slice(-5000); topC = null; } return n; }
+async function ghTrimite() {
+  if (GH.lucru) { GH.iar = true; return; } GH.lucru = true;
+  try {
+    for (let k = 0; k < 4; k++) {
+      if (!GH.gata) { ghAduna(await ghCiteste()); GH.gata = true; }
+      const a = await ghCer('PUT', null, Object.assign({ message: 'clasament: ' + PARTIDE.length + ' partide', content: Buffer.from(JSON.stringify(PARTIDE)).toString('base64') }, GH.sha ? { sha: GH.sha } : {}));
+      if (a.ok) { GH.sha = (await a.json()).content.sha; console.log('[clasament] salvat pe GitHub: ' + PARTIDE.length + ' partide'); break; }
+      if (a.status === 409 || a.status === 422) { GH.gata = false; continue; } /* fișierul s-a schimbat între timp: îl citesc din nou, adun și încerc iar */
+      throw new Error('GitHub ' + a.status);
+    }
+  } catch (e) { console.error('[clasament] GitHub: ' + (e && e.message)); clearTimeout(GH.t); GH.t = setTimeout(ghTrimite, 60000); }
+  GH.lucru = false; if (GH.iar) { GH.iar = false; ghScrie(); }
+}
+function ghScrie() { if (!GH) return; clearTimeout(GH.t); GH.t = setTimeout(ghTrimite, 1500); }
+if (GH) ghCiteste().then(v => { const n = ghAduna(v); GH.gata = true; console.log('[clasament] citit de pe GitHub: ' + v.length + ' partide, ' + n + ' noi față de fișierul local'); if (PARTIDE.length > v.length) ghScrie(); }).catch(e => { console.error('[clasament] GitHub la pornire: ' + (e && e.message)); });
+function tinMinte(r) {
+  const G = r.G; if (!G || G.phase !== 'over' || G.rec || G.win === null || G.win === undefined) return; G.rec = 1;
+  const ord = G.p.map((p, i) => ({ i, a: p.out ? -1e15 : E.wealth(G, p) + E.valuation(G, i) + (p.av || 0) })).sort((x, y) => (y.i === G.win) - (x.i === G.win) || y.a - x.a);
+  const j = ord.map((o, loc) => { const p = G.p[o.i]; return { n: p.n, calc: !!p.calc, loc: loc + 1, avere: p.out ? 0 : Math.round(E.wealth(G, p)), exit: Math.round((p.st && p.st.ex) || 0), firme: Object.values(G.own).filter(x => x === o.i).length, iesit: p.out ? 1 : 0 }; });
+  if (!j.some(x => !x.calc)) return;
+  PARTIDE.push({ t: Date.now(), camera: r.code, runde: G.rounds + 1, fel: G.camp ? 'campanie' : G.max ? 'scurt' : 'exit', j }); if (PARTIDE.length > 5000) PARTIDE = PARTIDE.slice(-5000);
+  scrie(); jl(r, 'clasament', { castigator: j[0].n, runde: G.rounds + 1 });
+}
+let topC = null, topN = -1;
+function clasament() {
+  if (topC && topN === PARTIDE.length) return topC;
+  const m = new Map();
+  for (const g of PARTIDE) for (const x of g.j) { if (x.calc) continue; const k = x.n.trim().toLowerCase(); let o = m.get(k); if (!o) m.set(k, o = { n: x.n, jocuri: 0, victorii: 0, exit: 0, runde: 0, avere: 0 }); o.n = x.n; o.jocuri++; /* victoria se numără la exit, la puncte sau în campanie; când ceilalți doar au ieșit din joc, numai dacă s-au jucat măcar cinci runde */ if (x.loc === 1 && (x.exit > 0 || g.fel !== 'exit' || g.runde >= 5)) { o.victorii++; if (g.fel === 'exit' && x.exit > 0 && (!o.runde || g.runde < o.runde)) o.runde = g.runde; } if (x.exit > o.exit) o.exit = x.exit; if (x.avere > o.avere) o.avere = x.avere; }
+  const top = [...m.values()].sort((a, b) => b.victorii - a.victorii || b.exit - a.exit || a.jocuri - b.jocuri).slice(0, 100);
+  topN = PARTIDE.length; return topC = { partide: PARTIDE.length, top, ultimele: PARTIDE.slice(-12).reverse().map(g => ({ t: g.t, runde: g.runde, fel: g.fel, j: g.j.map(x => ({ n: x.n, calc: x.calc, loc: x.loc, exit: x.exit, avere: x.avere })) })) };
+}
+const jlog = r => { const G = r.G; if (!LOG || !G) { r.jTop = undefined; return; } const nou = []; for (let k = 0; k < G.log.length && k < 25 && G.log[k] !== r.jTop; k++) nou.push(G.log[k]); if (nou.length) { r.jTop = G.log[0]; nou.reverse().forEach(l => jl(r, 'joc', String(l).split('\t')[0])); } if (G.phase === 'over' && !r.jOver) { r.jOver = true; jl(r, 'sfarsit', stare(r)); } if (G.phase !== 'over') r.jOver = false; };
+function drop(r) { jl(r, 'camera-inchisa'); clearTimeout(r.timer); r.players.forEach(p => p.conns.forEach(res => res.end(JSON.stringify({ gone: true }) + '\n'))); rooms.delete(r.code); }
 
 // Mută pionul pas cu pas și joacă în locul calculatorului sau al celui plecat
 function pump(r) {
-  clearTimeout(r.timer); r.timer = null; r.seen = Date.now(); r.seq++; cast(r);
+  clearTimeout(r.timer); r.timer = null; r.seen = Date.now(); r.seq++; if (r.G && E.autoExit(r.G)) jl(r, 'exit-automat', r.G.p[r.G.win] && r.G.p[r.G.win].n); jlog(r); tinMinte(r); cast(r);
   const G = r.G; if (!G || G.phase === 'over') return;
   if (G.phase === 'move') { r.timer = setTimeout(() => { E.step(G); pump(r); }, 170); return; }
   const i = E.answerer(G), p = r.players[i];
@@ -62,6 +112,7 @@ function pump(r) {
   r.timer = setTimeout(() => {
     if (!p.bot && p.conns.size > 0) return pump(r);
     if (away && !(G.ask && G.ask.k === 'auc')) p.afk = true;
+    jl(r, 'automat', { cine: p.n, de: p.bot ? 'calculator' : 'plecat', faza: G.phase, intrebare: G.ask ? G.ask.k : null });
     if (G.ask && G.ask.k === 'offer') E.choose(G, 'no'); else if (G.ask && G.ask.k === 'auc' && !p.bot) E.choose(G, 'pass'); /* omul plecat nu licitează */ else { const roll = G.phase === 'roll'; E.bot(G); if (roll) r.rid++; }
     pump(r);
   }, ms);
@@ -99,6 +150,7 @@ function act(r, me, b) {
       if (r.players.length < 2) return { err: 'E nevoie de cel puțin doi jucători.' };
       r.short = !!b.short; r.camp = !!b.camp; r.auc = !!b.auc; r.rid = 0;
       r.G = E.newGame(r.players.map(q => ({ n: q.n, bot: q.bot, tk: q.tk })), r.short, r.camp, r.auc);
+      r.G.p.forEach((q, i) => { if (r.players[i].bot) q.calc = 1; }); /* cine a pornit ca jucător al calculatorului nu intră în clasament, nici dacă un om plecat devine între timp «calculator» */
     }
     pump(r); return {};
   }
@@ -148,6 +200,7 @@ const handle = async (req, res) => {
   if (url.pathname.startsWith('/api/')) {
     const k = url.pathname.slice(5);
     if (k === 'ping') return json(res, 200, { ok: true, ice: ICE });
+    if (k === 'top') return json(res, 200, clasament());
     if (req.method !== 'POST') return json(res, 405, { err: 'Metodă greșită.' });
     let b; try { b = await body(req); } catch { return json(res, 400, { err: 'Cerere greșită.' }); }
     if (!b || typeof b !== 'object' || Array.isArray(b)) return json(res, 400, { err: 'Cerere greșită.' });
@@ -155,7 +208,7 @@ const handle = async (req, res) => {
       { const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim(), now = Date.now(), l = (CRE.get(ip) || []).filter(t => t > now - 600e3); if (l.length >= 12) return json(res, 200, { err: 'Ai deschis prea multe camere. Încearcă peste câteva minute.' }); l.push(now); CRE.set(ip, l); if (CRE.size > 5000) CRE.clear(); }
       if (rooms.size > 500) return json(res, 200, { err: 'Sunt prea multe camere deschise. Încearcă mai târziu.' });
       const r = { code: newCode(), players: [], host: 0, short: false, camp: false, G: null, rid: 0, seq: 0, timer: null, seen: Date.now() };
-      rooms.set(r.code, r); const p = seat(r, clean(b.name) || 'Gazda');
+      rooms.set(r.code, r); const p = seat(r, clean(b.name) || 'Gazda'); jl(r, 'camera-noua', { gazda: p.n });
       return json(res, 200, { room: r.code, token: p.token, me: 0 });
     }
     if (k === 'join') {
@@ -164,7 +217,7 @@ const handle = async (req, res) => {
       if (r.G) return json(res, 200, { err: 'Partida din camera asta a început deja.' });
       if (r.players.length > 5) return json(res, 200, { err: 'Camera e plină: sunt deja șase jucători.' });
       let n = clean(b.name) || 'Jucător'; if (r.players.some(p => p.n === n)) n = (n.slice(0, 13) + ' ' + (r.players.length + 1));
-      const p = seat(r, n); pump(r);
+      const p = seat(r, n); jl(r, 'intra', { cine: p.n, loc: r.players.indexOf(p) }); pump(r);
       return json(res, 200, { room: r.code, token: p.token, me: r.players.indexOf(p) });
     }
     if (k === 'restore') {
@@ -178,13 +231,22 @@ const handle = async (req, res) => {
         const conns = new Map(r.players.map(p => [p.token, p.conns]));
         Object.assign(r, { host: o.host, short: o.short, camp: !!o.camp, rid: o.rid, G: o.G, seq: o.seq, seq0: o.seq, seen: Date.now(), players: o.players.map(p => ({ ...p, conns: (p.token && conns.get(p.token)) || new Set() })) });
         if (r.G && !r.G.deck) r.G.deck = [];
-        r.acted = false; r.back = Date.now(); rooms.set(r.code, r); pump(r);
+        if (r.G && r.G.phase === 'over') r.G.rec = 1; /* o partidă readusă gata terminată nu se mai numără o dată în clasament */
+        r.acted = false; r.back = Date.now(); rooms.set(r.code, r); jl(r, 'camera-recuperata', stare(r)); pump(r);
       }
       return json(res, 200, { ok: true });
     }
     const [r, me] = find(b);
-    if (!r) return json(res, 404, { err: 'Camera s-a închis.' });
-    if (k === 'act') { let out; try { out = act(r, me, b); } catch (e) { console.error('act', e); out = { err: 'Mutarea nu a putut fi făcută.' }; } return json(res, 200, out); }
+    if (!r) { jl(null, 'REFUZAT', { cerere: k, motiv: 'camera nu există sau cheia nu se potrivește', camera: String(b.room || '').slice(0, 6) }); return json(res, 404, { err: 'Camera s-a închis.' }); }
+    if (k === 'act') {
+      let out; const G0 = r.G, inainte = G0 ? G0.phase + (G0.ask ? ':' + G0.ask.k : '') : 'sala', cine = r.players[me] ? r.players[me].n : '?', extra = {};
+      for (const x of ['amt', 'op', 't', 'fx', 'sf', 'st', 'sp', 'short', 'camp', 'auc']) if (b[x] !== undefined && b[x] !== '' && b[x] !== false) extra[x] = b[x];
+      try { out = act(r, me, b); } catch (e) { console.error('act', e); out = { err: 'Mutarea nu a putut fi făcută.' }; }
+      const G1 = r.G, viu = rooms.get(r.code) === r;
+      jl(r, out && out.err ? 'REFUZAT' : 'mutare', { cine, a: String(b.a || '').slice(0, 40), ...extra, inainte, dupa: G1 ? G1.phase + (G1.ask ? ':' + G1.ask.k : '') : 'sala', ...(out && out.err ? { motiv: out.err } : {}) });
+      if (viu && (out && out.err || /^(start|exit|end|leave|kick|rematch|endcamp)/.test(String(b.a || '')))) jl(r, 'stare', stare(r));
+      return json(res, 200, out);
+    }
     if (k === 'rtc') { // voce: serverul doar duce semnalele de legătură de la un jucător la altul (după culoarea pionului)
       const from = r.players[me].tk, line = JSON.stringify({ rtc: { from, d: b.d } }) + '\n', to = Math.floor(+b.to);
       if (!b.d || typeof b.d !== 'object' || line.length > 20000) return json(res, 200, { err: 'Semnal greșit.' });
@@ -194,17 +256,17 @@ const handle = async (req, res) => {
     if (k === 'events') {
       res.writeHead(200, { 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' });
       const p = r.players[me]; while (p.conns.size >= 3) { const v = p.conns.values().next().value; p.conns.delete(v); v.end(); }
-      res.lg = b.v >= 2; const nou = p.conns.size === 0; p.conns.add(res); p.afk = false;
+      res.lg = b.v >= 2; const nou = p.conns.size === 0; p.conns.add(res); p.afk = false; jl(r, 'conectat', { cine: p.n, fluxuri: p.conns.size });
       const beat = setInterval(() => res.write('\n'), 15000);
       // «close» pe răspuns: pe versiunile noi de Node, cel de pe cerere vine imediat după citirea corpului
-      res.on('close', () => { clearInterval(beat); if (!p.conns.delete(res)) return; if (rooms.get(r.code) === r) pump(r); });
+      res.on('close', () => { clearInterval(beat); if (!p.conns.delete(res)) return; jl(r, 'deconectat', { cine: p.n, fluxuri: p.conns.size }); if (rooms.get(r.code) === r) pump(r); });
       // primul flux al jucătorului schimbă «conectat» pentru toți; altfel starea merge doar la fluxul nou, fără să repornească cronometrul turei
       if (nou || !r.timer) pump(r); else res.write(view(r, me, r.G && r.G.phase === 'move' ? undefined : seal(r)));
       return;
     }
     return json(res, 404, { err: 'Nu există.' });
   }
-  const rel = url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname.slice(1));
+  const rel = url.pathname === '/' ? 'acasa.html' : decodeURIComponent(url.pathname.slice(1));
   const file = path.join(PUB, rel);
   if (!file.startsWith(PUB + path.sep) || !TYPES[path.extname(file)]) { res.writeHead(404); return res.end('Nu există.'); }
   fs.stat(file, (e0, st) => {

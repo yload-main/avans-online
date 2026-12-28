@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exit, jocul antreprenorilor</title>
+<meta name="description" content="Exit, jocul antreprenorilor, ediția 2027: cumperi firme, le crești, înveți competențe și faci exit înaintea celorlalți. Se joacă online, în camere de până la șase.">
+<script>/* linkurile vechi de cameră, de forma /#ABCD, duc direct în joc */if(/^#[A-Za-z]{4}$/.test(location.hash))location.replace('/index-lux.html?noapte'+location.hash.toUpperCase())</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..900&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#0c0b0d;--card:#17151a;--line:rgba(210,180,115,.28);--gold:#d2b473;--gold2:#f0dba6;--ink:#efe9dd;--mut:#a39c8f;--red:#ff9d8a}
+html{background:var(--bg);color:var(--ink);font:400 17px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{margin:0;min-height:100vh;background:radial-gradient(1200px 600px at 78% -10%,rgba(210,180,115,.16),transparent 60%),radial-gradient(900px 520px at 0% 30%,rgba(120,40,40,.16),transparent 65%),var(--bg)}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+header{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+.logo{font:900 26px/1 Archivo,system-ui,sans-serif;letter-spacing:.34em;text-decoration:none}
+header nav{display:flex;gap:22px;font-size:15px;color:var(--mut)}
+header nav a{text-decoration:none}header nav a:hover{color:var(--ink)}
+.hero{padding:56px 0 64px;display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+.eyebrow{font:700 12.5px/1 Inter,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+h1{font:900 clamp(44px,7.2vw,92px)/.95 Archivo,system-ui,sans-serif;font-stretch:88%;margin:18px 0 20px;letter-spacing:-.01em;text-wrap:balance}
+h1 em{font-style:normal;background:linear-gradient(180deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:19px;color:#cfc8ba;max-width:34em;margin:0 0 30px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 28px;border-radius:14px;font:800 18px/1 Inter,sans-serif;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:rgba(255,255,255,.04);cursor:pointer}
+.btn:hover{background:rgba(255,255,255,.08)}
+.btn.go{color:#17120a;border-color:#8c7440;background:linear-gradient(180deg,#f0dba6,#c9a961);box-shadow:0 10px 30px rgba(210,180,115,.22)}
+.btn.go:hover{filter:brightness(1.06)}
+.cod{margin-top:22px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--mut);font-size:15px}
+.cod input{width:118px;min-height:46px;border-radius:12px;border:1px solid var(--line);background:#0f0e11;color:var(--ink);font:800 20px/1 Archivo,sans-serif;letter-spacing:.3em;text-align:center;text-transform:uppercase;padding:0 0 0 .3em}
+.cod .btn{min-height:46px;font-size:15px;padding:0 18px}
+.fapte{border:1px solid var(--line);border-radius:22px;background:linear-gradient(160deg,rgba(210,180,115,.10),rgba(255,255,255,.02));padding:8px 26px}
+.fapte div{display:flex;justify-content:space-between;align-items:baseline;gap:18px;padding:18px 0;border-bottom:1px solid rgba(210,180,115,.16)}
+.fapte div:last-child{border:0}
+.fapte span{color:var(--mut);font-size:15px}
+.fapte b{font:800 24px/1 Archivo,sans-serif;color:var(--gold2);white-space:nowrap}
+section{padding:44px 0}
+h2{font:800 clamp(28px,3.6vw,40px)/1.05 Archivo,system-ui,sans-serif;margin:10px 0 8px}
+.sub{color:var(--mut);margin:0 0 26px;max-width:46em}
+.pasi{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.pasi article{border:1px solid rgba(210,180,115,.18);border-radius:18px;background:var(--card);padding:24px}
+.pasi i{font:900 15px/1 Archivo,sans-serif;font-style:normal;color:var(--gold);letter-spacing:.16em}
+.pasi h3{font:800 21px/1.15 Archivo,sans-serif;margin:12px 0 8px}
+.pasi p{margin:0;color:#c7c0b2;font-size:16px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mut);font:700 15px/1 Inter,sans-serif;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#17120a}
+.tbl{border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th{font:700 12px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);text-align:left;padding:16px 18px;border-bottom:1px solid rgba(210,180,115,.2)}
+td{padding:15px 18px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:middle}
+tr:last-child td{border:0}
+th.r,td.r{text-align:right}
+td.loc{width:58px;font:800 18px/1 Archivo,sans-serif;color:var(--mut)}
+tr.l1 td.loc,tr.l1 td.nm{color:var(--gold2)}
+td.nm{font-weight:700;font-size:17px;word-break:break-word}
+td.num{font:800 17px/1 Archivo,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.act{color:var(--gold2)}
+.gol{padding:34px 22px;text-align:center;color:var(--mut)}
+.gol b{display:block;color:var(--ink);font:800 20px/1.2 Archivo,sans-serif;margin-bottom:6px}
+.ult{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.ult article{border:1px solid rgba(210,180,115,.18);border-radius:16px;background:var(--card);padding:18px 20px}
+.ult time{font-size:13px;color:var(--mut)}
+.ult h3{font:800 19px/1.2 Archivo,sans-serif;margin:6px 0 4px;color:var(--gold2);word-break:break-word}
+.ult p{margin:0;color:#c7c0b2;font-size:15px}
+footer{padding:36px 0 56px;color:var(--mut);font-size:14px;border-top:1px solid rgba(210,180,115,.14);margin-top:30px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media(max-width:860px){.hero{grid-template-columns:1fr;padding:28px 0 40px;gap:30px}.pasi{grid-template-columns:1fr}header nav{display:none}th.h,td.h{display:none}th,td{padding:12px 6px}th:first-child,td:first-child{padding-left:12px}th:last-child,td:last-child,th:nth-last-child(2),td:nth-last-child(2){padding-right:12px}td.loc{width:30px;font-size:15px}th{font-size:10px;letter-spacing:.08em}td.nm{font-size:15px}td.num{font-size:14px}.wrap{padding:0 16px}.btn{flex:1 1 100%}.cod .btn{flex:0 0 auto}}
+@media(prefers-reduced-motion:no-preference){.btn{transition:filter .15s,background .15s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <a class="logo" href="/" aria-label="Exit, pagina de început">EXIT</a>
+ <nav><a href="#cum">Cum se joacă</a><a href="#clasament">Clasament</a><a href="#partide">Ultimele partide</a></nav>
+</header>
+
+<main>
+<div class="hero">
+ <div>
+  <span class="eyebrow">Jocul antreprenorilor · ediția 2027</span>
+  <h1>Construiești firme. Faci <em>exit</em> primul.</h1>
+  <p class="lead">Pornești cu 30.000 €. Cumperi firme, le crești, înveți cele șase competențe de antreprenor și vinzi tot când afacerea ta ajunge la un milion. Se joacă online, cu prietenii, în camere de până la șase.</p>
+  <div class="cta">
+   <a class="btn go" href="/index-lux.html?noapte">Joacă acum</a>
+   <a class="btn" href="/index-lux.html?clasic">Stil clasic</a>
+  </div>
+  <form class="cod" id="cod">
+   <label for="cc">Ai un cod de cameră?</label>
+   <input id="cc" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD" aria-label="Codul camerei, patru litere">
+   <button class="btn" type="submit">Intră</button>
+  </form>
+ </div>
+ <div class="fapte" aria-label="Jocul pe scurt">
+  <div><span>Jucători într-o cameră</span><b>2 – 6</b></div>
+  <div><span>Bani la început</span><b>30.000 €</b></div>
+  <div><span>Pragul de exit</span><b>1.000.000 €</b></div>
+  <div><span>Partide jucate</span><b id="np">–</b></div>
+ </div>
+</div>
+
+<section id="cum">
+ <span class="eyebrow">Cum se joacă</span>
+ <h2>Trei lucruri te duc la exit</h2>
+ <p class="sub">Nu câștigă cine are cei mai mulți bani în cont, ci cine construiește prima afacere care merită vândută.</p>
+ <div class="pasi">
+  <article><i>01</i><h3>Cumperi și crești firme</h3><p>Ajungi pe o firmă liberă și o cumperi. Dacă n-o iei, se strigă la licitație. Investești în ea până la ultima treaptă și îi crești tariful.</p></article>
+  <article><i>02</i><h3>Înveți să conduci</h3><p>Echipă, marketing, vânzări, finanțe, contracte și negociere. Fiecare competență îți crește tarifele și evaluarea firmelor.</p></article>
+  <article><i>03</i><h3>Vinzi la un milion</h3><p>Cu toate competențele, o firmă la ultima treaptă și o evaluare de un milion de euro, faci exit și câștigi partida.</p></article>
+ </div>
+</section>
+
+<section id="clasament">
+ <span class="eyebrow">Clasament</span>
+ <h2>Cei mai buni antreprenori</h2>
+ <p class="sub">Se numără partidele terminate în camere online. Jucătorii calculatorului nu intră în clasament, iar numele e cel scris la intrarea în cameră.</p>
+ <div class="tabs" role="group" aria-label="Ordinea clasamentului">
+  <button type="button" data-s="victorii" aria-pressed="true">După victorii</button>
+  <button type="button" data-s="exit" aria-pressed="false">Cel mai mare exit</button>
+  <button type="button" data-s="runde" aria-pressed="false">Cel mai rapid exit</button>
+ </div>
+ <div class="tbl" id="tbl"><div class="gol">Se încarcă clasamentul…</div></div>
+</section>
+
+<section id="partide">
+ <span class="eyebrow">Ultimele partide</span>
+ <h2>Ce s-a jucat de curând</h2>
+ <div class="ult" id="ult"></div>
+</section>
+</main>
+
+<footer><span>Exit, jocul antreprenorilor · ediția 2027</span><a href="/index-lux.html?noapte">Deschide o cameră</a></footer>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),lei=n=>Math.round(n).toLocaleString('ro-RO').replace(/\s|,/g,'.')+' €';
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+let D=null,sortare='victorii';
+$('#cod').addEventListener('submit',e=>{e.preventDefault();const c=$('#cc').value.trim().toUpperCase();if(/^[A-Z]{4}$/.test(c))location.href='/index-lux.html?noapte#'+c;else $('#cc').focus()});
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{sortare=b.dataset.s;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));tabel()}));
+function tabel(){
+ const T=$('#tbl');T.textContent='';
+ if(!D||!D.top.length){const g=el('div','gol');g.append(el('b','','Încă nu s-a terminat nicio partidă.'),document.createTextNode('Deschide o cameră, cheamă-ți prietenii și fii primul din clasament.'));T.append(g);return}
+ let r=D.top.slice();
+ if(sortare==='exit')r=r.filter(x=>x.exit>0).sort((a,b)=>b.exit-a.exit);
+ else if(sortare==='runde')r=r.filter(x=>x.runde>0).sort((a,b)=>a.runde-b.runde||b.exit-a.exit);
+ if(!r.length){const g=el('div','gol');g.append(el('b','','Nimeni n-a făcut încă exit.'),document.createTextNode('Primul exit intră direct pe locul întâi.'));T.append(g);return}
+ const t=el('table'),h=el('tr');
+ [['Loc',''],['Jucător',''],['Victorii','r'],['Partide','r h'],['Cel mai mare exit','r'],['Cel mai rapid exit','r h']].forEach(([x,c])=>{const th=el('th',c,x);th.scope='col';h.append(th)});
+ const th=el('thead');th.append(h);t.append(th);const tb=el('tbody');
+ r.slice(0,25).forEach((x,i)=>{const tr=el('tr',i?'':'l1');tr.append(el('td','loc',i+1),el('td','nm',x.n),el('td','num r'+(sortare==='victorii'?' act':''),x.victorii),el('td','num r h',x.jocuri),el('td','num r'+(sortare==='exit'?' act':''),x.exit?lei(x.exit):'–'),el('td','num r h'+(sortare==='runde'?' act':''),x.runde?x.runde+(x.runde===1?' rundă':' runde'):'–'));tb.append(tr)});
+ t.append(tb);T.append(t);
+}
+function partide(){
+ const U=$('#ult');U.textContent='';
+ if(!D||!D.ultimele.length){U.append(el('p','sub','Aici apar partidele pe măsură ce se termină.'));return}
+ D.ultimele.forEach(g=>{const a=el('article'),w=g.j.find(x=>x.loc===1)||g.j[0],tm=el('time','',new Date(g.t).toLocaleString('ro-RO',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}));tm.dateTime=new Date(g.t).toISOString();
+  const rest=g.j.filter(x=>x!==w).map(x=>x.n+(x.calc?' (calculator)':''));
+  a.append(tm,el('h3','',w.n+(w.calc?' (calculator)':'')+' a câștigat'),el('p','',(w.exit?'Exit de '+lei(w.exit):g.fel==='scurt'?'Joc scurt, la puncte':'Ultimul rămas în joc')+', în '+g.runde+(g.runde===1?' rundă':' runde')+(rest.length?'. A jucat cu '+rest.join(', ')+'.':'.')));U.append(a)});
+}
+fetch('/api/top').then(r=>r.json()).then(d=>{D=d;$('#np').textContent=d.partide.toLocaleString('ro-RO');tabel();partide()}).catch(()=>{const T=$('#tbl');T.textContent='';const g=el('div','gol');g.append(el('b','','Clasamentul nu s-a putut încărca.'),document.createTextNode('Reîncarcă pagina peste câteva clipe.'));T.append(g);partide()});
+</script>
+</body>
+</html>

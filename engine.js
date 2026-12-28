@@ -379,6 +379,8 @@ function upgrade(G, t) { // o treaptă de creștere pe turul tău
   say(G, `${p.n} investește ${lei(c)} la „${T[t].n}”: ${T[t].u[G.lv[t] - 1].toLowerCase()}.`);
   return true;
 }
+/* exit automat: în jocul obișnuit, cine are condițiile când e rândul lui vinde și câștigă pe loc; în campanie rămâne alegerea jucătorului */
+function autoExit(G) { return !!G && !G.camp && G.phase !== 'over' && !G.ask && free(G) && canExit(G, G.turn) && exit(G); }
 function exit(G) { // vinzi toate firmele la evaluare și câștigi
   const i = G.turn, p = cur(G);
   if (!free(G) || !canExit(G, i)) return false;
@@ -529,6 +531,7 @@ function endTurn(G) {
     if (q.skip) { q.skip = 0; G.log.unshift(`${q.n} stă o tură.`); continue; }
     break;
   }
+  autoExit(G);
 }
 // O singură decizie a calculatorului
 function bot(G) {
@@ -571,4 +574,4 @@ function bot(G) {
   if (G.phase === 'end') return endTurn(G);
   if (G.phase === 'roll') return roll(G);
 }
-if (typeof module !== 'undefined') module.exports = { shGain, shOut, aucNext, aucStart, aucStep, auction, bankPays, botPays, creditCap, repay, sellBank, R, ITEMS, T, L, STK, px, sh, stockVal, buyStock, sellStock, fx, rate, ron, buyLei, sellLei, payLei, canLei, wealth, staff, wages, putUp, answerer, EMP, exitAt, campScore, ilv, skill, lvPrice, canLearn, maxed, endCamp, newGame, bot, step, retire, expand, pairCost, pairOf, cur, alive, spend, score, roll, endTurn, deposit, takeOut, offer, choose, buyItem, upgrade, exit, canExit, valuation, value, worth, rent, lvl, upCost, lvName, TOP, owned, profit, hasPair };
+if (typeof module !== 'undefined') module.exports = { autoExit, shGain, shOut, aucNext, aucStart, aucStep, auction, bankPays, botPays, creditCap, repay, sellBank, R, ITEMS, T, L, STK, px, sh, stockVal, buyStock, sellStock, fx, rate, ron, buyLei, sellLei, payLei, canLei, wealth, staff, wages, putUp, answerer, EMP, exitAt, campScore, ilv, skill, lvPrice, canLearn, maxed, endCamp, newGame, bot, step, retire, expand, pairCost, pairOf, cur, alive, spend, score, roll, endTurn, deposit, takeOut, offer, choose, buyItem, upgrade, exit, canExit, valuation, value, worth, rent, lvl, upCost, lvName, TOP, owned, profit, hasPair };

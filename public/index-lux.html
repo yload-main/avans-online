@@ -435,6 +435,7 @@ html.noapte #bar:not([hidden]):has(button){bottom:88px;border:1px solid rgba(255
 body.fp #bar:not([hidden]):has(button){left:50%}html.noapte body:has(#bar:not([hidden]) button) #gid{bottom:176px}html:not(.noapte) body:has(#bar:not([hidden]) button) #gid{bottom:212px}}
 @keyframes bpul{50%{box-shadow:0 0 0 7px rgba(217,183,106,.38)}}@media(prefers-reduced-motion:reduce){#bar button.go{animation:none!important}}
 #pl p.crd{color:#b3261e;font-weight:600}#pl p.crd b{font-weight:800}html.noapte #pl p.crd{color:#ff9d8a}
+.rt p.lip{margin:8px 0 0;color:#b3261e;font-weight:700;font-size:14px}html.noapte .rt p.lip{color:#ff9d8a}
 </style><script>/* două stiluri, la alegere: clasic (alb) și de lux (noapte); alegerea se ține minte pe acest dispozitiv */
 (function(){var q=location.search,l;try{l=localStorage.getItem('exit-stil')==='lux'}catch(e){}if(/[?&]noapte/.test(q))l=true;if(/[?&]clasic/.test(q))l=false;window.EXIT_LUX=!!l;if(l)document.documentElement.classList.add('noapte');if(/iPad|iPhone|iPod|Android/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent))||/[?&]mobil\b/.test(q))document.documentElement.classList.add('mob');
 document.addEventListener('DOMContentLoaded',function(){var b=document.getElementById('stil');if(!b)return;b.textContent=l?'Stil de lux':'Stil clasic';b.title='Schimbă între tabla clasică și biroul de noapte';b.onclick=function(){try{localStorage.setItem('exit-stil',l?'clasic':'lux')}catch(e){}location.href=location.pathname+location.hash}})})()</script></head><body>
@@ -859,6 +860,8 @@ function upgrade(G, t) { // o treaptă de creștere pe turul tău
   say(G, `${p.n} investește ${lei(c)} la „${T[t].n}”: ${T[t].u[G.lv[t] - 1].toLowerCase()}.`);
   return true;
 }
+/* exit automat: în jocul obișnuit, cine are condițiile când e rândul lui vinde și câștigă pe loc; în campanie rămâne alegerea jucătorului */
+function autoExit(G) { return !!G && !G.camp && G.phase !== 'over' && !G.ask && free(G) && canExit(G, G.turn) && exit(G); }
 function exit(G) { // vinzi toate firmele la evaluare și câștigi
   const i = G.turn, p = cur(G);
   if (!free(G) || !canExit(G, i)) return false;
@@ -1009,6 +1012,7 @@ function endTurn(G) {
     if (q.skip) { q.skip = 0; G.log.unshift(`${q.n} stă o tură.`); continue; }
     break;
   }
+  autoExit(G);
 }
 // O singură decizie a calculatorului
 function bot(G) {
@@ -1118,7 +1122,7 @@ const due=p=>{const i=G?G.p.indexOf(p):-1;if(i<0)return '';const v=Math.round((p
 const startWarn=(p,i,need)=>{const miss=need-(p.l||0);if(miss<=0||p.out)return '';const e=Math.ceil(miss/(fx(G)-R.spread)),bad=Math.ceil(miss/(fx(G)-R.auto)),left=(40-p.pos)%40||40,near=left<=12,mine=i===G.turn&&!p.bot&&(G.phase==='roll'||G.phase==='end')&&(!NET||NET.me===i);
  return `<div class="warn${near?' hot':''}"><b>${near?`Start e la ${left===1?'o căsuță':left+' căsuțe'}: `:''}îți lipsesc ${ron(miss)} pentru Start.</b><span>Schimbă acum ${lei(e)}. Dacă lași banca să schimbe singură, te costă ${lei(bad)}, cu ${lei(bad-e)} mai mult.</span>${mine?B('fxneed:'+e,`Schimbă acum ${lei(e)} în lei`,0,p.c<e):''}</div>`};
 const cmp=p=>G&&G.camp?`<div class="rt"><span>Campanie</span><em>${lei(p.av||0)} din ${lei(R.campWin)}</em><div class="bar" role="img" aria-label="${Math.min(100,Math.round((p.av||0)/R.campWin*100))}% din țintă"><i style="width:${Math.min(100,(p.av||0)/R.campWin*100)}%"></i></div><p class="rest">Puși deoparte din ${p.ex===1?'un exit':(p.ex||0)+' exituri'}.${p.fl?` Falimente: ${p.fl}.`:''}</p></div>`:'';
-const evb=p=>{const i=G?G.p.indexOf(p):-1;if(i<0||!owned(G,i).length)return '';const v=valuation(G,i);return `<div class="rt"><span>Evaluarea firmelor</span><em>${lei(v)} din ${lei(exitAt(G,i))}</em><div class="bar" role="img" aria-label="${Math.min(100,Math.round(v/exitAt(G,i)*100))}% din pragul de exit"><i style="width:${Math.min(100,v/exitAt(G,i)*100)}%"></i></div></div>`};
+const evb=p=>{const i=G?G.p.indexOf(p):-1;if(i<0||!owned(G,i).length)return '';const v=valuation(G,i);return `<div class="rt"><span>Evaluarea firmelor</span><em>${lei(v)} din ${lei(exitAt(G,i))}</em><div class="bar" role="img" aria-label="${Math.min(100,Math.round(v/exitAt(G,i)*100))}% din pragul de exit"><i style="width:${Math.min(100,v/exitAt(G,i)*100)}%"></i></div>${v>=exitAt(G,i)&&!canExit(G,i)?`<p class="lip">Evaluarea e destulă, dar pentru exit mai lipsește: ${[p.it.length<ITEMS.length?'competențele '+ITEMS.filter(x=>!p.it.includes(x.id)).map(x=>x.n.toLowerCase()).join(', '):'',owned(G,i).some(t=>lvl(G,t)===TOP)?'':'o firmă crescută până la ultima treaptă (din „Firmele tale”)'].filter(Boolean).join(' și ')}.</p>`:''}</div>`};
 const house=p=>`<div class="rt"><span>Competențe de antreprenor</span><em>${p.it.length} din ${ITEMS.length}${skill(p)?`, tarife +${R.lvb*skill(p)}%`:''}</em><div class="sk">${ITEMS.map(x=>`<i class="${p.it.includes(x.id)?'ok':''}">${x.n}${ilv(p,x.id)?` <b>${ilv(p,x.id)}</b>`:''}</i>`).join('')}</div></div>`;
 // Bancnotele din portofel, pe valori, ca în jocul tipărit
 const NOTES=[[10000,'#26253b'],[5000,'#7445a8'],[2000,'#2f62b8'],[1000,'#3a8a4c'],[500,'#df861c'],[100,'#c8452f']];
@@ -1464,6 +1468,7 @@ function act(a){
   else if(a.startsWith('it:'))buyItem(G,a.slice(3));
   else if(a.startsWith('on:'))buyItem(G,a.slice(3),true);
  }
+ if(G)autoExit(G);
  save();draw();if(G)run();
 }
 $('#panel').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a.startsWith('fxneed:')){const i=$('#fxa');if(i){i.value=b.dataset.a.slice(7);act('fxb')}return}act(b.dataset.a)});
