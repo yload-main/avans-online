@@ -34,7 +34,7 @@ const BOTS = ['Investitorul', 'Inventatorul', 'Negustorul', 'Meșterul', 'Strate
 // corpul mesajului e același pentru toți jucătorii; doar «me» diferă și se pune în față
 const corp = (r, save, slab) => JSON.stringify({
   rid: r.rid, room: r.code, save, lg: slab ? 1 : undefined,
-  lobby: { host: r.host, short: r.short, camp: r.camp, players: r.players.map(p => ({ n: p.n, tk: p.tk, bot: p.bot, on: p.bot || p.conns.size > 0 })) },
+  lobby: { host: r.host, short: r.short, camp: r.camp, players: r.players.map(p => ({ n: p.n, tk: p.tk, bot: p.bot, on: p.bot || p.conns.size > 0, pilot: !!p.pilot })) },
   G: r.G ? { ...r.G, deck: undefined, log: slab ? undefined : r.G.log } : null
 }).slice(1) + '\n';
 const view = (r, me, save) => '{"me":' + me + ',' + corp(r, save, false);
@@ -107,14 +107,15 @@ function pump(r) {
   const G = r.G; if (!G || G.phase === 'over') return;
   if (G.phase === 'move') { r.timer = setTimeout(() => { E.step(G); pump(r); }, 170); return; }
   const i = E.answerer(G), p = r.players[i];
-  const away = !p.bot && p.conns.size === 0;
-  if (!p.bot && !away) return;
+  const auto = p.bot || p.pilot; /* pilot automat: omul a cerut ca serverul să joace în locul lui până îl oprește */
+  const away = !auto && p.conns.size === 0;
+  if (!auto && !away) return;
   const ms = away && G.ask && G.ask.k === 'auc' ? 800 /* licitația nu așteaptă după cine nu mai e conectat */ : away ? (p.afk ? 6000 : 60000) : G.ask && G.ask.k === 'loz' ? 1600 : G.phase === 'end' ? 600 : 450; // pauzele calculatorului: destul cât să vezi ce a făcut, fără să aștepți după el
   r.timer = setTimeout(() => {
-    if (!p.bot && p.conns.size > 0) return pump(r);
+    if (!(p.bot || p.pilot) && p.conns.size > 0) return pump(r);
     if (away && !(G.ask && G.ask.k === 'auc')) p.afk = true;
-    jl(r, 'automat', { cine: p.n, de: p.bot ? 'calculator' : 'plecat', faza: G.phase, intrebare: G.ask ? G.ask.k : null });
-    if (G.ask && G.ask.k === 'offer') E.choose(G, 'no'); else if (G.ask && G.ask.k === 'auc' && !p.bot) E.choose(G, 'pass'); /* omul plecat nu licitează */ else { const roll = G.phase === 'roll'; E.bot(G); if (roll) r.rid++; }
+    jl(r, 'automat', { cine: p.n, de: p.bot ? 'calculator' : p.pilot ? 'pilot' : 'plecat', faza: G.phase, intrebare: G.ask ? G.ask.k : null });
+    if (G.ask && G.ask.k === 'offer') E.choose(G, 'no'); else if (G.ask && G.ask.k === 'auc' && !p.bot && !p.pilot) E.choose(G, 'pass'); /* omul plecat nu licitează */ else { const roll = G.phase === 'roll'; E.bot(G); if (roll) r.rid++; }
     pump(r);
   }, ms);
 }
@@ -149,10 +150,16 @@ function act(r, me, b) {
     else if (a === 'rembot') { const k = r.players.map(q => q.bot).lastIndexOf(true); if (k >= 0) r.players.splice(k, 1); rehost(); }
     else if (a === 'start') {
       if (r.players.length < 2) return { err: 'E nevoie de cel puțin doi jucători.' };
-      r.short = !!b.short; r.camp = !!b.camp; r.auc = !!b.auc; r.rid = 0;
+      r.short = !!b.short; r.camp = !!b.camp; r.auc = !!b.auc; r.rid = 0; r.players.forEach(q => { q.pilot = false; });
       r.G = E.newGame(r.players.map(q => ({ n: q.n, bot: q.bot, tk: q.tk })), r.short, r.camp, r.auc);
       r.G.p.forEach((q, i) => { if (r.players[i].bot) q.calc = 1; }); /* cine a pornit ca jucător al calculatorului nu intră în clasament, nici dacă un om plecat devine între timp «calculator» */
     }
+    pump(r); return {};
+  }
+  if (a === 'pilot') { // pilot automat: îl pornește și îl oprește doar jucătorul însuși
+    if (G.phase === 'over' || G.p[me].out) return {};
+    p.pilot = !p.pilot; jl(r, p.pilot ? 'pilot-pornit' : 'pilot-oprit', { cine: p.n });
+    G.log.unshift(p.pilot ? `${p.n} a pornit pilotul automat: calculatorul joacă în locul lui.` : `${p.n} a oprit pilotul automat și joacă din nou.`);
     pump(r); return {};
   }
   if (G.phase === 'over') {
