@@ -91,7 +91,7 @@ html.noapte #vox b.v{box-shadow:inset 0 0 0 1.5px #d9b76a,0 0 22px #d9b76a55,0 8
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   function ui() {
     btn.hidden = !net || !navigator.mediaDevices || !window.RTCPeerConnection;
-    btn.textContent = porneste ? 'Se pornește…' : on ? 'Voce pornită' : refuzat ? 'Microfon refuzat' : 'Voce oprită';
+    btn.textContent = porneste ? 'Se pornește…' : on ? 'Microfon pornit' : refuzat ? 'Microfon refuzat' : 'Microfon oprit';
     btn.setAttribute('aria-pressed', on); btn.title = refuzat ? 'Browserul nu a dat voie la microfon. Dă-i voie din bara de adresă și apasă din nou.' : 'Vorbește cu ceilalți jucători din cameră';
     if (!net || !on) { box.innerHTML = ''; return }
     const now = performance.now(), nume = tk => { const p = net.players.find(q => q.tk === tk); return p ? p.n : 'Jucător' };
