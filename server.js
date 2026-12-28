@@ -97,8 +97,8 @@ function act(r, me, b) {
     else if (a === 'rembot') { const k = r.players.map(q => q.bot).lastIndexOf(true); if (k >= 0) r.players.splice(k, 1); rehost(); }
     else if (a === 'start') {
       if (r.players.length < 2) return { err: 'E nevoie de cel puțin doi jucători.' };
-      r.short = !!b.short; r.camp = !!b.camp; r.rid = 0;
-      r.G = E.newGame(r.players.map(q => ({ n: q.n, bot: q.bot, tk: q.tk })), r.short, r.camp);
+      r.short = !!b.short; r.camp = !!b.camp; r.auc = !!b.auc; r.rid = 0;
+      r.G = E.newGame(r.players.map(q => ({ n: q.n, bot: q.bot, tk: q.tk })), r.short, r.camp, r.auc);
     }
     pump(r); return {};
   }
