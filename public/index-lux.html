@@ -206,7 +206,7 @@ main>aside.two{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:
 /* Sertarele din panou: unul singur deschis, rânduri strânse, ca să încapă pe un ecran */
 #panel details>summary{min-height:36px}#panel details .in{gap:6px;max-height:44vh;overflow:auto;padding-bottom:8px}#panel details .in>p{font-size:13px;line-height:1.35;margin:0;color:var(--mut)}
 #panel .it{grid-template-columns:1fr 1fr;gap:5px}#panel .it button{flex-direction:column;align-items:flex-start;gap:1px;padding:6px 10px;min-height:44px;font-size:13px;line-height:1.2}#panel .it button span:last-child{font-weight:800}
-#d4 .fm{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1px 10px;padding:6px 0}#d4 .fm b{grid-column:1;font-size:14px}#d4 .fm span{grid-column:1;font-size:12.5px;line-height:1.3}#d4 .fm button{grid-column:2;grid-row:1/3;font-size:12.5px;line-height:1.2;padding:6px 10px;max-width:150px;min-height:44px}
+#d4 .fm{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1px 10px;padding:6px 0}#d4 .fm b{grid-column:1;font-size:14px}#d4 .fm span{grid-column:1;font-size:12.5px;line-height:1.3}#d4 .fm>.row{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}#d4 .fm>.row>button{max-width:none;width:100%}#d4 .fm>button{grid-column:2;grid-row:1/3;font-size:12.5px;line-height:1.2;padding:6px 10px;max-width:150px;min-height:44px}
 @media(max-width:420px){#panel .it{grid-template-columns:1fr}}
 #panel:has(details[open]) .wal>.stks,#panel:has(details[open]) .wal>.rest{display:none}
 @media(min-width:1000px){body:not(.zoom) main>aside{position:sticky;top:8px;align-self:start;max-height:calc(100vh - 16px);overflow-y:auto;overflow-x:visible;scrollbar-width:thin;padding-left:13px;margin-left:-13px}body:not(.zoom) #rs{left:0}}
@@ -414,6 +414,16 @@ html.noapte #tk i{color:rgba(244,239,231,.6)}
 html.noapte #cam .fov input{accent-color:#f4efe7}
 html.noapte #cam span{text-shadow:0 1px 8px #000}
 @media(min-width:1000px){html.noapte main{grid-template-columns:minmax(0,1fr) minmax(320px,400px);min-height:100vh;grid-template-rows:auto 1fr}html.noapte body:not(.zoom) #bw{align-self:center;margin-bottom:6vh}}
+/* pe ecrane late, bursa și „Ce s-a întâmplat” stau în stânga, mereu la vedere, și când panoul din dreapta e ascuns */
+@media(min-width:1280px){html.noapte main>aside>#tk,html.noapte main>aside>#lgb{position:fixed!important;left:14px;width:min(300px,21vw);z-index:9;margin:0!important;box-sizing:border-box}
+html.noapte main>aside>#tk{top:142px;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:5px;padding:12px 12px!important}
+html.noapte main>aside>#tk strong{font-size:14px}html.noapte main>aside>#tk b{font-size:10px}html.noapte main>aside>#tk i{font-size:11px}html.noapte main>aside>#tk>div{padding:6px 7px}
+html.noapte main>aside>#lgb{top:246px;max-height:calc(100vh - 246px - 150px);overflow:auto}
+html.noapte body.fp main>aside>#tk:not([hidden]){display:grid!important}html.noapte body.fp main>aside>#lgb{display:block!important}}
+/* cu tabla mărită, panoul din dreapta rămâne pe loc și se derulează singur, nu odată cu pagina */
+@media(min-width:1000px){html.noapte body.zoom:not(.fp) main>aside{position:sticky;top:8px;align-self:start;max-height:calc(100vh - 16px);overflow-y:auto;overflow-x:visible;scrollbar-width:thin;overscroll-behavior:contain}}
+/* în stilul de lux regulile de sub tablă nu se văd (le acoperă scena), dar lungeau pagina și rotița muta tabla din ecran; regulile rămân la „Cum se joacă” */
+@media(min-width:1000px){html.noapte #rules{display:none}html.noapte main{height:100vh;min-height:0;overflow:hidden}@media(max-width:1199px){html.noapte main{height:calc(100vh - 84px - env(safe-area-inset-bottom));height:calc(100dvh - 84px - env(safe-area-inset-bottom))}}html.noapte body:not(.fp) main>aside{position:relative!important;top:0!important;max-height:none!important;min-height:0;align-self:stretch!important;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}}
 </style><script>/* două stiluri, la alegere: clasic (alb) și de lux (noapte); alegerea se ține minte pe acest dispozitiv */
 (function(){var q=location.search,l;try{l=localStorage.getItem('exit-stil')==='lux'}catch(e){}if(/[?&]noapte/.test(q))l=true;if(/[?&]clasic/.test(q))l=false;window.EXIT_LUX=!!l;if(l)document.documentElement.classList.add('noapte');if(/iPad|iPhone|iPod|Android/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent))||/[?&]mobil\b/.test(q))document.documentElement.classList.add('mob');
 document.addEventListener('DOMContentLoaded',function(){var b=document.getElementById('stil');if(!b)return;b.textContent=l?'Stil de lux':'Stil clasic';b.title='Schimbă între tabla clasică și biroul de noapte';b.onclick=function(){try{localStorage.setItem('exit-stil',l?'clasic':'lux')}catch(e){}location.href=location.pathname+location.hash}})})()</script></head><body>
@@ -480,10 +490,10 @@ const T = [
   { k: 'biz', g: 0, n: 'Plimbări cu barca la Tulcea', i: 'boat', c: 6500, r: 1000, s: 'agrement', u: ['A doua barcă', 'Flotă de bărci'] },
   { k: 'bank', n: 'Dobânda', i: 'pct', d: 'Primești pe loc 5% din banii aflați în depozit.' },
   { k: 'biz', g: 0, n: 'Pensiune la Sfântu Gheorghe', i: 'bed', c: 7000, r: 1100, s: 'turism', u: ['Încă patru camere', 'Pensiune cu restaurant'] },
-  { k: 'cost', n: 'Utilități la sediu', i: 'bolt', c: 5000, d: 'Curent, gaze, internet. Vin în fiecare lună, cu sau fără clienți.' },
+  { k: 'biz', g: 8, n: 'Panouri solare la Galați', i: 'bolt', c: 7500, r: 1100, s: 'energie', u: ['Echipă de montaj', 'Parc fotovoltaic'] },
   { k: 'loz', n: 'Știrea zilei', i: 'news', d: 'Tragi o știre din piață și faci ce scrie pe ea.' },
   { k: 'biz', g: 1, n: 'Librărie la Iași', i: 'book', c: 8000, r: 1200, s: 'comerț', u: ['Colț de cafea și evenimente', 'A doua librărie'] },
-  { k: 'cost', n: 'Abonamente la programe', i: 'lap', c: 2500, d: 'Facturare, e-mail, stocare. Fiecare puțin, toate la un loc mult. Se plătește în lei.' },
+  { k: 'biz', g: 8, n: 'Agenție web la Bacău', i: 'lap', c: 8500, r: 1300, s: 'IT', u: ['Trei programatori', 'Clienți din afara țării'] },
   { k: 'biz', g: 1, n: 'Ceainărie în Copou', i: 'tea', c: 9000, r: 1400, s: 'horeca', u: ['Terasă în grădină', 'A doua ceainărie'] },
   { k: 'gain', n: 'Incubator de afaceri', i: 'coin', c: 2000, d: 'Ai fost acceptat în program și primești o bursă de pornire.' },
   { k: 'train', n: 'Pană de curent', i: 'bolt', d: 'Toată strada e în beznă și nu se poate lucra. Stai o tură.' },
@@ -511,11 +521,11 @@ const T = [
   { k: 'loz', n: 'Știrea zilei', i: 'news', d: 'Tragi o știre din piață și faci ce scrie pe ea.' },
   { k: 'shop', n: 'Conferință de antreprenoriat', i: 'horn', d: 'Înveți o competență de antreprenor la prețul de curs.' },
   { k: 'biz', g: 6, n: 'Rulotă cu mâncare la Cluj', i: 'truck', c: 18000, r: 2700, s: 'horeca', u: ['A doua rulotă', 'Bucătărie centrală și trei rulote'] },
-  { k: 'cost', n: 'Ieșire cu echipa', i: 'team', c: 6000, d: 'Două zile la munte. Luni toată lumea vine cu chef de lucru.' },
+  { k: 'biz', g: 9, n: 'Agenție de evenimente la Sibiu', i: 'team', c: 19000, r: 2850, s: 'servicii', u: ['Echipă proprie', 'Festival anual'] },
   { k: 'cost', n: 'Târg la Sibiu', i: 'tower', c: 2500, d: 'Stand, drum și cazare. Pleci cu o listă de contacte.' },
   { k: 'biz', g: 7, n: 'Bistro în centrul Bucureștiului', i: 'bistro', c: 20000, r: 3000, s: 'horeca', u: ['Salon la etaj', 'Al doilea bistro'] },
   { k: 'biz', g: 7, n: 'Birouri de închiriat la București', i: 'desk', c: 22500, r: 3400, s: 'imobiliare', u: ['Încă un etaj', 'Clădire de birouri'] },
-  { k: 'cost', n: 'Campanie de reclamă', i: 'sale', c: 6000, d: 'Jumătate din buget merge. Nu se știe care jumătate.' }
+  { k: 'biz', g: 9, n: 'Agenție de publicitate la București', i: 'sale', c: 24000, r: 3600, s: 'servicii', u: ['Echipă de creație', 'Clienți mari'] }
 ];
 
 // m: bani; g: mergi la; f: înainte; a: primești de la fiecare; e: plătești fiecăruia;
@@ -1044,7 +1054,7 @@ const IC={"flag":"<path d=\"M5 21.5V3\"/><path fill=\"currentColor\" fill-opacit
 "wait":"<path fill=\"currentColor\" fill-opacity=\".3\" d=\"M6.5 3h11v3.5L13.5 12l4 5.5V21h-11v-3.5l4-5.5-4-5.5z\"/><path d=\"M5 3h14M5 21h14\"/><path fill=\"currentColor\" stroke=\"none\" d=\"M9.5 19l2.5-3 2.5 3z\"/>",
 "cert":"<rect fill=\"currentColor\" fill-opacity=\".3\" x=\"2.5\" y=\"4\" width=\"19\" height=\"13.5\" rx=\"1.5\"/><path d=\"M6 8h8M6 11h5\"/><circle fill=\"currentColor\" stroke=\"none\" cx=\"16.5\" cy=\"13\" r=\"2.6\"/><path d=\"M15 15.5v5l1.5-1.2L18 20.5v-5\"/>"};
 const ic=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${IC[k]}</svg>`;
-const GC=['#167f8c','#a8366f','#e0a91f','#6d4bb5','#2e7d4a','#e9762b','#2a56b0','#b8322a'];
+const GC=['#167f8c','#a8366f','#e0a91f','#6d4bb5','#2e7d4a','#e9762b','#2a56b0','#b8322a','#8b5a2b','#5b6770'];
 const KC={start:'#111111',shop:'#eeeeee',loz:'#d12c10',bank:'#ffffff',gain:'#ffffff',cost:'#ffffff',tax:'#ffffff',train:'#111111',desk:'#ffffff'};
 const PC=['#d9408f','#d8472b','#2f63c4','#3c8f50','#7a4aa8','#e08a1e'];
 const col=t=>t.k==='biz'?GC[t.g]:KC[t.k],fg=t=>{const c=col(t);return /^#(f|e)/.test(c)?'#111111':'#ffffff'};
@@ -1117,7 +1127,8 @@ function gshow(i,me){const el=$('#gid');clearTimeout(gtm);gstop();const txt=gsay
  const done=()=>{el.classList.remove('talk');clearTimeout(gtm);gtm=setTimeout(()=>{el.hidden=true},5000)};
  if(gmode<2){gtm=setTimeout(()=>{el.hidden=true},11000);return}
  const speak=()=>{try{const u=new SpeechSynthesisUtterance(txt);u.lang='ro-RO';u.onend=done;u.onerror=done;el.classList.add('talk');speechSynthesis.speak(u)}catch{done()}};
- try{const a=new Audio('sunet/ghid/'+gk(i)+'.mp3');gau=a;a.volume=1;a.onended=done;a.onerror=()=>{if(gau===a){gau=null;speak()}};el.classList.add('talk');const p=a.play();p&&p.catch(()=>{if(gau===a)done()})}catch{speak()}
+ /* firmele noi de pe 4, 7, 35 și 39 nu au încă replică înregistrată: fișierele vechi de acolo sunt ale căsuțelor de cost, deci aici vorbește vocea browserului */if([4,7,35,39].includes(gk(i))){speak();gtm=setTimeout(()=>{if(!el.classList.contains("talk"))el.hidden=true},20000);return}
+  try{const a=new Audio('sunet/ghid/'+gk(i)+'.mp3');gau=a;a.volume=1;a.onended=done;a.onerror=()=>{if(gau===a){gau=null;speak()}};el.classList.add('talk');const p=a.play();p&&p.catch(()=>{if(gau===a)done()})}catch{speak()}
  gtm=setTimeout(()=>{if(!el.classList.contains('talk'))el.hidden=true},20000)}
 function ghide(){if($('#gid').hidden)return;clearTimeout(gtm);gstop();$('#gid').hidden=true}
 function guide(){if(!G||!gmode||G.phase==='over'){ghide();return}const me=NET?NET.me:G.turn,p=G.p[me];if(!p||G.turn!==me||(!NET&&p.bot)||p.out){gkey='';ghide();return}
@@ -1178,10 +1189,11 @@ function tokens(g){
  if(bl.dataset.k!==bk){bl.dataset.k=bk;bl.innerHTML=Object.keys(own).map(i=>{const e=tiles[i],w=e.offsetWidth,hh=e.offsetHeight,z=+B.style.getPropertyValue('--z')||1,bd=11*z,l=lv[i]||0,off=13*z,dx=i>10&&i<20?w/2-bd-off:i>30?bd-w/2+off:0,dy=i<10?bd-hh/2+off:i>20&&i<30?hh/2-bd-off:0;
   return `<i data-i="${i}" data-tk="${g.p[own[i]].tk}" data-l="${l}" style="left:${e.offsetLeft+w/2+dx}px;top:${e.offsetTop+hh/2+dy}px"></i>`}).join('')}
  if(box.children.length!==g.p.length||box.dataset.k!==g.p.map(p=>p.tk).join()){box.innerHTML=g.p.map(p=>'<i data-tk="'+p.tk+'" style="--pc:'+PC[p.tk]+'"></i>').join('');box.dataset.k=g.p.map(p=>p.tk).join()}
- g.p.forEach((p,i)=>{const e=tiles[p.pos],s=box.children[i],same=g.p.filter(q=>!q.out&&q.pos===p.pos),k=same.indexOf(p),n=same.length;
-  s.style.display=p.out?'none':'';s.classList.toggle('on',!!G&&i===g.turn&&g.phase!=='over');s.classList.toggle('me',!!NET&&!!G&&i===NET.me&&g.phase!=='over');s.dataset.p=p.pos;
+ /* pionul care merge e așezat de la început pe căsuța la care ajunge: scena îi face tot drumul dintr-o bucată, fără să aștepte fiecare pas de la server */const unde=(q,j)=>G&&g.phase==='move'&&j===g.turn?(q.pos+(g.left||0))%40:q.pos;
+ g.p.forEach((p,i)=>{const pp=unde(p,i),e=tiles[pp],s=box.children[i],same=g.p.filter((q,j)=>!q.out&&unde(q,j)===pp),k=same.indexOf(p),n=same.length;
+  s.style.display=p.out?'none':'';s.classList.toggle('on',!!G&&i===g.turn&&g.phase!=='over');s.classList.toggle('me',!!NET&&!!G&&i===NET.me&&g.phase!=='over');s.dataset.p=pp;
   const dx=n>1?((k%2)-.5)*e.offsetWidth*.42:0,dy=n>1?((k>>1)-(Math.ceil(n/2)-1)/2)*e.offsetHeight*.36:0;
-  const q=p.pos,o=.13,ox=q>10&&q<20?-e.offsetWidth*o:q>30?e.offsetWidth*o:0,oy=q>0&&q<10?e.offsetHeight*o:q>20&&q<30?-e.offsetHeight*o:0;
+  const q=pp,o=.13,ox=q>10&&q<20?-e.offsetWidth*o:q>30?e.offsetWidth*o:0,oy=q>0&&q<10?e.offsetHeight*o:q>20&&q<30?-e.offsetHeight*o:0;
   s.style.left=e.offsetLeft+e.offsetWidth/2+dx+ox+'px';s.style.top=e.offsetTop+e.offsetHeight/2+dy+oy+'px'});
  window.S3D&&S3D.sync(fast);
 }
@@ -1265,7 +1277,7 @@ function play(){
  const own=owned(G,G.turn),oth=Object.keys(G.own).filter(t=>G.own[t]!==G.turn&&!G.p[G.own[t]].out);
  return who+money+(G.phase==='roll'?B('roll',G.again?'Dublă! Mai arunci o dată':'Aruncă zarurile',1):B('end',G.again&&!p.out?'Continuă: mai arunci o dată':'Gata, urmează altul',1))+(!p.out&&canExit(G,G.turn)?B('exit','Fă exit: vinde firmele cu '+lei(valuation(G,G.turn)),1):'')+(p.out?'':
  `<p>${goal(p)}</p>
- ${own.length?`<details name="pm" id="d4"><summary>Firmele tale (${own.length}): tarife și evaluare ${lei(valuation(G,G.turn))}</summary><div class="in">${earn(G.turn)}<p>Poți investi într-o singură treaptă pe tură. Ai ${staff(G,G.turn)===1?'un angajat':staff(G,G.turn)+' angajați'}: salariile, ${ron(wages(G,G.turn))}, se plătesc o dată pe an, când treci de Start.</p>${own.map(t=>`<div class="fm gc" style="--g:${col(T[t])}"><b>${T[t].n}</b><span>${lvName(t,lvl(G,t))}${hasPair(G,t)?', multinațională':''}, ${EMP[lvl(G,t)]===1?'un angajat':EMP[lvl(G,t)]+' angajați'}, tarif ${lei(rent(G,t))}, evaluare ${lei(value(G,t))}${got(G.turn,t)}</span>${pairHint(G.turn,t)}${G.own[pairOf(t)]===undefined?B('pr:'+t,'Extinde-te: cumpără „'+T[pairOf(t)].n+'” cu '+lei(pairCost(t))+' și faci multinațională',0,spend(p)<pairCost(t)):''}${upCost(G,t)?B('up:'+t,T[t].u[lvl(G,t)]+': '+lei(upCost(G,t)),0,!!G.up||spend(p)<upCost(G,t)):''}</div>`).join('')}</div></details>`:''}
+ ${own.length?`<details name="pm" id="d4"><summary>Firmele tale (${own.length}): tarife și evaluare ${lei(valuation(G,G.turn))}</summary><div class="in">${earn(G.turn)}<p>Poți investi într-o singură treaptă pe tură. Ai ${staff(G,G.turn)===1?'un angajat':staff(G,G.turn)+' angajați'}: salariile, ${ron(wages(G,G.turn))}, se plătesc o dată pe an, când treci de Start.</p>${own.map(t=>`<div class="fm gc" style="--g:${col(T[t])}"><b>${T[t].n}</b><span>${lvName(t,lvl(G,t))}${hasPair(G,t)?', multinațională':''}, ${EMP[lvl(G,t)]===1?'un angajat':EMP[lvl(G,t)]+' angajați'}, tarif ${lei(rent(G,t))}, evaluare ${lei(value(G,t))}${got(G.turn,t)}</span>${pairHint(G.turn,t)}${(()=>{/* două butoane la aceeași firmă stau pe un rând al lor, nu unul peste altul */const b1=G.own[pairOf(t)]===undefined?B('pr:'+t,'Extinde-te: cumpără „'+T[pairOf(t)].n+'” cu '+lei(pairCost(t))+' și faci multinațională',0,spend(p)<pairCost(t)):'',b2=upCost(G,t)?B('up:'+t,T[t].u[lvl(G,t)]+': '+lei(upCost(G,t)),0,!!G.up||spend(p)<upCost(G,t)):'';return b1&&b2?'<div class="row">'+b1+b2+'</div>':b1+b2})()}</div>`).join('')}</div></details>`:''}
  <details name="pm" id="d1"><summary>Depozit la bancă</summary><div class="in"><p>Aduce 5% la fiecare Start. La scoatere, banca oprește 5%.</p><label for="amt">Suma, în euro</label><input id="amt" type="number" inputmode="numeric" min="0" step="500" value="2000"><div class="row">${B('dep','Pune')}${B('out','Scoate',0,!p.d)}</div></div></details>
  <details name="pm" id="d6"><summary>Bursă${stockVal(G,p)?`: ai acțiuni de ${lei(stockVal(G,p))}`:''}</summary><div class="in"><p>Prețul unui pachet se schimbă la începutul fiecărei runde, în procente. Nvidia și Tesla se mișcă mult, Apple puțin. Rar, o acțiune se prăbușește cu până la 50% sau face un salt la fel de mare.</p>${STK.map(s=>{const d=(G.pd||{})[s.id]||0,n=sh(p,s.id);return `<div class="fm"><b>${s.n}</b><span>${s.s} · pachetul ${lei(px(G,s.id))} ${d?`<span class="pill ${d<0?'dn':'up'}">${d>0?'+':'−'}${Math.abs(Math.round(d/(px(G,s.id)-d)*100))}%</span>`:''}${n?` · ai ${n===1?'un pachet':n+' pachete'}, ${lei(n*px(G,s.id))}`:''}</span><div class="row">${B('sb:'+s.id,'Cumpără un pachet',0,p.c<px(G,s.id))}${B('ss:'+s.id,'Vinde un pachet',0,!n)}${n>1?B('sa:'+s.id,'Vinde tot'):''}</div></div>`}).join('')}</div></details>
  ${G.camp&&(!NET||NET.lobby?.host===NET.me)?`<details name="pm" id="d9"><summary>Campanie: pauză sau încheiere</summary><div class="in"><p>Jocul se salvează singur. Închide pagina și revino altă dată: continui de unde ai rămas${NET?', cu același link de cameră, timp de 30 de zile':''}. Dacă vreți să terminați acum, câștigă cine a pus cel mai mult deoparte din exituri, apoi cea mai mare avere.</p>${B('endcamp','Încheie campania acum')}</div></details>`:''}
@@ -1285,7 +1297,7 @@ async function run(){
   if(ask0||look!==null){await wait(300);continue}
   if(G.phase==='move'){draw();await wait(170);if(e!==epoch)return;step(G);continue}
   if(!cur(G).bot||(G.ask&&G.ask.k==='offer'))break;
-  draw();await wait(G.ask&&G.ask.k==='loz'?2200:G.phase==='end'?1500:900);if(e!==epoch)return;if(ask0||look!==null)continue;
+  draw();await wait(G.ask&&G.ask.k==='loz'?1600:G.phase==='end'?600:450);if(e!==epoch)return;if(ask0||look!==null)continue;
   const r=G.phase==='roll';bot(G);if(r)shake();save();
  }
  if(e!==epoch)return;busy=false;save();draw();
@@ -1482,4 +1494,4 @@ if(/[?&]regie\b/.test(location.search)){const pr=document.createElement('div');p
  pr.innerHTML='<span style="letter-spacing:.14em;text-transform:uppercase;font-size:11px">Probă regie</span>';sc.forEach(([n,f])=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.style.cssText='min-height:34px;padding:6px 10px;border-radius:10px;border:0;background:rgba(255,255,255,.1);color:#f4efe7;font:inherit;text-align:left;cursor:pointer';b.onclick=()=>{try{if(!G)return alert('Pornește întâi un joc.');f()}catch(e){console.error(e)}};pr.append(b)});document.body.append(pr)}
 }
 if(document.documentElement.classList.contains('noapte')){const c=document.getElementById('cam');c&&document.body.appendChild(c)}
-</script><script defer src="lib/voce-1.js?v=1798401134"></script><script defer src="lib/scena3d-lux.js?v=1798428000" onerror="document.body.classList.add('no3d')"></script></body></html>
+</script><script defer src="lib/voce-1.js?v=1798401134"></script><script defer src="lib/scena3d-lux.js?v=1798431000" onerror="document.body.classList.add('no3d')"></script></body></html>

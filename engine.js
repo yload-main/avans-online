@@ -21,10 +21,10 @@ const T = [
   { k: 'biz', g: 0, n: 'Plimbări cu barca la Tulcea', i: 'boat', c: 6500, r: 1000, s: 'agrement', u: ['A doua barcă', 'Flotă de bărci'] },
   { k: 'bank', n: 'Dobânda', i: 'pct', d: 'Primești pe loc 5% din banii aflați în depozit.' },
   { k: 'biz', g: 0, n: 'Pensiune la Sfântu Gheorghe', i: 'bed', c: 7000, r: 1100, s: 'turism', u: ['Încă patru camere', 'Pensiune cu restaurant'] },
-  { k: 'cost', n: 'Utilități la sediu', i: 'bolt', c: 5000, d: 'Curent, gaze, internet. Vin în fiecare lună, cu sau fără clienți.' },
+  { k: 'biz', g: 8, n: 'Panouri solare la Galați', i: 'bolt', c: 7500, r: 1100, s: 'energie', u: ['Echipă de montaj', 'Parc fotovoltaic'] },
   { k: 'loz', n: 'Știrea zilei', i: 'news', d: 'Tragi o știre din piață și faci ce scrie pe ea.' },
   { k: 'biz', g: 1, n: 'Librărie la Iași', i: 'book', c: 8000, r: 1200, s: 'comerț', u: ['Colț de cafea și evenimente', 'A doua librărie'] },
-  { k: 'cost', n: 'Abonamente la programe', i: 'lap', c: 2500, d: 'Facturare, e-mail, stocare. Fiecare puțin, toate la un loc mult. Se plătește în lei.' },
+  { k: 'biz', g: 8, n: 'Agenție web la Bacău', i: 'lap', c: 8500, r: 1300, s: 'IT', u: ['Trei programatori', 'Clienți din afara țării'] },
   { k: 'biz', g: 1, n: 'Ceainărie în Copou', i: 'tea', c: 9000, r: 1400, s: 'horeca', u: ['Terasă în grădină', 'A doua ceainărie'] },
   { k: 'gain', n: 'Incubator de afaceri', i: 'coin', c: 2000, d: 'Ai fost acceptat în program și primești o bursă de pornire.' },
   { k: 'train', n: 'Pană de curent', i: 'bolt', d: 'Toată strada e în beznă și nu se poate lucra. Stai o tură.' },
@@ -52,11 +52,11 @@ const T = [
   { k: 'loz', n: 'Știrea zilei', i: 'news', d: 'Tragi o știre din piață și faci ce scrie pe ea.' },
   { k: 'shop', n: 'Conferință de antreprenoriat', i: 'horn', d: 'Înveți o competență de antreprenor la prețul de curs.' },
   { k: 'biz', g: 6, n: 'Rulotă cu mâncare la Cluj', i: 'truck', c: 18000, r: 2700, s: 'horeca', u: ['A doua rulotă', 'Bucătărie centrală și trei rulote'] },
-  { k: 'cost', n: 'Ieșire cu echipa', i: 'team', c: 6000, d: 'Două zile la munte. Luni toată lumea vine cu chef de lucru.' },
+  { k: 'biz', g: 9, n: 'Agenție de evenimente la Sibiu', i: 'team', c: 19000, r: 2850, s: 'servicii', u: ['Echipă proprie', 'Festival anual'] },
   { k: 'cost', n: 'Târg la Sibiu', i: 'tower', c: 2500, d: 'Stand, drum și cazare. Pleci cu o listă de contacte.' },
   { k: 'biz', g: 7, n: 'Bistro în centrul Bucureștiului', i: 'bistro', c: 20000, r: 3000, s: 'horeca', u: ['Salon la etaj', 'Al doilea bistro'] },
   { k: 'biz', g: 7, n: 'Birouri de închiriat la București', i: 'desk', c: 22500, r: 3400, s: 'imobiliare', u: ['Încă un etaj', 'Clădire de birouri'] },
-  { k: 'cost', n: 'Campanie de reclamă', i: 'sale', c: 6000, d: 'Jumătate din buget merge. Nu se știe care jumătate.' }
+  { k: 'biz', g: 9, n: 'Agenție de publicitate la București', i: 'sale', c: 24000, r: 3600, s: 'servicii', u: ['Echipă de creație', 'Clienți mari'] }
 ];
 
 // m: bani; g: mergi la; f: înainte; a: primești de la fiecare; e: plătești fiecăruia;

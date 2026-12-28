@@ -58,7 +58,7 @@ function pump(r) {
   const i = E.answerer(G), p = r.players[i];
   const away = !p.bot && p.conns.size === 0;
   if (!p.bot && !away) return;
-  const ms = away ? (p.afk ? 6000 : 60000) : G.ask && G.ask.k === 'loz' ? 2200 : G.phase === 'end' ? 1300 : 900;
+  const ms = away ? (p.afk ? 6000 : 60000) : G.ask && G.ask.k === 'loz' ? 1600 : G.phase === 'end' ? 600 : 450; // pauzele calculatorului: destul cât să vezi ce a făcut, fără să aștepți după el
   r.timer = setTimeout(() => {
     if (!p.bot && p.conns.size > 0) return pump(r);
     if (away) p.afk = true;
