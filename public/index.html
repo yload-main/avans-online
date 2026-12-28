@@ -456,7 +456,7 @@ function market(G) { // o dată pe rundă
   const s = STK.map(x => {
     const r = Math.random(), ev = r < x.jos[0] ? -1 : r > 1 - x.sus[0] ? 1 : 0, pc = ev < 0 ? x.jos[1] : ev > 0 ? x.sus[1] : x.m[Math.floor(Math.random() * 6)];
     const p0 = px(G, x.id), v = Math.min(PXMAX, Math.max(PXMIN, Math.round(p0 * (1 + pc / 100) / 50) * 50)), d = v - p0, pr = Math.round(d / p0 * 100);
-    G.pd[x.id] = d; G.px[x.id] = v;
+    G.pd[x.id] = d; G.px[x.id] = v; { const h = (G.ph || (G.ph = {}))[x.id] || (G.ph[x.id] = [p0]); h.push(v); if (h.length > 240) h.splice(0, h.length - 240) } /* istoricul prețului, pentru grafic */
     return `${x.n} ${ev < 0 && d < 0 ? 'se prăbușește ' : ev > 0 && d > 0 ? 'explodează ' : ''}${d > 0 ? '+' : d < 0 ? '−' : ''}${Math.abs(pr)}% (${lei(v)})`; });
   const f = Math.min(FXMAX, Math.max(FXMIN, Math.round((fx(G) + FXM[Math.floor(Math.random() * 6)]) * 100) / 100));
   G.fd = Math.round((f - fx(G)) * 100) / 100; G.fx = f;
