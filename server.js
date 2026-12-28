@@ -58,10 +58,10 @@ function pump(r) {
   const i = E.answerer(G), p = r.players[i];
   const away = !p.bot && p.conns.size === 0;
   if (!p.bot && !away) return;
-  const ms = away ? (p.afk ? 6000 : 60000) : G.ask && G.ask.k === 'loz' ? 1600 : G.phase === 'end' ? 600 : 450; // pauzele calculatorului: destul cât să vezi ce a făcut, fără să aștepți după el
+  const ms = away && G.ask && G.ask.k === 'auc' ? 800 /* licitația nu așteaptă după cine nu mai e conectat */ : away ? (p.afk ? 6000 : 60000) : G.ask && G.ask.k === 'loz' ? 1600 : G.phase === 'end' ? 600 : 450; // pauzele calculatorului: destul cât să vezi ce a făcut, fără să aștepți după el
   r.timer = setTimeout(() => {
     if (!p.bot && p.conns.size > 0) return pump(r);
-    if (away) p.afk = true;
+    if (away && !(G.ask && G.ask.k === 'auc')) p.afk = true;
     if (G.ask && G.ask.k === 'offer') E.choose(G, 'no'); else if (G.ask && G.ask.k === 'auc' && !p.bot) E.choose(G, 'pass'); /* omul plecat nu licitează */ else { const roll = G.phase === 'roll'; E.bot(G); if (roll) r.rid++; }
     pump(r);
   }, ms);
