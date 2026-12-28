@@ -42,6 +42,7 @@ const view = (r, me, save) => '{"me":' + me + ',' + corp(r, save, false);
 const send = (p, res, line) => { if (res.writableLength > 1048576) { p.conns.delete(res); res.destroy(); return; } res.write(line); };
 const cast = r => {
   const G = r.G, lk = G ? G.log.length + '|' + (G.log[0] || '') : '', slab = !!G && G.phase === 'move' && lk === r.logK; r.logK = lk;
+  if (r.tv && r.tv.size) { /* televizoarele din cameră primesc aceeași stare, fără loc la masă și fără cheia de salvare */ const l = '{"me":-1,"tv":1,' + corp(r, undefined, false); r.tv.forEach(res => { if (res.writableLength > 1048576) { r.tv.delete(res); res.destroy(); } else res.write(l); }); }
   if (!r.players.some(p => p.conns.size)) return;
   const save = G && G.phase === 'move' ? undefined : seal(r); let plin = null, mic = null;
   // cât merge pionul, jurnalul neschimbat nu se mai trimite la fiecare pas paginilor care au anunțat că îl țin minte
@@ -98,7 +99,7 @@ function clasament() {
   topN = PARTIDE.length; return topC = { partide: PARTIDE.length, top, ultimele: PARTIDE.slice(-12).reverse().map(g => ({ t: g.t, runde: g.runde, fel: g.fel, j: g.j.map(x => ({ n: x.n, calc: x.calc, loc: x.loc, exit: x.exit, avere: x.avere })) })) };
 }
 const jlog = r => { const G = r.G; if (!LOG || !G) { r.jTop = undefined; return; } const nou = []; for (let k = 0; k < G.log.length && k < 25 && G.log[k] !== r.jTop; k++) nou.push(G.log[k]); if (nou.length) { r.jTop = G.log[0]; nou.reverse().forEach(l => jl(r, 'joc', String(l).split('\t')[0])); } if (G.phase === 'over' && !r.jOver) { r.jOver = true; jl(r, 'sfarsit', stare(r)); } if (G.phase !== 'over') r.jOver = false; };
-function drop(r) { jl(r, 'camera-inchisa'); clearTimeout(r.timer); r.players.forEach(p => p.conns.forEach(res => res.end(JSON.stringify({ gone: true }) + '\n'))); rooms.delete(r.code); }
+function drop(r) { jl(r, 'camera-inchisa'); clearTimeout(r.timer); r.players.forEach(p => p.conns.forEach(res => res.end(JSON.stringify({ gone: true }) + '\n'))); if (r.tv) r.tv.forEach(res => res.end(JSON.stringify({ gone: true }) + '\n')); rooms.delete(r.code); }
 
 // Mută pionul pas cu pas și joacă în locul calculatorului sau al celui plecat
 function pump(r) {
@@ -235,6 +236,17 @@ const handle = async (req, res) => {
         r.acted = false; r.back = Date.now(); rooms.set(r.code, r); jl(r, 'camera-recuperata', stare(r)); pump(r);
       }
       return json(res, 200, { ok: true });
+    }
+    if (k === 'watch') { // televizor: oricine are codul camerei o poate privi, fără să primească un loc și fără să poată muta ceva
+      const r = rooms.get(String(b.room || '').toUpperCase());
+      if (!r) return json(res, 404, { err: 'Nu există nicio cameră cu codul ăsta.' });
+      res.writeHead(200, { 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' });
+      r.tv = r.tv || new Set(); while (r.tv.size >= 4) { const v = r.tv.values().next().value; r.tv.delete(v); v.end(); }
+      r.tv.add(res); jl(r, 'televizor-conectat', { ecrane: r.tv.size });
+      const beat = setInterval(() => res.write('\n'), 15000);
+      res.on('close', () => { clearInterval(beat); if (r.tv.delete(res)) jl(r, 'televizor-deconectat', { ecrane: r.tv.size }); });
+      res.write('{"me":-1,"tv":1,' + corp(r, undefined, false));
+      return;
     }
     const [r, me] = find(b);
     if (!r) { jl(null, 'REFUZAT', { cerere: k, motiv: 'camera nu există sau cheia nu se potrivește', camera: String(b.room || '').slice(0, 6) }); return json(res, 404, { err: 'Camera s-a închis.' }); }

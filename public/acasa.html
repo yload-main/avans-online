@@ -91,6 +91,7 @@ footer{padding:36px 0 56px;color:var(--mut);font-size:14px;border-top:1px solid 
    <label for="cc">Ai un cod de cameră?</label>
    <input id="cc" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD" aria-label="Codul camerei, patru litere">
    <button class="btn" type="submit">Intră</button>
+   <button class="btn" type="button" id="tvb" title="Arată tabla pe ecranul mare; jucătorii apasă de pe dispozitivele lor">Pe televizor</button>
   </form>
  </div>
  <div class="fapte" aria-label="Jocul pe scurt">
@@ -138,6 +139,7 @@ footer{padding:36px 0 56px;color:var(--mut);font-size:14px;border-top:1px solid 
 const $=s=>document.querySelector(s),lei=n=>Math.round(n).toLocaleString('ro-RO').replace(/\s|,/g,'.')+' €';
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 let D=null,sortare='victorii';
+$('#tvb').addEventListener('click',()=>{const c=$('#cc').value.trim().toUpperCase();if(/^[A-Z]{4}$/.test(c))location.href='/index-lux.html?noapte&tv#'+c;else $('#cc').focus()});
 $('#cod').addEventListener('submit',e=>{e.preventDefault();const c=$('#cc').value.trim().toUpperCase();if(/^[A-Z]{4}$/.test(c))location.href='/index-lux.html?noapte#'+c;else $('#cc').focus()});
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{sortare=b.dataset.s;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));tabel()}));
 function tabel(){
