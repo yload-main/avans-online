@@ -436,11 +436,11 @@ body.fp #bar:not([hidden]):has(button){left:50%}html.noapte body:has(#bar:not([h
 @keyframes bpul{50%{box-shadow:0 0 0 7px rgba(217,183,106,.38)}}@media(prefers-reduced-motion:reduce){#bar button.go{animation:none!important}}
 #pl p.crd{color:#b3261e;font-weight:600}#pl p.crd b{font-weight:800}html.noapte #pl p.crd{color:#ff9d8a}
 .rt p.lip{margin:8px 0 0;color:#b3261e;font-weight:700;font-size:14px}html.noapte .rt p.lip{color:#ff9d8a}
-</style><script>/* două stiluri, la alegere: clasic (alb) și de lux (noapte); alegerea se ține minte pe acest dispozitiv */
+#mzn[hidden]{display:none!important}</style><script>/* două stiluri, la alegere: clasic (alb) și de lux (noapte); alegerea se ține minte pe acest dispozitiv */
 (function(){var q=location.search,l;try{l=localStorage.getItem('exit-stil')==='lux'}catch(e){}if(/[?&]noapte/.test(q))l=true;if(/[?&]clasic/.test(q))l=false;window.EXIT_LUX=!!l;if(l)document.documentElement.classList.add('noapte');if(/iPad|iPhone|iPod|Android/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent))||/[?&]mobil\b/.test(q))document.documentElement.classList.add('mob');
 document.addEventListener('DOMContentLoaded',function(){var b=document.getElementById('stil');if(!b)return;b.textContent=l?'Stil de lux':'Stil clasic';b.title='Schimbă între tabla clasică și biroul de noapte';b.onclick=function(){try{localStorage.setItem('exit-stil',l?'clasic':'lux')}catch(e){}location.href=location.pathname+location.hash}})})()</script></head><body>
 <main>
-<header><h1>Exit</h1><p>Jocul antreprenorilor, ediția 2027</p><button id="snd" type="button" aria-pressed="false">Sunet oprit</button><button id="stil" type="button">Stil clasic</button><button id="fast" type="button" aria-pressed="false">Ritm normal</button><button id="gdb" type="button">Ghid cu voce</button><button id="howb" type="button">Cum se joacă</button><button id="new" type="button">Joc nou</button></header>
+<header><h1>Exit</h1><p>Jocul antreprenorilor, ediția 2027</p><button id="snd" type="button" aria-pressed="true">Sunet pornit</button><button id="mzb" type="button" aria-pressed="false">Muzică oprită</button><button id="mzn" type="button" hidden>Altă melodie</button><button id="stil" type="button">Stil clasic</button><button id="fast" type="button" aria-pressed="false">Ritm normal</button><button id="gdb" type="button">Ghid cu voce</button><button id="howb" type="button">Cum se joacă</button><button id="new" type="button">Joc nou</button></header>
 <dialog id="how" aria-labelledby="howt"><h2 id="howt">Cum se joacă, pe scurt</h2><ol id="howl"></ol><p id="howp"></p><button id="howx" type="button" class="pri">Am înțeles, hai să jucăm</button></dialog>
 <div id="bw"><div id="board" aria-label="Tabla de joc"></div><div id="cam" role="group" aria-label="Vederea tablei"><button type="button" data-c="l" aria-label="Rotește tabla spre stânga" title="Rotește spre stânga">↺</button><button type="button" data-c="r" aria-label="Rotește tabla spre dreapta" title="Rotește spre dreapta">↻</button><button type="button" data-c="d" aria-label="Tablă mai plată" title="Mai plat">▽</button><button type="button" data-c="u" aria-label="Tablă mai înclinată" title="Mai înclinat">△</button><button type="button" data-c="-" aria-label="Micșorează tabla" title="Micșorează">−</button><button type="button" data-c="+" aria-label="Mărește tabla" title="Mărește">+</button><button type="button" id="grip" aria-label="Trage ca să mărești sau să micșorezi tabla" title="Ține apăsat și trage ca să mărești">⤡</button><button type="button" data-c="0" title="Mărimea, rotirea și unghiul de la început">Inițial</button><label class="fov">Unghi de vedere <input type="range" id="fov" min="12" max="80" step="1" aria-label="Unghiul de vedere al camerei"><b id="fovv"></b></label><span>Trage ca să rotești și să înclini tabla. Shift și trage (sau butonul drept) ca să o muți. Ctrl și rotița ca să mărești.</span></div></div></div>
 <div id="bar" hidden></div>
@@ -1369,10 +1369,9 @@ async function run(){
  if(e!==epoch)return;busy=false;save();draw();
 }
 // Sunet: melodia de fundal și zarurile. Pornește doar la clic, cum cere browserul.
-const AU={};let snd=false;
+const AU={};let snd=false,mzOn=false;
 window.EXIT_MUZ=()=>[AU.mz,AU.fundal].filter(Boolean);const au=(k,v,loop)=>{if(!AU[k]){AU[k]=new Audio('sunet/'+k+'.mp3');AU[k].volume=v;AU[k].loop=!!loop}return AU[k]};
-/* stilul de lux: trei melodii de fundal, una după alta */
-const muz=()=>{if(!AU.mz){const a=AU.mz=new Audio();a.volume=.3;let i=Math.floor(Math.random()*3);const nx=()=>{i=(i+1)%3;a.src='sunet/fundal-'+(i+1)+'.mp3'};nx();a.onended=()=>{nx();const p=a.play();p&&p.catch(()=>{})}}return AU.mz};
+/* muzica de fundal: patru melodii, amestecate, niciodată aceeași de două ori la rând; se pornește și se oprește separat de sunetele jocului */ const MZL=['fundal-1','fundal-2','fundal-3','fundal'];let mzQ=[],mzC='';const mzUrm=()=>{if(!mzQ.length){mzQ=MZL.slice().sort(()=>Math.random()-.5);if(mzQ.length>1&&mzQ[0]===mzC)mzQ.push(mzQ.shift())}mzC=mzQ.shift();AU.mz.src='sunet/'+mzC+'.mp3'};const muz=()=>{if(!AU.mz){const a=AU.mz=new Audio();a.volume=.3;mzUrm();a.onended=a.onerror=()=>{mzUrm();if(mzOn){const p=a.play();p&&p.catch(()=>{})}}}return AU.mz};
 const ping=(k,v)=>{if(!snd)return;try{const a=au(k,v);a.currentTime=0;const p=a.play();p&&p.catch(()=>{})}catch{}};
 // Efecte sonore făcute pe loc din sunet sintetizat: lovituri de zar pe lemn, pionul de metal pe tablă, clădirea, banii, ștampila
 let AC=null;window.S3DS=(k,v=1)=>{if(!snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const T=AC.currentTime,out=AC.destination;
@@ -1384,9 +1383,11 @@ let AC=null;window.S3DS=(k,v=1)=>{if(!snd)return;try{AC=AC||new(window.AudioCont
  else if(k==='cash'){noise(.16,.22,5200,.7);tone(2093,.22,.09,.05,'triangle');tone(2637,.3,.08,.13,'triangle')}
  else if(k==='stamp'){tone(90,.22,.7,0,'sine',45);noise(.09,.5,500,.7)}
 }catch{}};
-function sound(on){snd=on;try{localStorage.setItem(KEY+'-sunet',on?'1':'')}catch{}
- try{const m=window.EXIT_LUX?muz():au('fundal',.3,1);if(on){const p=m.play();p&&p.catch(()=>{})}else m.pause()}catch{}
+function sound(on){snd=on;try{localStorage.setItem(KEY+'-sunet',on?'1':'0')}catch{}
  const b=$('#snd');b.textContent=on?'Sunet pornit':'Sunet oprit';b.setAttribute('aria-pressed',on)}
+function music(on,tine){mzOn=on;if(tine!==false)try{localStorage.setItem(KEY+'-muzica',on?'1':'0')}catch{}
+ try{const m=muz();if(on){const p=m.play();p&&p.catch(()=>{})}else m.pause()}catch{}
+ const b=$('#mzb');b.textContent=on?'Muzică pornită':'Muzică oprită';b.setAttribute('aria-pressed',on);$('#mzn').hidden=!on}
 function shake(){ping('zaruri',.8);if(G&&G.dice&&G.dice[0]===G.dice[1])setTimeout(()=>ping('dubla',.6),fast?150:450);window.S3D&&S3D.roll(fast,G&&G.dice);if(boP!==null&&G&&G.turn===boP){boP=null;setTimeout(()=>lights(0),fast?500:1900)}draw()}
 // Joc online: serverul ține partida, pagina trimite doar ce apeși și desenează ce primește
 const api=(p,b)=>fetch('api/'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
@@ -1486,7 +1487,7 @@ function bar(){const b=$('#bar'),P=$('#panel');const row=[...P.querySelectorAll(
  b.innerHTML=bs.length?bs.map(x=>`<button type="button" data-a="${esc(x.dataset.a)}" class="${x.classList.contains('go')?'go':''}" ${x.disabled?'disabled':''}>${x.innerHTML}</button>`).join(''):st?`<span>${st}</span>`:'';b.hidden=!b.innerHTML;
  if(G&&G.ask&&G.ask.k==='shop'&&matchMedia('(max-width:999px)').matches&&bar.k!==G.turn+'|'+G.p[G.turn].pos){bar.k=G.turn+'|'+G.p[G.turn].pos;P.scrollIntoView({behavior:'smooth',block:'start'})}if(!G||!G.ask)bar.k=''}
 new MutationObserver(bar).observe($('#panel'),{childList:true});$('#bar').addEventListener('click',e=>{const x=e.target.closest('[data-a]');if(!x)return;const o=[...$('#panel').querySelectorAll('[data-a]')].find(y=>y.dataset.a===x.dataset.a&&!y.closest('details'));o&&o.click()});
-$('#panel').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nme'){e.preventDefault();act('name')}});$('#snd').onclick=()=>sound(!snd);$('#gdb').onclick=()=>gset((gmode+2)%3);$('#gid').querySelector('button').onclick=()=>{gstop();$('#gid').hidden=true};gset(gmode);
+$('#panel').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nme'){e.preventDefault();act('name')}});$('#snd').onclick=()=>sound(!snd);$('#mzb').onclick=()=>music(!mzOn);$('#mzn').onclick=()=>{try{mzUrm();const p=AU.mz.play();p&&p.catch(()=>{})}catch{}};{let s0=null,m0=null;try{s0=localStorage.getItem(KEY+'-sunet');m0=localStorage.getItem(KEY+'-muzica')}catch{} /* sunetele jocului sunt pornite din prima; muzica doar dacă a fost pornită de jucător, și atunci începe la prima atingere, cum cere browserul */ sound(s0!=='0');if(m0==='1'){const b=$('#mzb');b.textContent='Muzică pornită';b.setAttribute('aria-pressed',true);const f=e=>{removeEventListener('pointerdown',f,true);if(!mzOn&&!(e.target.closest&&e.target.closest('#mzb')))music(true,false)};addEventListener('pointerdown',f,true)}}$('#gdb').onclick=()=>gset((gmode+2)%3);$('#gid').querySelector('button').onclick=()=>{gstop();$('#gid').hidden=true};gset(gmode);
 $('#fast').onclick=()=>{fast=!fast;save();draw()};
 // Camera: rotirea tablei și unghiul de înclinare, ținute minte pe dispozitiv
 // lățimea panoului din dreapta: se trage de marginea lui și se ține minte
