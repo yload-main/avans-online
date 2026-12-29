@@ -381,13 +381,35 @@ function upgrade(G, t) { // o treaptă de creștere pe turul tău
   say(G, `${p.n} investește ${lei(c)} la „${T[t].n}”: ${T[t].u[G.lv[t] - 1].toLowerCase()}.`);
   return true;
 }
-/* exit automat: în jocul obișnuit, cine are condițiile când e rândul lui vinde și câștigă pe loc; în campanie rămâne alegerea jucătorului */
+/* Ultima rundă: în jocul obișnuit, cine are condițiile de exit la rândul lui îl anunță, iar ceilalți mai au câte o tură.
+   Când îi vine iar rândul se încheie vânzarea: dintre cei care au condițiile câștigă evaluarea cea mai mare, la egalitate cel care a anunțat.
+   G.xa = { i: cine a anunțat, o: cine l-a ajuns între timp, due: 1 dacă exitul așteaptă să-și plătească creditul } */
 function autoExit(G) { return !!G && !G.camp && G.phase !== 'over' && !G.ask && free(G) && canExit(G, G.turn) && exit(G); }
-function exit(G) { // vinzi toate firmele la evaluare și câștigi
+function announce(G) {
+  const i = G.turn, p = cur(G), v = lei(valuation(G, i)), a = G.xa;
+  if (!a) { G.xa = { i, o: [] }; say(G, `${p.n} pregătește exitul: firmele lui valorează ${v}. Ultima rundă! Ceilalți mai au câte o tură.`); return true; }
+  if (a.i === i) return a.due ? settle(G) : false;
+  if (a.o.includes(i)) return false;
+  a.o.push(i); say(G, `${p.n} are și el condițiile de exit, cu firme de ${v}. Câștigă evaluarea cea mai mare, când îi vine iar rândul lui ${G.p[a.i].n}.`); return true;
+}
+function settle(G) { // e iar rândul celui care a anunțat: întoarce true dacă partida s-a încheiat
+  const a = G.xa, p = G.p[a.i];
+  const w = G.p.map((q, i) => i).filter(i => !G.p[i].out && canExit(G, i)).sort((x, y) => valuation(G, y) - valuation(G, x) || (y === a.i) - (x === a.i))[0];
+  if (w !== undefined) {
+    const q = G.p[w], v = valuation(G, w); q.c += v; q.st.ex = v; G.win = w; G.phase = 'over'; G.ask = null; G.xa = null;
+    say(G, w === a.i ? `${q.n} face exit: își vinde toate firmele cu ${lei(v)} și câștigă!` : `${q.n} îl întrece pe ${p.n} în ultima rundă: face exit cu ${lei(v)} și câștigă!`);
+    return true;
+  }
+  if (!p.out && gataExit(G, a.i)) { if (!a.due) { a.due = 1; say(G, `Exitul lui ${p.n} se amână: întâi își plătește creditul de ${lei(p.loan)}.`); } }
+  else { G.xa = null; say(G, `Exitul lui ${p.n} cade: nu mai are condițiile. Jocul merge mai departe.`); }
+  return false;
+}
+function exit(G) { // în jocul obișnuit anunți exitul; în campanie vinzi pe loc
   const i = G.turn, p = cur(G);
   if (!free(G) || !canExit(G, i)) return false;
+  if (!G.camp) return announce(G);
   const v = valuation(G, i);
-  if (G.camp) { // vinzi tot, pui banii deoparte și pornești următoarea afacere
+  { // vinzi tot, pui banii deoparte și pornești următoarea afacere
     const keep = r100(v * R.campKeep / 100);
     owned(G, i).forEach(t => { delete G.own[t]; delete G.lv[t]; });
     const debt = Math.min(p.loan || 0, v - keep); p.loan = (p.loan || 0) - debt;
@@ -396,9 +418,6 @@ function exit(G) { // vinzi toate firmele la evaluare și câștigi
     else say(G, `${p.n} face exit: își vinde firmele cu ${lei(v)}. Pune deoparte ${lei(v - keep - debt)}${debt ? `, după ce plătește ${lei(debt)} din credit` : ''}, are acum ${lei(p.av)} din ${lei(R.campWin)}, și pornește următoarea afacere cu ${lei(keep)} în plus.`);
     return true;
   }
-  p.c += v; p.st.ex = v; G.win = i; G.phase = 'over'; G.ask = null;
-  say(G, `${p.n} face exit: își vinde toate firmele cu ${lei(v)} și câștigă!`);
-  return true;
 }
 
 function choose(G, v) {
@@ -529,11 +548,39 @@ function endTurn(G) {
     G.turn = (G.turn + 1) % G.p.length;
     if (G.turn === 0) { G.rounds++; market(G); if (G.max && G.rounds >= G.max) return finish(G); }
     const q = cur(G);
+    if (G.xa && G.xa.i === G.turn && settle(G)) return;
     if (q.out) continue;
     if (q.skip) { q.skip = 0; G.log.unshift(`${q.n} stă o tură.`); continue; }
     break;
   }
   autoExit(G);
+}
+// Ultima rundă a calculatorului: banii rămași nu mai ajută la nimic, așa că îi pune pe ce crește cel mai mult evaluarea
+function sprintStep(G) {
+  const p = cur(G), i = G.turn;
+  if (gataExit(G, i) && p.loan > 0) {
+    if (p.c >= p.loan) return repay(G, p.loan);
+    if (p.d > 0) { takeOut(G, p.d); return true; }
+  }
+  const s = STK.find(x => sh(p, x.id)); if (s) return !!sellStock(G, s.id, sh(p, s.id));
+  if (p.loan > 0 && spend(p) < p.loan) return false;
+  const lim = spend(p) - (p.loan || 0) * 1.06, v0 = valuation(G, i), acts = [];
+  const add = (c, f) => { if (!(c > 0) || c > lim) return; const K = JSON.parse(JSON.stringify(G)); if (f(K)) acts.push({ f, g: (valuation(K, i) - v0) / c }); };
+  const miss = ITEMS.find(x => !p.it.includes(x.id));
+  if (miss) return lvPrice(p, miss, 1) <= lim && buyItem(G, miss.id, true);
+  ITEMS.forEach(x => canLearn(p, x.id) && add(lvPrice(p, x, 1), K => buyItem(K, x.id, true)));
+  owned(G, i).forEach(t => { if (!G.up) add(upCost(G, t), K => upgrade(K, t)); if (G.own[pairOf(t)] === undefined) add(pairCost(t), K => expand(K, t)); });
+  const b = acts.sort((x, y) => y.g - x.g)[0];
+  return !!b && !!b.f(G);
+}
+function sprint(G) { // cine a anunțat își crește evaluarea; ceilalți riscă tot numai dacă așa pot câștiga
+  const i = G.turn, a = G.xa; if (!a || a.due || G.phase !== 'end' || G.again) return false;
+  if (a.i !== i) {
+    const K = JSON.parse(JSON.stringify(G)); for (let n = 0; n < 40 && sprintStep(K); n++);
+    if (!canExit(K, i) || valuation(K, i) <= Math.max(...K.p.map((q, j) => j !== i && !q.out && canExit(K, j) ? valuation(K, j) : 0))) return false;
+  }
+  if (!sprintStep(G)) endTurn(G); // nu mai are ce crește: încheie tura, fără să mai pună bani în depozit sau în acțiuni
+  return true;
 }
 // O singură decizie a calculatorului
 function bot(G) {
@@ -545,7 +592,8 @@ function bot(G) {
     if (a.k === 'shop') { const it = ITEMS.find(x => !p.it.includes(x.id) && spend(p) - x.c >= 2400); if (it && buyItem(G, it.id)) return; const u = done && ITEMS.filter(x => canLearn(p, x.id) && spend(p) - lvPrice(p, x) >= 6000).sort((a, z) => ilv(p, a.id) - ilv(p, z.id))[0]; if (!u || !buyItem(G, u.id)) choose(G, 'done'); return; }
     return choose(G, 'ok');
   }
-  if (G.phase === 'end' && canExit(G, G.turn)) return exit(G);
+  if (G.phase === 'end' && canExit(G, G.turn) && exit(G)) return;
+  if (sprint(G)) return;
   if (G.phase === 'end' && p.loan > 0 && gataExit(G, G.turn)) { // doar creditul îl mai ține: îl plătește tot, la nevoie din depozit și din acțiuni
     if (p.c >= p.loan && repay(G, p.loan)) return;
     if (p.d > 0 && takeOut(G, p.d)) return;
@@ -581,4 +629,4 @@ function bot(G) {
   if (G.phase === 'end') return endTurn(G);
   if (G.phase === 'roll') return roll(G);
 }
-if (typeof module !== 'undefined') module.exports = { autoExit, gataExit, shGain, shOut, aucNext, aucStart, aucStep, auction, bankPays, botPays, creditCap, repay, sellBank, R, ITEMS, T, L, STK, px, sh, stockVal, buyStock, sellStock, fx, rate, ron, buyLei, sellLei, payLei, canLei, wealth, staff, wages, putUp, answerer, EMP, exitAt, campScore, ilv, skill, lvPrice, canLearn, maxed, endCamp, newGame, bot, step, retire, expand, pairCost, pairOf, cur, alive, spend, score, roll, endTurn, deposit, takeOut, offer, choose, buyItem, upgrade, exit, canExit, valuation, value, worth, rent, lvl, upCost, lvName, TOP, owned, profit, hasPair };
+if (typeof module !== 'undefined') module.exports = { sprint, autoExit, gataExit, shGain, shOut, aucNext, aucStart, aucStep, auction, bankPays, botPays, creditCap, repay, sellBank, R, ITEMS, T, L, STK, px, sh, stockVal, buyStock, sellStock, fx, rate, ron, buyLei, sellLei, payLei, canLei, wealth, staff, wages, putUp, answerer, EMP, exitAt, campScore, ilv, skill, lvPrice, canLearn, maxed, endCamp, newGame, bot, step, retire, expand, pairCost, pairOf, cur, alive, spend, score, roll, endTurn, deposit, takeOut, offer, choose, buyItem, upgrade, exit, canExit, valuation, value, worth, rent, lvl, upCost, lvName, TOP, owned, profit, hasPair };

@@ -103,7 +103,7 @@ function drop(r) { jl(r, 'camera-inchisa'); clearTimeout(r.timer); r.players.for
 
 // Mută pionul pas cu pas și joacă în locul calculatorului sau al celui plecat
 function pump(r) {
-  clearTimeout(r.timer); r.timer = null; r.seen = Date.now(); r.seq++; if (r.G && E.autoExit(r.G)) jl(r, 'exit-automat', r.G.p[r.G.win] && r.G.p[r.G.win].n); jlog(r); tinMinte(r); cast(r);
+  clearTimeout(r.timer); r.timer = null; r.seen = Date.now(); r.seq++; if (r.G && E.autoExit(r.G)) jl(r, r.G.phase === 'over' ? 'exit-automat' : 'exit-anuntat', (r.G.p[r.G.phase === 'over' ? r.G.win : r.G.turn] || {}).n); jlog(r); tinMinte(r); cast(r);
   const G = r.G; if (!G || G.phase === 'over') return;
   if (G.phase === 'move') { r.timer = setTimeout(() => { E.step(G); pump(r); }, 170); return; }
   const i = E.answerer(G), p = r.players[i];
