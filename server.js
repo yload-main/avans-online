@@ -113,7 +113,7 @@ function pump(r) {
   const auto = p.bot || p.pilot; /* pilot automat: omul a cerut ca serverul să joace în locul lui până îl oprește */
   const away = !auto && p.conns.size === 0;
   if (!auto && !away) return;
-  const ms = stop + (away && G.ask && G.ask.k === 'auc' ? 800 /* licitația nu așteaptă după cine nu mai e conectat */ : away ? (p.afk ? 6000 : 60000) : G.ask && G.ask.k === 'loz' ? 1600 : G.phase === 'end' ? 600 : 450); // pauzele calculatorului: destul cât să vezi ce a făcut, fără să aștepți după el
+  const ms = stop + (away && G.ask && G.ask.k === 'auc' ? 800 /* licitația nu așteaptă după cine nu mai e conectat */ : away ? (p.afk ? 6000 : 60000) : G.ask && ['loz', 'sc', 'imp', 'impr'].includes(G.ask.k) ? 1600 : G.phase === 'end' ? 600 : 450); // pauzele calculatorului: destul cât să vezi ce a făcut, fără să aștepți după el
   r.timer = setTimeout(() => {
     if (!(p.bot || p.pilot) && p.conns.size > 0) return pump(r);
     if (away && !(G.ask && G.ask.k === 'auc')) p.afk = true;
@@ -149,7 +149,7 @@ function act(r, me, b) {
       p.n = n; pump(r); return {};
     }
     if (!host) return { err: 'Doar gazda poate schimba camera.' };
-    if (a.startsWith('set:')) { const [, x, v] = a.split(':'), s = { ...r.set }; if (x === 'var' && E.VARI[v]) Object.assign(s, E.VARI[v], { camp: 0 }); else if (x === 'max' && v === 'camp') s.camp = 1; else if (x === 'auc') s.auc = +v ? 1 : 0; else if (E.SET[x] && E.SET[x].includes(+v)) { s[x] = +v; if (x === 'max') s.camp = 0; } else return { err: 'Setare necunoscută.' }; r.set = E.setari(s); }
+    if (a.startsWith('set:')) { const [, x, v] = a.split(':'), s = { ...r.set }; if (x === 'var' && E.VARI[v]) Object.assign(s, E.VARI[v], { camp: 0 }); else if (x === 'max' && v === 'camp') s.camp = 1; else if (x === 'auc') s.auc = +v ? 1 : 0; else if (x === 'scan') s.scan = +v ? 1 : 0; else if (E.SET[x] && E.SET[x].includes(+v)) { s[x] = +v; if (x === 'max') s.camp = 0; } else return { err: 'Setare necunoscută.' }; r.set = E.setari(s); }
     else if (a === 'addbot' && r.players.length < 6) seat(r, BOTS.find(n => !r.players.some(q => q.n === n)) || 'Calculator', true);
     else if (a === 'rembot') { const k = r.players.map(q => q.bot).lastIndexOf(true); if (k >= 0) r.players.splice(k, 1); rehost(); }
     else if (a === 'start') {
@@ -177,6 +177,9 @@ function act(r, me, b) {
     E.choose(G, a.slice(2));
   } else if (G.ask && G.ask.k === 'offer') {
     if (me !== E.answerer(G) || (a !== 'c:yes' && a !== 'c:no')) return { err: 'Așteaptă răspunsul la ofertă.' };
+    E.choose(G, a.slice(2));
+  } else if (G.ask && ['sc', 'imp', 'impr'].includes(G.ask.k)) {
+    if (me !== E.answerer(G) || !/^c:(presa|anaf|proc|avocat|yes|no|0|1|2)$/.test(a)) return { err: G.ask.k === 'sc' ? 'E un scandal în curs. Așteaptă decizia.' : 'E un proces în curs. Așteaptă răspunsul.' };
     E.choose(G, a.slice(2));
   } else {
     if (me !== G.turn) return { err: 'Nu e rândul tău.' };
