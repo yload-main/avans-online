@@ -162,8 +162,8 @@ function act(r, me, b) {
   }
   if (a === 'pilot') { // pilot automat: îl pornește și îl oprește doar jucătorul însuși
     if (G.phase === 'over' || G.p[me].out) return {};
-    p.pilot = !p.pilot; jl(r, p.pilot ? 'pilot-pornit' : 'pilot-oprit', { cine: p.n });
-    G.log.unshift(p.pilot ? `${p.n} a pornit pilotul automat: calculatorul joacă în locul lui.` : `${p.n} a oprit pilotul automat și joacă din nou.`);
+    p.pilot = !p.pilot; const pv = E.NIV[+b.nv] ? +b.nv : 2; if (p.pilot) G.p[me].pv = pv; else delete G.p[me].pv; jl(r, p.pilot ? 'pilot-pornit' : 'pilot-oprit', { cine: p.n, ...(p.pilot ? { nivel: E.NIV[pv] } : {}) });
+    G.log.unshift(p.pilot ? `${p.n} a pornit pilotul automat, nivel ${E.NIV[pv]}: calculatorul joacă în locul lui.` : `${p.n} a oprit pilotul automat și joacă din nou.`);
     pump(r); return {};
   }
   if (G.phase === 'over') {

@@ -590,7 +590,7 @@ function sprint(G) { // cine a anunțat își crește evaluarea; ceilalți risc�
   return true;
 }
 // Nivelurile calculatorului: 1 Junior, 2 Mid, 3 Senior. Nimeni nu vede zarurile sau cărțile dinainte.
-const NIV = { 1: 'Junior', 2: 'Mid', 3: 'Senior' }, nivel = q => q && q.bot && NIV[q.nv] ? q.nv : 2; // pilotul automat și cine a plecat joacă la nivelul Mid
+const NIV = { 1: 'Junior', 2: 'Mid', 3: 'Senior' }, nivel = q => { const n = q && (q.bot ? q.nv : q.pv); return NIV[n] ? n : 2; }; // pv: nivelul ales la pornirea pilotului automat; cine a plecat joacă la nivelul Mid
 // reglajele lui Senior, alese prin mii de partide simulate
 const SP = { tu: 3, rez: 0, it: .55, stop: 6.5, nf: 4, cash: 300, rmax: 8000, st: 17500, ofv: 2.2, ofg: 1.5, auc: 1.4, aucp: 1.75, im: .85, ic: .75, mc: 200, iv: 18500 };
 function risc(G, i) { // cel mai mare tarif străin pe care poate cădea la următoarea aruncare, ca rezervă de bani
