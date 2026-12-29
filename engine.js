@@ -182,16 +182,16 @@ function sellStock(G, id, n) {
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 // Setările camerei: pragul de exit, banii de start și durata. Valorile din afara listei cad pe cele obișnuite.
-const SET = { ex: [500000, 1000000, 1500000, 2000000], st: [20000, 30000, 50000], max: [0, 12, 20, 30] };
+const SET = { ex: [500000, 1000000, 1500000, 2000000], st: [20000, 30000, 50000], max: [0, 12, 20, 30], niv: [1, 2, 3] };
 const VARI = { rapid: { ex: 500000, st: 30000, max: 0 }, normal: { ex: R.exit, st: R.start, max: 0 }, lung: { ex: 1500000, st: 30000, max: 0 } };
-const setari = o => { o = o || {}; const v = (k, d) => SET[k].includes(+o[k]) ? +o[k] : d, camp = o.camp ? 1 : 0; return { ex: v('ex', R.exit), st: v('st', R.start), max: camp ? 0 : v('max', 0), camp, auc: o.auc === undefined || o.auc ? 1 : 0 }; };
+const setari = o => { o = o || {}; const v = (k, d) => SET[k].includes(+o[k]) ? +o[k] : d, camp = o.camp ? 1 : 0; return { ex: v('ex', R.exit), st: v('st', R.start), max: camp ? 0 : v('max', 0), camp, auc: o.auc === undefined || o.auc ? 1 : 0, niv: v('niv', 2) }; };
 const varianta = c => c.camp ? '' : Object.keys(VARI).find(k => ['ex', 'st', 'max'].every(x => VARI[k][x] === c[x])) || '';
 const startC = G => G.st || R.start;
 function newGame(seats, short, camp, auc, set) {
   return {
     v: 6, ex: (set && set.ex) || R.exit, st: (set && set.st) || R.start, max: camp ? 0 : set && set.max !== undefined ? set.max : short ? 12 : 0, camp: camp ? 1 : 0, auc: auc ? 1 : 0, turn: 0, phase: 'roll', dice: [3, 4], left: 0, again: 0, ask: null, note: '', win: null, rounds: 0,
     own: {}, lv: {}, up: 0, px: Object.fromEntries(STK.map(s => [s.id, PX0])), pd: {}, fx: R.fx0, fd: 0, deck: shuffle(L.map((_, i) => i)), log: [],
-    p: seats.map(s => ({ n: s.n, bot: !!s.bot, tk: s.tk, c: (set && set.st) || R.start, l: R.lei0, vat: 0, d: 0, loan: 0, sh: {}, pos: 0, it: [], il: {}, skip: 0, out: false, ex: 0, av: 0, fl: 0, st: { rp: 0, rg: 0, lz: 0 } }))
+    p: seats.map(s => ({ n: s.n, bot: !!s.bot, nv: s.bot ? s.nv || (set && set.niv) || 2 : 0, tk: s.tk, c: (set && set.st) || R.start, l: R.lei0, vat: 0, d: 0, loan: 0, sh: {}, pos: 0, it: [], il: {}, skip: 0, out: false, ex: 0, av: 0, fl: 0, st: { rp: 0, rg: 0, lz: 0 } }))
   };
 }
 const cur = G => G.p[G.turn];
@@ -539,7 +539,7 @@ function offer(G, t, amt) {
   const p = cur(G), o = G.own[t]; amt = whole(amt);
   if (!free(G) || o === undefined || o === G.turn || !(amt > 0) || spend(p) < amt) return false;
   if (G.p[o].bot) {
-    if (amt >= Math.max(worth(G, t), value(G, t)) * (hasPair(G, t) ? 2.5 : 1.6)) sell(G, t, amt);
+    if (amt >= Math.max(worth(G, t), value(G, t)) * (hasPair(G, t) ? 2.5 : 1.6) * [0, .8, 1, 1.8][nivel(G.p[o])]) sell(G, t, amt);
     else say(G, `${G.p[o].n} refuză ${lei(amt)} pentru „${T[t].n}”. Vrea mai mult.`);
   } else { G.ask = { k: 'offer', t, amt, back: G.phase }; G.phase = 'ask'; }
   return true;
@@ -547,7 +547,7 @@ function offer(G, t, amt) {
 function endTurn(G) {
   if (G.phase !== 'end') return;
   const p = cur(G);
-  G.phase = 'roll'; G.note = ''; G.up = 0; G.lu = 0;
+  G.phase = 'roll'; G.note = ''; G.up = 0; G.lu = 0; G.of = 0;
   if (G.again && !p.out) return;
   G.again = 0;
   for (;;) {
@@ -588,8 +588,74 @@ function sprint(G) { // cine a anunțat își crește evaluarea; ceilalți risc�
   if (!sprintStep(G)) endTurn(G); // nu mai are ce crește: încheie tura, fără să mai pună bani în depozit sau în acțiuni
   return true;
 }
-// O singură decizie a calculatorului
-function bot(G) {
+// Nivelurile calculatorului: 1 Junior, 2 Mid, 3 Senior. Nimeni nu vede zarurile sau cărțile dinainte.
+const NIV = { 1: 'Junior', 2: 'Mid', 3: 'Senior' }, nivel = q => q && q.bot && NIV[q.nv] ? q.nv : 2; // pilotul automat și cine a plecat joacă la nivelul Mid
+// reglajele lui Senior, alese prin mii de partide simulate
+const SP = { tu: 5, rez: 0, it: .45, stop: 7, nf: 4, cash: 0, rmax: 8000, st: 15000, ofv: 2, ofg: 1, auc: 2.2, aucp: 2 };
+function risc(G, i) { // cel mai mare tarif străin pe care poate cădea la următoarea aruncare, ca rezervă de bani
+  const p = G.p[i]; let m = 0;
+  for (let k = 2; k <= 12; k++) { const t = (p.pos + k) % 40, o = G.own[t]; if (o !== undefined && o !== i) m = Math.max(m, rent(G, t)); }
+  return m;
+}
+function senior(G) { // pune fiecare euro unde îi crește cel mai mult evaluarea
+  const p = cur(G), i = G.turn, a = G.ask, bani = () => spend(p) + stockVal(G, p);
+  if (G.phase === 'ask') {
+    if (a.k === 'auc') { const w = a.who, q = G.p[w], x = aucNext(G), z = G.own[pairOf(a.t)]; return choose(G, x <= T[a.t].c * (z !== undefined ? SP.aucp : SP.auc) && spend(q) - x >= 500 ? 'bid' : 'pass'); } // urcă și ca să-i strice altuia perechea
+    if (a.k === 'biz') return choose(G, spend(p) >= T[p.pos].c ? 'buy' : 'no');
+    if (a.k === 'desk') return choose(G, (p.l || 0) >= T[30].c || spend(p) > 4000 ? 'pay' : 'wait');
+    if (a.k === 'shop') { const it = ITEMS.filter(x => canLearn(p, x.id) && spend(p) - lvPrice(p, x) >= 1500).sort((x, y) => lvPrice(p, x) - lvPrice(p, y))[0]; if (!it || !(owned(G, i).length > 1) || !buyItem(G, it.id)) choose(G, 'done'); return; }
+    return choose(G, 'ok');
+  }
+  if (G.phase === 'roll') return roll(G);
+  if (G.phase !== 'end') return;
+  if (canExit(G, i) && exit(G)) return;
+  if (sprint(G)) return;
+  if (p.loan > 0) {
+    if (p.c > 1500 && repay(G, p.c - 1000)) return;
+    if (gataExit(G, i)) { if (p.d > 0 && takeOut(G, p.d)) return; const s = STK.find(x => sh(p, x.id)); if (s && sellStock(G, s.id, sh(p, s.id))) return; }
+  }
+  const v0 = valuation(G, i), prag = exitAt(G, i), mele = owned(G, i), libere = T.filter((t, k) => t.k === 'biz' && G.own[k] === undefined).length, tinta = libere > 3 && mele.length < SP.nf ? SP.cash : 0, lim = bani() - Math.max(1500, tinta, Math.min(SP.rmax, risc(G, i) * SP.rez)), acts = []; let oblig = 0;
+  // cât lasă firmele pe tablă într-o tură completă: tarifele așteptate de la ceilalți minus salariile
+  const flux = K => owned(K, i).reduce((s, t) => s + rent(K, t), 0) * .143 * .79 * (alive(K).length - 1) - wages(K, i) / fx(K), fl0 = flux(G), ture = SP.tu * Math.max(0, 1 - v0 / prag);
+  const add = (c, g, f) => { if (c > 0 && c <= lim && g > 0) acts.push({ c, g: g / c, f }); };
+  // încearcă schimbarea direct pe tablă, măsoară și o ia înapoi
+  const cand = (c, f, pune, scoate) => { if (!(c > 0) || c > lim) return; pune(); const g = valuation(G, i) - v0, fl = flux(G); scoate(); add(c, g * c / Math.max(c * .3, c + ture * (fl0 - fl)), f); };
+  mele.forEach(t => {
+    const l = G.lv[t], q = pairOf(t);
+    if (!G.up) cand(upCost(G, t), K => upgrade(K, t), () => { G.lv[t] = (l || 0) + 1; }, () => { if (l === undefined) delete G.lv[t]; else G.lv[t] = l; });
+    if (G.own[q] === undefined) cand(pairCost(t), K => expand(K, t), () => { G.own[q] = i; }, () => { delete G.own[q]; });
+  });
+  ITEMS.forEach(x => {
+    if (!canLearn(p, x.id)) return; const c = lvPrice(p, x, 1), f = K => buyItem(K, x.id, true);
+    if (p.it.includes(x.id)) { const l = p.il && p.il[x.id]; cand(c, f, () => { (p.il = p.il || {})[x.id] = (l || 1) + 1; }, () => { if (l === undefined) delete p.il[x.id]; else p.il[x.id] = l; }); } else if (x.c < 2000) add(c, Math.max(v0 * R.lvb / 100, 15000), f); else if (v0 >= prag * SP.it) { oblig = 1; add(c, 1e9, f); } // cele două competențe scumpe sunt condiție de exit: le ia când firmele au prins putere
+  });
+  const b = acts.sort((x, y) => y.g - x.g).find(x => !oblig || x.g * x.c >= 1e8 || x.g >= SP.stop); // când strânge pentru o competență obligatorie, nu mai cheltuie pe altceva
+  if (b) {
+    if (spend(p) < b.c) { const s = STK.find(x => sh(p, x.id)); if (s && sellStock(G, s.id, Math.ceil((b.c - spend(p)) / px(G, s.id)))) return; }
+    if (b.f(G)) return;
+  }
+  if (!G.of && !G.xa && mele.length < 8) { // o ofertă pe tură pentru firma altuia care îi aduce cel mai mult
+    const cost = t => Math.ceil(Math.max(worth(G, t), value(G, t)) * (hasPair(G, t) ? 2.5 : 1.6) * [0, .8, 1, 1.8][nivel(G.p[G.own[t]])] / 100) * 100;
+    const c = Object.keys(G.own).map(Number).filter(t => G.own[t] !== i && !G.p[G.own[t]].out).map(t => { const x = cost(t); if (x > Math.min(lim, spend(p))) return null; const o = G.own[t]; G.own[t] = i; const v = valuation(G, i); G.own[t] = o; return { t, x, g: (v - v0 + (TOP - lvl(G, t)) * SP.ofv * T[t].c) / x }; }).filter(o => o && o.g >= SP.ofg).sort((x, y) => y.g - x.g)[0];
+    if (c) { G.of = 1; if (offer(G, c.t, c.x)) return; }
+  }
+  const la = (40 - p.pos) % 40 || 40, want = (la <= 12 ? (p.vat || 0) * fx(G) + wages(G, i) : 0) + 3000, e = Math.ceil((want - (p.l || 0)) / (fx(G) - R.spread) / 100) * 100;
+  if ((p.l || 0) < want - 1000 && e > 0 && e <= p.c - 1000 && buyLei(G, e)) return; // leii de Start îi schimbă din timp, la cursul bun
+  const rest = p.c - Math.max(SP.st, risc(G, i)), k = Math.floor(rest / px(G, 'ai'));
+  if (k > 0 && buyStock(G, 'ai', k)) return; // banii care așteaptă stau în acțiuni, nu pe loc
+  return endTurn(G);
+}
+function junior(G) { // cumpără cu frică, uită să crească și ține banii degeaba
+  const p = cur(G), a = G.ask;
+  if (a && a.k === 'auc') return choose(G, 'pass');
+  if (a && a.k === 'biz' && Math.random() < .3) return choose(G, 'no');
+  if (a && a.k === 'shop' && Math.random() < .5) return choose(G, 'done');
+  if (G.phase === 'end' && !G.xa && !(p.loan > 0) && !canExit(G, G.turn) && Math.random() < .5) return p.c >= 14000 && deposit(G, r100(p.c - 10000)), endTurn(G);
+  return mid(G);
+}
+function bot(G) { const n = nivel(G.ask && G.ask.k === 'auc' ? G.p[G.ask.who] : cur(G)); return n === 3 ? senior(G) : n === 1 ? junior(G) : mid(G); }
+// O singură decizie a calculatorului de nivel Mid
+function mid(G) {
   const p = cur(G), a = G.ask, done = p.it.length === ITEMS.length, n = owned(G, G.turn).length;
   if (G.phase === 'ask') {
     if (a.k === 'auc') { const w = a.who, q = G.p[w], x = aucNext(G), lim = T[a.t].c * (G.own[pairOf(a.t)] === w ? 1.4 : 1); return choose(G, x <= lim && spend(q) - x >= 2000 ? 'bid' : 'pass'); } // calculatorul licitează până la prețul de listă, mai sus doar pentru perechea lui
@@ -635,4 +701,4 @@ function bot(G) {
   if (G.phase === 'end') return endTurn(G);
   if (G.phase === 'roll') return roll(G);
 }
-if (typeof module !== 'undefined') module.exports = { SET, VARI, setari, varianta, sprint, autoExit, gataExit, shGain, shOut, aucNext, aucStart, aucStep, auction, bankPays, botPays, creditCap, repay, sellBank, R, ITEMS, T, L, STK, px, sh, stockVal, buyStock, sellStock, fx, rate, ron, buyLei, sellLei, payLei, canLei, wealth, staff, wages, putUp, answerer, EMP, exitAt, campScore, ilv, skill, lvPrice, canLearn, maxed, endCamp, newGame, bot, step, retire, expand, pairCost, pairOf, cur, alive, spend, score, roll, endTurn, deposit, takeOut, offer, choose, buyItem, upgrade, exit, canExit, valuation, value, worth, rent, lvl, upCost, lvName, TOP, owned, profit, hasPair };
+if (typeof module !== 'undefined') module.exports = { NIV, nivel, SP, SET, VARI, setari, varianta, sprint, autoExit, gataExit, shGain, shOut, aucNext, aucStart, aucStep, auction, bankPays, botPays, creditCap, repay, sellBank, R, ITEMS, T, L, STK, px, sh, stockVal, buyStock, sellStock, fx, rate, ron, buyLei, sellLei, payLei, canLei, wealth, staff, wages, putUp, answerer, EMP, exitAt, campScore, ilv, skill, lvPrice, canLearn, maxed, endCamp, newGame, bot, step, retire, expand, pairCost, pairOf, cur, alive, spend, score, roll, endTurn, deposit, takeOut, offer, choose, buyItem, upgrade, exit, canExit, valuation, value, worth, rent, lvl, upCost, lvName, TOP, owned, profit, hasPair };
