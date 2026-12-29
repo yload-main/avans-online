@@ -961,6 +961,7 @@ function scBot(G) { // ce face calculatorul la un scandal; cine a plecat din cam
   if (n === 1) return choose(G, Math.random() < .3 && bani >= SCN.presa + 6000 ? 'presa' : 'no');
   const sus = v >= prag * SP.sv && v > eu * SP.se, an = bani >= SCN.anaf + 1500, pr = !G.pr && bani >= SCN.proc + 6000;
   if (n === 2) return choose(G, v >= prag * .3 && Math.random() < .6 ? an && Math.random() < .5 ? 'anaf' : pr ? 'proc' : bani >= SCN.presa + 6000 ? 'presa' : 'no' : 'no');
+  if (SP.fin && v >= prag * SP.fin && bani >= SCN.anaf) return choose(G, 'anaf'); // aproape de exit, Senior trimite ANAF-ul: ce nu are celălalt trece pe credit, iar cu credit nu se poate face exit
   if (!sus) return choose(G, 'no'); // Senior plătește doar când celălalt e în față și se apropie de exit
   const pag = SCN.cota / 100 * (v + G.p[a.d].c - SCN.inapoi * (eu + q.c)), top = Math.max(...owned(G, a.d).map(t => value(G, t))) * .42;
   return choose(G, an && pag >= top ? 'anaf' : pr ? 'proc' : an ? 'anaf' : 'no');
@@ -1022,7 +1023,7 @@ function sprint(G) { // cine a anunțat își crește evaluarea; ceilalți risc�
 // Nivelurile calculatorului: 1 Junior, 2 Mid, 3 Senior. Nimeni nu vede zarurile sau cărțile dinainte.
 const NIV = { 1: 'Junior', 2: 'Mid', 3: 'Senior' }, nivel = q => { const n = q && (q.bot ? q.nv : q.pv); return NIV[n] ? n : 2; }; // pv: nivelul ales la pornirea pilotului automat; cine a plecat joacă la nivelul Mid
 // reglajele lui Senior, alese prin mii de partide simulate
-const SP = { tu: 3, rez: 0, it: .55, stop: 6.5, nf: 4, cash: 300, rmax: 8000, st: 17500, ofv: 2.2, ofg: 1.5, auc: 1.4, aucp: 1.75, sv: .5, se: 1.1, im: .85, ic: .75, mc: 200, iv: 18500 };
+const SP = { tu: 3, rez: 0, it: .55, stop: 6.5, nf: 4, cash: 300, rmax: 8000, st: 17500, ofv: 2.2, ofg: 1.5, auc: 1.4, aucp: 1.75, sv: .5, se: 1.1, fin: .6, im: .85, ic: .75, mc: 200, iv: 18500 };
 function risc(G, i) { // cel mai mare tarif străin pe care poate cădea la următoarea aruncare, ca rezervă de bani
   const p = G.p[i]; let m = 0;
   for (let k = 2; k <= 12; k++) { const t = (p.pos + k) % 40, o = G.own[t]; if (o !== undefined && o !== i) m = Math.max(m, rent(G, t)); }
