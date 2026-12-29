@@ -19,7 +19,7 @@ const seat = (r, name, bot) => {
 const KEY = crypto.createHash('sha256').update(process.env.SECRET || crypto.randomBytes(32)).digest();
 const seal = r => {
   const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', KEY, iv);
-  const d = Buffer.concat([c.update(JSON.stringify({ code: r.code, host: r.host, short: r.short, camp: r.camp, rid: r.rid, seq: r.seq, G: r.G, players: r.players.map(p => ({ n: p.n, tk: p.tk, bot: p.bot, token: p.token })) })), c.final()]);
+  const d = Buffer.concat([c.update(JSON.stringify({ code: r.code, host: r.host, set: r.set, rid: r.rid, seq: r.seq, G: r.G, players: r.players.map(p => ({ n: p.n, tk: p.tk, bot: p.bot, token: p.token })) })), c.final()]);
   return Buffer.concat([iv, c.getAuthTag(), d]).toString('base64url');
 };
 const unseal = t => {
@@ -34,7 +34,7 @@ const BOTS = ['Investitorul', 'Inventatorul', 'Negustorul', 'Meșterul', 'Strate
 // corpul mesajului e același pentru toți jucătorii; doar «me» diferă și se pune în față
 const corp = (r, save, slab) => JSON.stringify({
   rid: r.rid, room: r.code, save, lg: slab ? 1 : undefined,
-  lobby: { host: r.host, short: r.short, camp: r.camp, players: r.players.map(p => ({ n: p.n, tk: p.tk, bot: p.bot, on: p.bot || p.conns.size > 0, pilot: !!p.pilot })) },
+  lobby: { host: r.host, set: r.set, players: r.players.map(p => ({ n: p.n, tk: p.tk, bot: p.bot, on: p.bot || p.conns.size > 0, pilot: !!p.pilot })) },
   G: r.G ? { ...r.G, deck: undefined, log: slab ? undefined : r.G.log } : null
 }).slice(1) + '\n';
 const view = (r, me, save) => '{"me":' + me + ',' + corp(r, save, false);
@@ -87,14 +87,14 @@ function tinMinte(r) {
   const ord = G.p.map((p, i) => ({ i, a: p.out ? -1e15 : E.wealth(G, p) + E.valuation(G, i) + (p.av || 0) })).sort((x, y) => (y.i === G.win) - (x.i === G.win) || y.a - x.a);
   const j = ord.map((o, loc) => { const p = G.p[o.i]; return { n: p.n, calc: !!p.calc, loc: loc + 1, avere: p.out ? 0 : Math.round(E.wealth(G, p)), exit: Math.round((p.st && p.st.ex) || 0), firme: Object.values(G.own).filter(x => x === o.i).length, iesit: p.out ? 1 : 0 }; });
   if (!j.some(x => !x.calc)) return;
-  PARTIDE.push({ t: Date.now(), camera: r.code, runde: G.rounds + 1, fel: G.camp ? 'campanie' : G.max ? 'scurt' : 'exit', j }); if (PARTIDE.length > 5000) PARTIDE = PARTIDE.slice(-5000);
+  PARTIDE.push({ t: Date.now(), camera: r.code, runde: G.rounds + 1, fel: G.camp ? 'campanie' : G.max ? 'scurt' : 'exit', ...(!G.camp && ((G.ex || E.R.exit) !== E.R.exit || (G.st || E.R.start) !== E.R.start) ? { ex: G.ex, st: G.st } : {}), j }); if (PARTIDE.length > 5000) PARTIDE = PARTIDE.slice(-5000);
   scrie(); jl(r, 'clasament', { castigator: j[0].n, runde: G.rounds + 1 });
 }
 let topC = null, topN = -1;
 function clasament() {
   if (topC && topN === PARTIDE.length) return topC;
   const m = new Map();
-  for (const g of PARTIDE) for (const x of g.j) { if (x.calc) continue; const k = x.n.trim().toLowerCase(); let o = m.get(k); if (!o) m.set(k, o = { n: x.n, jocuri: 0, victorii: 0, exit: 0, runde: 0, avere: 0 }); o.n = x.n; o.jocuri++; /* victoria se numără la exit, la puncte sau în campanie; când ceilalți doar au ieșit din joc, numai dacă s-au jucat măcar cinci runde */ if (x.loc === 1 && (x.exit > 0 || g.fel !== 'exit' || g.runde >= 5)) { o.victorii++; if (g.fel === 'exit' && x.exit > 0 && (!o.runde || g.runde < o.runde)) o.runde = g.runde; } if (x.exit > o.exit) o.exit = x.exit; if (x.avere > o.avere) o.avere = x.avere; }
+  for (const g of PARTIDE) for (const x of g.j) { if (x.calc) continue; const k = x.n.trim().toLowerCase(); let o = m.get(k); if (!o) m.set(k, o = { n: x.n, jocuri: 0, victorii: 0, exit: 0, runde: 0, avere: 0 }); o.n = x.n; o.jocuri++; /* victoria se numără la exit, la puncte sau în campanie; când ceilalți doar au ieșit din joc, numai dacă s-au jucat măcar cinci runde */ if (x.loc === 1 && (x.exit > 0 || g.fel !== 'exit' || g.runde >= 5)) { o.victorii++; if (g.fel === 'exit' && !g.ex && x.exit > 0 && (!o.runde || g.runde < o.runde)) o.runde = g.runde; } /* recordurile (cel mai mare și cel mai rapid exit) se compară doar între partidele cu pragul și banii obișnuiți */ if (!g.ex && x.exit > o.exit) o.exit = x.exit; if (x.avere > o.avere) o.avere = x.avere; }
   const top = [...m.values()].sort((a, b) => b.victorii - a.victorii || b.exit - a.exit || a.jocuri - b.jocuri).slice(0, 100);
   topN = PARTIDE.length; return topC = { partide: PARTIDE.length, top, ultimele: PARTIDE.slice(-12).reverse().map(g => ({ t: g.t, runde: g.runde, fel: g.fel, j: g.j.map(x => ({ n: x.n, calc: x.calc, loc: x.loc, exit: x.exit, avere: x.avere })) })) };
 }
@@ -146,12 +146,13 @@ function act(r, me, b) {
       p.n = n; pump(r); return {};
     }
     if (!host) return { err: 'Doar gazda poate schimba camera.' };
-    if (a === 'addbot' && r.players.length < 6) seat(r, BOTS.find(n => !r.players.some(q => q.n === n)) || 'Calculator', true);
+    if (a.startsWith('set:')) { const [, x, v] = a.split(':'), s = { ...r.set }; if (x === 'var' && E.VARI[v]) Object.assign(s, E.VARI[v], { camp: 0 }); else if (x === 'max' && v === 'camp') s.camp = 1; else if (x === 'auc') s.auc = +v ? 1 : 0; else if (E.SET[x] && E.SET[x].includes(+v)) { s[x] = +v; if (x === 'max') s.camp = 0; } else return { err: 'Setare necunoscută.' }; r.set = E.setari(s); }
+    else if (a === 'addbot' && r.players.length < 6) seat(r, BOTS.find(n => !r.players.some(q => q.n === n)) || 'Calculator', true);
     else if (a === 'rembot') { const k = r.players.map(q => q.bot).lastIndexOf(true); if (k >= 0) r.players.splice(k, 1); rehost(); }
     else if (a === 'start') {
       if (r.players.length < 2) return { err: 'E nevoie de cel puțin doi jucători.' };
-      r.short = !!b.short; r.camp = !!b.camp; r.auc = !!b.auc; r.rid = 0; r.players.forEach(q => { q.pilot = false; });
-      r.G = E.newGame(r.players.map(q => ({ n: q.n, bot: q.bot, tk: q.tk })), r.short, r.camp, r.auc);
+      if (b.short !== undefined || b.camp !== undefined || b.auc !== undefined) r.set = E.setari({ ...r.set, max: b.short ? 12 : 0, camp: b.camp, auc: !!b.auc }); /* pagina veche trimite bifele la pornire */ r.rid = 0; r.players.forEach(q => { q.pilot = false; });
+      r.G = E.newGame(r.players.map(q => ({ n: q.n, bot: q.bot, tk: q.tk })), false, r.set.camp, r.set.auc, r.set); jl(r, 'setari', r.set);
       r.G.p.forEach((q, i) => { if (r.players[i].bot) q.calc = 1; }); /* cine a pornit ca jucător al calculatorului nu intră în clasament, nici dacă un om plecat devine între timp «calculator» */
     }
     pump(r); return {};
@@ -223,10 +224,11 @@ const handle = async (req, res) => {
     if (k === 'create') {
       { const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim(), now = Date.now(), l = (CRE.get(ip) || []).filter(t => t > now - 600e3); if (l.length >= 12) return json(res, 200, { err: 'Ai deschis prea multe camere. Încearcă peste câteva minute.' }); l.push(now); CRE.set(ip, l); if (CRE.size > 5000) CRE.clear(); }
       if (rooms.size > 500) return json(res, 200, { err: 'Sunt prea multe camere deschise. Încearcă mai târziu.' });
-      const r = { code: newCode(), players: [], host: 0, short: false, camp: false, G: null, rid: 0, seq: 0, timer: null, seen: Date.now() };
+      const r = { code: newCode(), players: [], host: 0, set: E.setari(b.set && typeof b.set === 'object' ? b.set : {}), G: null, rid: 0, seq: 0, timer: null, seen: Date.now() };
       rooms.set(r.code, r); const p = seat(r, clean(b.name) || 'Gazda'); jl(r, 'camera-noua', { gazda: p.n });
       return json(res, 200, { room: r.code, token: p.token, me: 0 });
     }
+    if (k === 'info') { const r = rooms.get(String(b.room || '').toUpperCase()); return json(res, 200, r ? { room: r.code, set: r.set, gazda: r.players[r.host] ? r.players[r.host].n : '', n: r.players.length, inceput: !!r.G } : {}); } // setările se văd înainte să intri
     if (k === 'join') {
       const r = rooms.get(String(b.room || '').toUpperCase());
       if (!r) return json(res, 200, { err: 'Nu există nicio cameră cu codul ăsta.' });
@@ -245,7 +247,7 @@ const handle = async (req, res) => {
       if (!old || (old.back && Date.now() - old.back < 120000 && o.seq > old.seq0)) {
         const r = old || { code: o.code, players: [], timer: null };
         const conns = new Map(r.players.map(p => [p.token, p.conns]));
-        Object.assign(r, { host: o.host, short: o.short, camp: !!o.camp, rid: o.rid, G: o.G, seq: o.seq, seq0: o.seq, seen: Date.now(), players: o.players.map(p => ({ ...p, conns: (p.token && conns.get(p.token)) || new Set() })) });
+        Object.assign(r, { host: o.host, set: E.setari(o.set || { max: o.short ? 12 : 0, camp: o.camp }), rid: o.rid, G: o.G, seq: o.seq, seq0: o.seq, seen: Date.now(), players: o.players.map(p => ({ ...p, conns: (p.token && conns.get(p.token)) || new Set() })) });
         if (r.G && !r.G.deck) r.G.deck = [];
         if (r.G && r.G.phase === 'over') r.G.rec = 1; /* o partidă readusă gata terminată nu se mai numără o dată în clasament */
         r.acted = false; r.back = Date.now(); rooms.set(r.code, r); jl(r, 'camera-recuperata', stare(r)); pump(r);

@@ -508,11 +508,17 @@ function sellStock(G, id, n) {
 }
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-function newGame(seats, short, camp, auc) {
+// Setările camerei: pragul de exit, banii de start și durata. Valorile din afara listei cad pe cele obișnuite.
+const SET = { ex: [500000, 1000000, 1500000, 2000000], st: [20000, 30000, 50000], max: [0, 12, 20, 30] };
+const VARI = { rapid: { ex: 500000, st: 30000, max: 0 }, normal: { ex: R.exit, st: R.start, max: 0 }, lung: { ex: 1500000, st: 30000, max: 0 } };
+const setari = o => { o = o || {}; const v = (k, d) => SET[k].includes(+o[k]) ? +o[k] : d, camp = o.camp ? 1 : 0; return { ex: v('ex', R.exit), st: v('st', R.start), max: camp ? 0 : v('max', 0), camp, auc: o.auc === undefined || o.auc ? 1 : 0 }; };
+const varianta = c => c.camp ? '' : Object.keys(VARI).find(k => ['ex', 'st', 'max'].every(x => VARI[k][x] === c[x])) || '';
+const startC = G => G.st || R.start;
+function newGame(seats, short, camp, auc, set) {
   return {
-    v: 6, max: short && !camp ? 12 : 0, camp: camp ? 1 : 0, auc: auc ? 1 : 0, turn: 0, phase: 'roll', dice: [3, 4], left: 0, again: 0, ask: null, note: '', win: null, rounds: 0,
+    v: 6, ex: (set && set.ex) || R.exit, st: (set && set.st) || R.start, max: camp ? 0 : set && set.max !== undefined ? set.max : short ? 12 : 0, camp: camp ? 1 : 0, auc: auc ? 1 : 0, turn: 0, phase: 'roll', dice: [3, 4], left: 0, again: 0, ask: null, note: '', win: null, rounds: 0,
     own: {}, lv: {}, up: 0, px: Object.fromEntries(STK.map(s => [s.id, PX0])), pd: {}, fx: R.fx0, fd: 0, deck: shuffle(L.map((_, i) => i)), log: [],
-    p: seats.map(s => ({ n: s.n, bot: !!s.bot, tk: s.tk, c: R.start, l: R.lei0, vat: 0, d: 0, loan: 0, sh: {}, pos: 0, it: [], il: {}, skip: 0, out: false, ex: 0, av: 0, fl: 0, st: { rp: 0, rg: 0, lz: 0 } }))
+    p: seats.map(s => ({ n: s.n, bot: !!s.bot, tk: s.tk, c: (set && set.st) || R.start, l: R.lei0, vat: 0, d: 0, loan: 0, sh: {}, pos: 0, it: [], il: {}, skip: 0, out: false, ex: 0, av: 0, fl: 0, st: { rp: 0, rg: 0, lz: 0 } }))
   };
 }
 const cur = G => G.p[G.turn];
@@ -546,7 +552,7 @@ const itemPrice = (it, online) => online ? r100(it.c * (100 + R.online) / 100) :
 const gataExit = (G, i) => { const p = G.p[i]; return p.it.length === ITEMS.length && owned(G, i).some(t => lvl(G, t) === TOP) && valuation(G, i) >= exitAt(G, i); };
 const canExit = (G, i) => gataExit(G, i) && !(G.p[i].loan > 0);
 // În campanie, fiecare exit făcut ridică pragul următorului cu jumătate din pragul de bază
-function exitAt(G, i) { return G.camp ? R.campMin : R.exit; } // în campanie poți ieși și cu o firmă mică: contează cât strângi
+function exitAt(G, i) { return G.camp ? R.campMin : G.ex || R.exit; } // în campanie poți ieși și cu o firmă mică: contează cât strângi
 const campScore = (G, i) => (G.p[i].av || 0) + wealth(G, G.p[i]) + valuation(G, i);
 
 function withdraw(p, net) { // scoate din depozit suma netă cerută; taxa este de 5%
@@ -591,7 +597,7 @@ function pay(G, i, amt, to) {
     }
   }
   if (paid < amt && G.camp) { // în campanie nu ieși din joc: o iei de la capăt, cu ce ai învățat
-    p.c = R.start / 2; p.l = R.lei0 / 2; p.d = 0; p.sh = {}; p.vat = 0; p.loan = 0; p.skip = 1; p.fl = (p.fl || 0) + 1; G.again = 0;
+    p.c = startC(G) / 2; p.l = R.lei0 / 2; p.d = 0; p.sh = {}; p.vat = 0; p.loan = 0; p.skip = 1; p.fl = (p.fl || 0) + 1; G.again = 0;
     say(G, `${p.n} a dat faliment. O ia de la capăt cu ${lei(p.c)} și ${ron(p.l)}, cu tot ce a învățat.`);
     return false;
   }

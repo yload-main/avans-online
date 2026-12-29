@@ -66,7 +66,17 @@ td.act{color:var(--gold2)}
 .ult h3{font:800 19px/1.2 Archivo,sans-serif;margin:6px 0 4px;color:var(--gold2);word-break:break-word}
 .ult p{margin:0;color:#c7c0b2;font-size:15px}
 footer{padding:36px 0 56px;color:var(--mut);font-size:14px;border-top:1px solid rgba(210,180,115,.14);margin-top:30px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-@media(max-width:860px){.hero{grid-template-columns:1fr;padding:28px 0 40px;gap:30px}.pasi{grid-template-columns:1fr}header nav{display:none}th.h,td.h{display:none}th,td{padding:12px 6px}th:first-child,td:first-child{padding-left:12px}th:last-child,td:last-child,th:nth-last-child(2),td:nth-last-child(2){padding-right:12px}td.loc{width:30px;font-size:15px}th{font-size:10px;letter-spacing:.08em}td.nm{font-size:15px}td.num{font-size:14px}.wrap{padding:0 16px}.btn{flex:1 1 100%}.cod .btn{flex:0 0 auto}}
+.reg{border-top:1px solid var(--line)}
+.reg details{border-bottom:1px solid rgba(210,180,115,.18)}
+.reg summary{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:56px;padding:10px 0;cursor:pointer;font:800 19px/1.2 Archivo,sans-serif;list-style:none}
+.reg summary::-webkit-details-marker{display:none}.reg summary::after{content:"+";color:var(--gold);font-size:24px;line-height:1}.reg details[open] summary::after{content:"–"}
+.reg summary:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.reg p{margin:0 0 16px;max-width:46em;color:#c7c0b2}
+.ver article{display:grid;grid-template-columns:180px 1fr;gap:24px;padding:24px 0;border-top:1px solid var(--line)}
+.ver time{font:800 17px/1.3 Archivo,sans-serif;color:var(--gold2)}
+.ver h3{font:800 21px/1.2 Archivo,sans-serif;margin:0 0 10px}
+.ver ul{margin:0;padding-left:20px;color:#c7c0b2;font-size:16px}.ver li{margin:5px 0;max-width:46em}
+@media(max-width:860px){.ver article{grid-template-columns:1fr;gap:8px}.hero{grid-template-columns:1fr;padding:28px 0 40px;gap:30px}.pasi{grid-template-columns:1fr}header nav{display:none}th.h,td.h{display:none}th,td{padding:12px 6px}th:first-child,td:first-child{padding-left:12px}th:last-child,td:last-child,th:nth-last-child(2),td:nth-last-child(2){padding-right:12px}td.loc{width:30px;font-size:15px}th{font-size:10px;letter-spacing:.08em}td.nm{font-size:15px}td.num{font-size:14px}.wrap{padding:0 16px}.btn{flex:1 1 100%}.cod .btn{flex:0 0 auto}}
 @media(prefers-reduced-motion:no-preference){.btn{transition:filter .15s,background .15s}}
 </style>
 </head>
@@ -74,7 +84,7 @@ footer{padding:36px 0 56px;color:var(--mut);font-size:14px;border-top:1px solid 
 <div class="wrap">
 <header>
  <a class="logo" href="/" aria-label="Exit, pagina de început">EXIT</a>
- <nav><a href="#cum">Cum se joacă</a><a href="#clasament">Clasament</a><a href="#partide">Ultimele partide</a></nav>
+ <nav><a href="#cum">Cum se joacă</a><a href="#reguli">Reguli</a><a href="#clasament">Clasament</a><a href="#partide">Ultimele partide</a><a href="#versiuni">Versiuni</a></nav>
 </header>
 
 <main>
@@ -85,7 +95,7 @@ footer{padding:36px 0 56px;color:var(--mut);font-size:14px;border-top:1px solid 
   <p class="lead">Pornești cu 30.000 €. Cumperi firme, le crești, înveți cele șase competențe de antreprenor și vinzi tot când afacerea ta ajunge la un milion. Se joacă online, cu prietenii, în camere de până la șase.</p>
   <div class="cta">
    <a class="btn go" href="/index-lux.html?noapte">Joacă acum</a>
-   <a class="btn" href="/index-lux.html?clasic">Stil clasic</a>
+   <a class="btn" href="/index-lux.html?clasic">Stil Light, pentru dispozitive mai slabe</a>
   </div>
   <form class="cod" id="cod">
    <label for="cc">Ai un cod de cameră?</label>
@@ -113,6 +123,29 @@ footer{padding:36px 0 56px;color:var(--mut);font-size:14px;border-top:1px solid 
  </div>
 </section>
 
+<section id="reguli">
+ <span class="eyebrow">Regulile jocului</span>
+ <h2>Toate regulile</h2>
+ <p class="sub">Aceleași reguli ca în joc. Apasă pe un titlu ca să-l deschizi.</p>
+ <div class="reg">
+  <details open><summary>Cum câștigi</summary><div><p>Faci exit: îți vinzi toate firmele și te retragi. Ai voie când ai toate cele șase competențe de antreprenor, cel puțin o firmă crescută la maximum și firme evaluate în total la un milion de euro (sau cât ați ales la setări). Dacă ai credit la bancă, îl plătești întâi: cu datorii nu poți face exit. Când ai condițiile la rândul tău, exitul se anunță singur și începe ultima rundă: ceilalți mai au câte o tură, apoi vinzi. Dacă între timp încă cineva are condițiile, câștigă cel cu evaluarea mai mare. Dacă intri în credit, vânzarea se amână până îl plătești. Câștigi și dacă toți ceilalți ies din joc.</p></div></details>
+  <details><summary>Rândul tău</summary><div><p>Pornești cu 30.000 € (sau cât ați ales la setări) și 10.000 lei. Dai cu două zaruri și mergi înainte, niciodată înapoi. La dublă mai arunci o dată. O tură de tablă e un an: când treci de Start încasezi 30.000 € din contracte și plătești TVA-ul strâns și salariile pe un an; dacă te oprești chiar acolo, încasezi 40.000 €.</p></div></details>
+  <details><summary>Firmele</summary><div><p>Cine se oprește pe o firmă liberă o poate cumpăra. Cine se oprește pe a altcuiva îi plătește tariful. Fiecare firmă are o pereche de aceeași culoare: dacă le ai pe amândouă, ai o multinațională și tariful se dublează la amândouă.</p></div></details>
+  <details><summary>Licitația</summary><div><p>Dacă nu cumperi firma liberă pe care ai ajuns, ea se strigă între toți jucătorii, de la prețul de listă. Gazda poate opri licitația la setări.</p></div></details>
+  <details><summary>Creșterea firmei</summary><div><p>Fiecare firmă crește pe ideea ei: la plimbările cu barca îți iei a doua barcă și apoi o flotă, la terasă pui mai multe mese. La rândul tău poți investi într-o firmă a ta, o singură treaptă pe tură: prima treaptă costă trei sferturi din prețul firmei și ridică tariful de 2,5 ori, a doua costă o dată și jumătate prețul și ridică tariful de 6 ori. O firmă e evaluată la de 20 de ori tariful ei. Multinaționala îți dublează tariful încasat, dar la evaluare adaugă doar 25%.</p></div></details>
+  <details><summary>Angajații și salariile</summary><div><p>O firmă are un angajat la început, trei după prima treaptă și șase după a doua. De fiecare dată când treci de Start plătești salariile pe un an: 5.000 lei pentru fiecare angajat. Dacă nu se oprește nimeni la firmele tale, salariile te costă mai mult decât încasezi. Angajații buni costă: fiecare nivel de competență peste primul scumpește salariile cu 3%.</p></div></details>
+  <details><summary>Euro și lei</summary><div><p>Firmele, tarifele și cursurile sunt în euro. Cheltuielile de pe tablă, salariile și TVA-ul se plătesc în lei, din contul în lei. Schimbi la casa de schimb, la rândul tău; cursul pornește de la 5 lei și se mișcă în fiecare rundă, între 4,50 și 5,60. Dacă nu ai lei când trebuie să plătești, banca schimbă singură, cu 50 de bani mai prost la fiecare euro.</p></div></details>
+  <details><summary>TVA</summary><div><p>Din fiecare tarif încasat de la alt jucător, 21% este TVA: banii îți rămân în cont, dar îi datorezi statului. Când treci de Start îi plătești în lei, la cursul zilei.</p></div></details>
+  <details><summary>Competențele</summary><div><p>Sunt șase: echipă, marketing, vânzări, finanțe, contracte și negociere. Le înveți la Școala de business (11) și la Conferința de antreprenoriat (33) sau online, oricând e rândul tău, cu 15% în plus. Unele se câștigă din știri; dacă o știi deja, urci un nivel.</p><p>Fiecare competență are cinci niveluri. Nivelul următor costă 2.000 € înmulțit cu nivelul la care ești: 2.000, 4.000, 6.000 și 8.000 €. Fiecare nivel peste primul îți crește cu 15% toate tarifele, deci și evaluarea firmelor, dar și salariile cu 3%.</p></div></details>
+  <details><summary>Depozitul</summary><div><p>Aduce 5% de fiecare dată când treci de Start sau te oprești pe Dobânda. Banii din depozit sunt feriți de știrile cu înșelătorii și de impozitul pe profit. Când îi scoți, banca oprește 5%.</p></div></details>
+  <details><summary>Bursa</summary><div><p>Poți cumpăra acțiuni la trei firme cotate: Nvidia, Tesla și Apple. Un pachet pornește de la 2.000 €. La începutul fiecărei runde prețurile se mișcă: pot urca sau scădea, cel mai tare la Tesla și cel mai puțin la Apple. Cumperi și vinzi la rândul tău, la prețul zilei, fără comision.</p></div></details>
+  <details><summary>Fără bani</summary><div><p>Ca să nu ajungi la faliment, poți vinde o firmă altui jucător, la prețul pe care îl cereți voi, sau poți accepta oferta lui. Dacă tot nu poți plăti, banca folosește pe rând leii, depozitul și acțiunile, apoi îți dă credit, cu dobândă de 20% la fiecare Start, până la o optime din evaluarea firmelor tale. La rândul tău dai creditul înapoi sau vinzi băncii firma pe care o alegi, la un sfert din evaluare. Dacă treci de limita de credit, intri în insolvență: banca îți ia singură firme, cât mai puține. Dacă nici așa nu ajunge, ieși din joc.</p></div></details>
+  <details><summary>Setările partidei</summary><div><p>Gazda alege înainte de start pragul de exit, banii de start și durata, sau una dintre variantele Rapid, Normal și Lung. După pornire nu se mai schimbă.</p><p>Dacă ați ales 12, 20 sau 30 de runde și nimeni n-a făcut exit până atunci, câștigă cine are cele mai multe puncte: fiecare nivel de competență 1 punct și câte un punct la fiecare 10.000 € din evaluarea firmelor. La egalitate contează averea.</p></div></details>
+  <details><summary>Campanie</summary><div><p>Alegeți „Campanie” la durată ca să jucați pe mai multe zile. Jocul se salvează singur și îl reluați de unde ați rămas. Un exit nu mai încheie jocul: îți vinzi firmele, pui deoparte 80% din bani ca avere, păstrezi 20% și competențele și pornești următoarea afacere. Poți face exit de cum ai cele șase competențe, o firmă crescută la maximum și firme evaluate la 500.000 € și niciun credit neplătit, deci un exit mic aduce puțin, iar unul mare aduce mult. Câștigă cine strânge primul cinci milioane de euro puși deoparte din exituri. Dacă dai faliment nu ieși din joc: o iei de la capăt cu jumătate din banii de start. Campania se poate încheia oricând: câștigă cine a pus cel mai mult deoparte din exituri, apoi cea mai mare avere.</p></div></details>
+  <details><summary>Știrea zilei</summary><div><p>Sunt 44 de știri, amestecate la început. Cele care te trimit pe altă căsuță te duc tot înainte, așa că încasezi anul dacă treci de Start.</p></div></details>
+ </div>
+</section>
+
 <section id="clasament">
  <span class="eyebrow">Clasament</span>
  <h2>Cei mai buni antreprenori</h2>
@@ -129,6 +162,16 @@ footer{padding:36px 0 56px;color:var(--mut);font-size:14px;border-top:1px solid 
  <span class="eyebrow">Ultimele partide</span>
  <h2>Ce s-a jucat de curând</h2>
  <div class="ult" id="ult"></div>
+</section>
+
+<section id="versiuni">
+ <span class="eyebrow">Versiuni</span>
+ <h2>Ce s-a schimbat</h2>
+ <div class="ver">
+  <article><time>29 decembrie</time><div><h3>Ultima rundă și setările partidei</h3><ul><li>Exitul se anunță, iar ceilalți mai au câte o tură. Câștigă evaluarea cea mai mare.</li><li>Gazda alege pragul de exit, banii de start și durata, sau o variantă gata făcută: Rapid, Normal, Lung.</li><li>Cine primește un link vede setările înainte să intre în cameră.</li><li>Stilul Light e o tablă plată, fără scena 3D, pentru dispozitive mai slabe.</li><li>Cu credit la bancă nu mai poți face exit.</li><li>Piesa „Exit” se aude în camera de așteptare.</li><li>Regulile și lista de versiuni sunt pe prima pagină.</li></ul></div></article>
+  <article><time>28 decembrie</time><div><h3>Clasament, licitații și televizor</h3><ul><li>Clasamentul partidelor online, pe prima pagină.</li><li>Licitație pentru firma pe care jucătorul la rând n-o cumpără.</li><li>Patru firme noi pe tablă, 20 în total.</li><li>Mod televizor: tabla pe ecranul mare, fiecare joacă de pe dispozitivul lui.</li><li>Pilot automat: calculatorul joacă în locul tău până îl oprești.</li><li>Rotire la 360° în jurul tablei și graficul acțiunilor pe runde.</li><li>Teme Light și Premium, volum separat, dedicații muzicale.</li><li>Tabla 3D își revine singură dacă placa video cedează.</li></ul></div></article>
+  <article><time>27 decembrie</time><div><h3>Jocul devine Exit</h3><ul><li>Firme care cresc pe ideea lor, șase competențe pe niveluri și exit la un milion.</li><li>Euro și lei, curs valutar, TVA, salarii și bursă cu Nvidia, Tesla și Apple.</li><li>Campanie pe mai multe zile, cu mai multe exituri.</li><li>Credit la bancă, vânzare de firme între jucători, insolvență.</li><li>Biroul Premium: tabla, pionii, zarurile și clădirile în 3D.</li><li>Ghid cu voce pe fiecare căsuță și voce în direct între jucători.</li><li>Camere online cu link de invitație, care rezistă la repornirea serverului.</li></ul></div></article>
+ </div>
 </section>
 </main>
 
