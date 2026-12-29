@@ -101,16 +101,19 @@ function clasament() {
 const jlog = r => { const G = r.G; if (!LOG || !G) { r.jTop = undefined; return; } const nou = []; for (let k = 0; k < G.log.length && k < 25 && G.log[k] !== r.jTop; k++) nou.push(G.log[k]); if (nou.length) { r.jTop = G.log[0]; nou.reverse().forEach(l => jl(r, 'joc', String(l).split('\t')[0])); } if (G.phase === 'over' && !r.jOver) { r.jOver = true; jl(r, 'sfarsit', stare(r)); } if (G.phase !== 'over') r.jOver = false; };
 function drop(r) { jl(r, 'camera-inchisa'); clearTimeout(r.timer); r.players.forEach(p => p.conns.forEach(res => res.end(JSON.stringify({ gone: true }) + '\n'))); if (r.tv) r.tv.forEach(res => res.end(JSON.stringify({ gone: true }) + '\n')); rooms.delete(r.code); }
 
+const PAUZA_INS = 9500;
 // Mută pionul pas cu pas și joacă în locul calculatorului sau al celui plecat
 function pump(r) {
   clearTimeout(r.timer); r.timer = null; r.seen = Date.now(); r.seq++; if (r.G && E.autoExit(r.G)) jl(r, r.G.phase === 'over' ? 'exit-automat' : 'exit-anuntat', (r.G.p[r.G.phase === 'over' ? r.G.win : r.G.turn] || {}).n); jlog(r); tinMinte(r); cast(r);
   const G = r.G; if (!G || G.phase === 'over') return;
-  if (G.phase === 'move') { r.timer = setTimeout(() => { E.step(G); pump(r); }, 170); return; }
+  if (G.ins && G.ins.k !== G.insV) { G.insV = G.ins.k; r.stop = Date.now() + PAUZA_INS; jl(r, 'insolventa', { cine: (G.p[G.ins.i] || {}).n, firme: G.ins.t.length }); } // la insolvență jocul stă pe loc, cât vede toată camera ce s-a întâmplat
+  const stop = Math.max(0, (r.stop || 0) - Date.now());
+  if (G.phase === 'move') { r.timer = setTimeout(() => { E.step(G); pump(r); }, stop || 170); return; }
   const i = E.answerer(G), p = r.players[i];
   const auto = p.bot || p.pilot; /* pilot automat: omul a cerut ca serverul să joace în locul lui până îl oprește */
   const away = !auto && p.conns.size === 0;
   if (!auto && !away) return;
-  const ms = away && G.ask && G.ask.k === 'auc' ? 800 /* licitația nu așteaptă după cine nu mai e conectat */ : away ? (p.afk ? 6000 : 60000) : G.ask && G.ask.k === 'loz' ? 1600 : G.phase === 'end' ? 600 : 450; // pauzele calculatorului: destul cât să vezi ce a făcut, fără să aștepți după el
+  const ms = stop + (away && G.ask && G.ask.k === 'auc' ? 800 /* licitația nu așteaptă după cine nu mai e conectat */ : away ? (p.afk ? 6000 : 60000) : G.ask && G.ask.k === 'loz' ? 1600 : G.phase === 'end' ? 600 : 450); // pauzele calculatorului: destul cât să vezi ce a făcut, fără să aștepți după el
   r.timer = setTimeout(() => {
     if (!(p.bot || p.pilot) && p.conns.size > 0) return pump(r);
     if (away && !(G.ask && G.ask.k === 'auc')) p.afk = true;

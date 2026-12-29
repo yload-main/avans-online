@@ -572,14 +572,14 @@ function pay(G, i, amt, to) {
     const take = Math.min(amt - p.c, Math.max(0, creditCap(G, i) - (p.loan || 0)));
     if (take > 0) { p.loan = (p.loan || 0) + take; p.c += take; G.log.unshift(`${p.n} nu are destui bani: banca îi dă un credit de ${lei(take)}, cu dobândă de ${R.loanRate}% pe an.`); }
   }
-  let forced = 0;
+  let forced = 0; const dus = []; let luat = 0; // firmele luate de bancă și cât a dat pe ele, pentru anunțul de pe ecran
   while (p.c < amt) {
     // insolvență: banca dă un sfert din evaluare; se vinde cea mai mică firmă care acoperă plata, ca să pierzi cât mai puține
     const os = owned(G, i).sort((a, z) => bankPays(G, a) - bankPays(G, z)), need = amt - p.c;
     let b = os.find(t => bankPays(G, t) >= need); if (b === undefined) b = os[os.length - 1];
     if (b === undefined) break;
     if (!forced++) G.log.unshift(`${p.n} a depășit limita de credit și intră în insolvență.`);
-    const got = bankPays(G, b); p.c += got; delete G.own[b]; delete G.lv[b];
+    const got = bankPays(G, b); p.c += got; delete G.own[b]; delete G.lv[b]; dus.push(b); luat += got;
     G.log.unshift(`${p.n} vinde băncii „${T[b].n}” cu ${lei(got)}, un sfert din evaluare.`);
   }
   const paid = Math.min(p.c, amt);
@@ -591,11 +591,12 @@ function pay(G, i, amt, to) {
     while (over > 0) {
       const os = owned(G, i).sort((a, z) => bankPays(G, a) - bankPays(G, z)); let b = os.find(t => bankPays(G, t) / 2 >= over); if (b === undefined) b = os[os.length - 1];
       if (b === undefined) break;
-      const got = bankPays(G, b), x = Math.min(got, p.loan); delete G.own[b]; delete G.lv[b]; p.loan -= x; p.c += got - x;
+      const got = bankPays(G, b), x = Math.min(got, p.loan); delete G.own[b]; delete G.lv[b]; p.loan -= x; p.c += got - x; dus.push(b); luat += got;
       G.log.unshift(`${p.n} vinde băncii „${T[b].n}” cu ${lei(got)} ca să-și micșoreze creditul.`);
       over = p.loan - creditCap(G, i);
     }
   }
+  if (forced || paid < amt) G.ins = { k: (G.ins ? G.ins.k : 0) + 1, i, t: dus, s: luat, ...(paid < amt ? { f: 1 } : {}) }; // k crește la fiecare insolvență; f: a dat faliment
   if (paid < amt && G.camp) { // în campanie nu ieși din joc: o iei de la capăt, cu ce ai învățat
     p.c = startC(G) / 2; p.l = R.lei0 / 2; p.d = 0; p.sh = {}; p.vat = 0; p.loan = 0; p.skip = 1; p.fl = (p.fl || 0) + 1; G.again = 0;
     say(G, `${p.n} a dat faliment. O ia de la capăt cu ${lei(p.c)} și ${ron(p.l)}, cu tot ce a învățat.`);
