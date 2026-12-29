@@ -218,7 +218,7 @@ const staff = (G, i) => owned(G, i).reduce((s, t) => s + EMP[lvl(G, t)], 0);
 const wages = (G, i) => r100(staff(G, i) * R.sal * (1 + R.lvs * skill(G.p[i]) / 100)); // salariile pe un an, în lei, plătite la Start
 const bankPays = (G, t) => Math.max(Math.floor(worth(G, t) / 2), r100(value(G, t) / 4)); // cât dă banca la o vânzare silită
 const creditCap = (G, i) => Math.floor(owned(G, i).reduce((s, t) => s + bankPays(G, t), 0) / 2 / 100) * 100; // limita de credit
-const botPays = (G, t) => Math.max(worth(G, t), r100(value(G, t) * .6)); // cât dă cel mult calculatorul
+const botPays = (G, t, to) => to !== undefined && nivel(G.p[to]) === 3 && G.own[pairOf(t)] !== to ? worth(G, t) : Math.max(worth(G, t), r100(value(G, t) * .6)); // cât dă cel mult calculatorul
 const valuation = (G, i) => owned(G, i).reduce((s, t) => s + value(G, t), 0);
 const itemPrice = (it, online) => online ? r100(it.c * (100 + R.online) / 100) : it.c;
 // condițiile de exit fără credit; exitul se face doar fără datorii la bancă
@@ -504,7 +504,7 @@ function putUp(G, t, to, amt) { // îți vinzi o firmă altui jucător, cu trept
   const p = cur(G), q = G.p[to]; amt = whole(amt);
   if (!free(G) || !T[t] || G.own[t] !== G.turn || !q || to === G.turn || q.out || !(amt > 0)) return false;
   if (q.bot) {
-    if (amt <= botPays(G, t) && spend(q) - amt >= 3000) { pay(G, to, amt, G.turn); G.own[t] = to; say(G, `${p.n} îi vinde lui ${q.n} „${T[t].n}” cu ${lei(amt)}.`); }
+    if (amt <= botPays(G, t, to) && spend(q) - amt >= 3000) { pay(G, to, amt, G.turn); G.own[t] = to; say(G, `${p.n} îi vinde lui ${q.n} „${T[t].n}” cu ${lei(amt)}.`); }
     else say(G, `${q.n} nu cumpără „${T[t].n}” cu ${lei(amt)}.`);
   } else { G.ask = { k: 'offer', sale: 1, to, t, amt, back: G.phase }; G.phase = 'ask'; }
   return true;
@@ -591,7 +591,7 @@ function sprint(G) { // cine a anunțat își crește evaluarea; ceilalți risc�
 // Nivelurile calculatorului: 1 Junior, 2 Mid, 3 Senior. Nimeni nu vede zarurile sau cărțile dinainte.
 const NIV = { 1: 'Junior', 2: 'Mid', 3: 'Senior' }, nivel = q => q && q.bot && NIV[q.nv] ? q.nv : 2; // pilotul automat și cine a plecat joacă la nivelul Mid
 // reglajele lui Senior, alese prin mii de partide simulate
-const SP = { tu: 5, rez: 0, it: .45, stop: 7, nf: 4, cash: 0, rmax: 8000, st: 15000, ofv: 2, ofg: 1, auc: 2.2, aucp: 2 };
+const SP = { tu: 3, rez: 0, it: .55, stop: 6.5, nf: 4, cash: 300, rmax: 8000, st: 17500, ofv: 2.2, ofg: 1.5, auc: 1.4, aucp: 1.75, im: .85, ic: .75, mc: 200, iv: 18500 };
 function risc(G, i) { // cel mai mare tarif străin pe care poate cădea la următoarea aruncare, ca rezervă de bani
   const p = G.p[i]; let m = 0;
   for (let k = 2; k <= 12; k++) { const t = (p.pos + k) % 40, o = G.own[t]; if (o !== undefined && o !== i) m = Math.max(m, rent(G, t)); }
@@ -611,10 +611,10 @@ function senior(G) { // pune fiecare euro unde îi crește cel mai mult evaluare
   if (canExit(G, i) && exit(G)) return;
   if (sprint(G)) return;
   if (p.loan > 0) {
-    if (p.c > 1500 && repay(G, p.c - 1000)) return;
+    if (p.c > 1500 && (valuation(G, i) >= exitAt(G, i) * SP.im || p.loan > creditCap(G, i) * SP.ic) && repay(G, p.c - 1000)) return; // o investiție aduce mai mult decât dobânda: creditul îl plătește aproape de exit sau când se apropie de limită
     if (gataExit(G, i)) { if (p.d > 0 && takeOut(G, p.d)) return; const s = STK.find(x => sh(p, x.id)); if (s && sellStock(G, s.id, sh(p, s.id))) return; }
   }
-  const v0 = valuation(G, i), prag = exitAt(G, i), mele = owned(G, i), libere = T.filter((t, k) => t.k === 'biz' && G.own[k] === undefined).length, tinta = libere > 3 && mele.length < SP.nf ? SP.cash : 0, lim = bani() - Math.max(1500, tinta, Math.min(SP.rmax, risc(G, i) * SP.rez)), acts = []; let oblig = 0;
+  const v0 = valuation(G, i), prag = exitAt(G, i), mele = owned(G, i), libere = T.filter((t, k) => t.k === 'biz' && G.own[k] === undefined).length, tinta = libere > 3 && mele.length < SP.nf ? SP.cash : 0, lim = bani() - Math.max(SP.mc, tinta, Math.min(SP.rmax, risc(G, i) * SP.rez)), acts = []; let oblig = 0;
   // cât lasă firmele pe tablă într-o tură completă: tarifele așteptate de la ceilalți minus salariile
   const flux = K => owned(K, i).reduce((s, t) => s + rent(K, t), 0) * .143 * .79 * (alive(K).length - 1) - wages(K, i) / fx(K), fl0 = flux(G), ture = SP.tu * Math.max(0, 1 - v0 / prag);
   const add = (c, g, f) => { if (c > 0 && c <= lim && g > 0) acts.push({ c, g: g / c, f }); };
@@ -627,7 +627,7 @@ function senior(G) { // pune fiecare euro unde îi crește cel mai mult evaluare
   });
   ITEMS.forEach(x => {
     if (!canLearn(p, x.id)) return; const c = lvPrice(p, x, 1), f = K => buyItem(K, x.id, true);
-    if (p.it.includes(x.id)) { const l = p.il && p.il[x.id]; cand(c, f, () => { (p.il = p.il || {})[x.id] = (l || 1) + 1; }, () => { if (l === undefined) delete p.il[x.id]; else p.il[x.id] = l; }); } else if (x.c < 2000) add(c, Math.max(v0 * R.lvb / 100, 15000), f); else if (v0 >= prag * SP.it) { oblig = 1; add(c, 1e9, f); } // cele două competențe scumpe sunt condiție de exit: le ia când firmele au prins putere
+    if (p.it.includes(x.id)) { const l = p.il && p.il[x.id]; cand(c, f, () => { (p.il = p.il || {})[x.id] = (l || 1) + 1; }, () => { if (l === undefined) delete p.il[x.id]; else p.il[x.id] = l; }); } else if (x.c < 2000) add(c, Math.max(v0 * R.lvb / 100, SP.iv), f); else if (v0 >= prag * SP.it) { oblig = 1; add(c, 1e9, f); } // cele două competențe scumpe sunt condiție de exit: le ia când firmele au prins putere
   });
   const b = acts.sort((x, y) => y.g - x.g).find(x => !oblig || x.g * x.c >= 1e8 || x.g >= SP.stop); // când strânge pentru o competență obligatorie, nu mai cheltuie pe altceva
   if (b) {
