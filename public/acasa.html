@@ -135,6 +135,9 @@ th.h,td.h{display:none}td,th{padding-inline:8px}.tabs{gap:6px 20px}
 .sp h1{max-width:8.4em}.sp .lead{font-size:19px;max-width:27em;margin:24px 0 32px;color:#ddd3c4}
 .sp:not(.erou)::before{content:"";position:absolute;left:0;bottom:0;width:min(1000px,72vw);height:62vh;background:radial-gradient(farthest-side at 0 100%,rgba(8,6,5,.97) 0,rgba(8,6,5,.93) 44%,rgba(8,6,5,.5) 72%,transparent)}.sp.exitt::before{opacity:.75}.sp .w{position:relative}
 .fix{display:none}
+.mel{position:fixed;right:28px;bottom:26px;z-index:6;display:flex;align-items:center;gap:11px;min-height:46px;padding:0 17px;border-radius:6px;border:1px solid rgba(245,238,226,.34);background:rgba(10,8,7,.72);color:var(--ink);font:600 15px/1 Inter,sans-serif;cursor:pointer;transition:opacity .4s}
+.mel[hidden]{display:none}.mel:hover{border-color:var(--ink)}.mel.dus{opacity:0;pointer-events:none;visibility:hidden}
+.mel i{display:flex;align-items:flex-end;gap:3px;height:15px}.mel i b{width:3px;height:5px;background:var(--brass);border-radius:1px}.mel[aria-pressed=true] i b{animation:sunet .8s ease-in-out infinite alternate}.mel i b:nth-child(2){animation-delay:-.5s!important}.mel i b:nth-child(3){animation-delay:-.25s!important}@keyframes sunet{to{height:15px}}
 .et{position:absolute;left:0;top:0;opacity:0;font-size:15px;line-height:1.35}
 .et i{position:absolute;left:0;top:0;width:74px;height:1px;background:var(--brass);transform-origin:0 0;transform:rotate(-148deg)}
 .et i::before{content:"";position:absolute;left:-4px;top:-4px;width:9px;height:9px;border-radius:50%;background:var(--brass)}
@@ -143,11 +146,11 @@ th.h,td.h{display:none}td,th{padding-inline:8px}.tabs{gap:6px 20px}
 .et dl{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:3px 12px;margin:10px 0 0}.et dt{color:#cfc4b4}.et dd{margin:0;text-align:right;font-weight:700;color:var(--brass);font-variant-numeric:tabular-nums}
 .pasi{position:absolute;right:28px;top:50%;transform:translateY(-50%);list-style:none;margin:0;padding:0;font-size:14px;text-align:right;color:#cdc2b2;text-shadow:0 0 8px #000,0 0 3px #000}
 .pasi li{padding:7px 16px 7px 0;border-right:2px solid rgba(245,238,226,.16)}.pasi li.on{color:var(--ink);font-weight:600;border-color:var(--brass)}
-.plat .poveste{height:auto}.plat .scena3d{display:none}.plat .spuse{position:static}
+.plat .poveste{height:auto}.plat .scena3d,.plat .mel{display:none}.plat .spuse{position:static}
 .plat .sp{position:relative;opacity:1!important;visibility:visible!important;transform:none!important;min-height:92svh;overflow:hidden;pointer-events:auto}.plat .sp:not(:has(.fix)){min-height:0;padding-top:90px}
 .plat .sp::before{display:none}.plat .fix{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.plat .fix+.w{position:relative}.plat .sp:has(.fix)::before{content:"";display:block;width:auto;height:auto;position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,rgba(10,8,7,.96),rgba(10,8,7,.6) 34%,transparent 66%)}.plat .sp .w{z-index:2}
-@media(max-width:1000px){.et i{width:30px;transform:rotate(-90deg)}.et div{right:auto;left:-104px;top:-30px;transform:translateY(-100%);width:208px;padding:11px 14px}.pasi{display:none}.voal{background:linear-gradient(0deg,rgba(10,8,7,.97) 0,rgba(10,8,7,.88) 34%,transparent 60%),linear-gradient(180deg,rgba(10,8,7,.62),transparent 14%)}}
-@media(max-width:760px){.sp{height:100svh;bottom:auto}.plat .sp{height:auto}.sp .w{padding-bottom:26px}.sp p,.sp .lead{font-size:16px;margin:12px 0 18px}.sp p{margin-bottom:0}.sp .lead{margin-bottom:18px}.sp h1{font-size:34px}.sp .cod{margin-top:16px}.sp .cta{gap:9px;margin-top:18px}.sp .lead+.cta{margin-top:0}.sp .btn{min-height:50px}.sp .cod .btn{min-height:46px}}
+@media(max-width:1000px){.mel{top:14px;bottom:auto;right:18px;min-height:44px;padding:0 13px}.et i{width:30px;transform:rotate(-90deg)}.et div{right:auto;left:-104px;top:-30px;transform:translateY(-100%);width:208px;padding:11px 14px}.pasi{display:none}.voal{background:linear-gradient(0deg,rgba(10,8,7,.97) 0,rgba(10,8,7,.88) 34%,transparent 60%),linear-gradient(180deg,rgba(10,8,7,.62),transparent 14%)}}
+@media(max-width:760px){.sp{height:100svh;bottom:auto}.plat .sp{height:auto}.mel{width:46px;justify-content:center;padding:0}.mel span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.sp .w{padding-bottom:26px}.sp p,.sp .lead{font-size:16px;margin:12px 0 18px}.sp p{margin-bottom:0}.sp .lead{margin-bottom:18px}.sp h1{font-size:34px}.sp .cod{margin-top:16px}.sp .cta{gap:9px;margin-top:18px}.sp .lead+.cta{margin-top:0}.sp .btn{min-height:50px}.sp .cod .btn{min-height:46px}}
 
 </style>
 </head>
@@ -160,6 +163,7 @@ th.h,td.h{display:none}td,th{padding-inline:8px}.tabs{gap:6px 20px}
  <div class="et" id="et" aria-hidden="true"><i></i><div><b>Librărie la Iași</b><span id="etr"></span><dl><dt>Tarif</dt><dd id="ett"></dd><dt>Evaluare</dt><dd id="ete"></dd></dl></div></div>
  <ol class="pasi" aria-hidden="true"><li>Start</li><li>Zaruri</li><li>Firmă</li><li>Creștere</li><li>Masa</li><li>Exit</li></ol>
 </div>
+<button type="button" class="mel" id="mel" aria-pressed="false" hidden><i aria-hidden="true"><b></b><b></b><b></b></i><span>Pornește melodia</span></button>
 <div class="spuse">
  <div class="sp erou" data-t="0" data-in="-1" data-out=".3"><img class="fix" src="data:," data-s="erou" alt=""><div class="w">
   <h1>Construiești firme. Faci exit primul.</h1>
@@ -286,8 +290,16 @@ const pagina=t=>{const dupa=P.getBoundingClientRect().bottom-innerHeight;
  if(A&&o){const q=A.punct(-.0795-.02,-.383,(innerWidth<=1000?[.056,.08,.118]:[.03,.05,.085])[k]);et.style.transform='translate('+q[0].toFixed(1)+'px,'+q[1].toFixed(1)+'px)';et.lastElementChild.style.left='';if(innerWidth<=1000)et.lastElementChild.style.left=(Math.max(14,Math.min(innerWidth-222,q[0]-104))-q[0]).toFixed(1)+'px'}};
 const bucla=n=>{requestAnimationFrame(bucla);const w=vreau(),dt=Math.min(.1,(n-ultim)/1000);ultim=n;if(T<0)T=w;T+=(w-T)*(1-Math.exp(-dt*7));if(Math.abs(w-T)<.0004)T=w;
  if(A&&P.getBoundingClientRect().bottom>0&&!document.hidden)A.cadru(T,n);pagina(T)};
+/* melodia: piesa «Exit» din camera de așteptare. Browserul cere o apăsare înainte de sunet; se stinge lin după exit și revine dacă te întorci în poveste */
+const mb=$('#mel');let au=null,merge=false,refuz=false,vol=0,sfarsit=false,iar=false;try{refuz=localStorage.getItem('exit-melodie')==='0'}catch(e){}
+const scrie=v=>{try{localStorage.setItem('exit-melodie',v)}catch(e){}},arata=()=>{const da=merge&&!refuz&&!sfarsit;mb.setAttribute('aria-pressed',da);mb.lastElementChild.textContent=da?'Oprește melodia':'Pornește melodia'};
+const canta=()=>{if(!au){au=new Audio('/sunet/ded-camera.mp3?v=2');au.loop=true;au.volume=0}const q=au.play();return q&&q.then(()=>{merge=true;arata()},()=>{})};
+mb.hidden=false;mb.addEventListener('click',e=>{e.stopPropagation();if(sfarsit&&!refuz){iar=true;sfarsit=false}else if(merge&&!refuz){refuz=true;scrie('0')}else{refuz=false;scrie('1');canta()}arata()});
+const prima=e=>{if(merge||refuz){return}if(e.target.closest&&e.target.closest('a,button,input,label,form'))return;if(!mb.classList.contains('dus'))canta()};['click','touchend','keydown'].forEach(n=>addEventListener(n,prima,{passive:true}));
+let tE=0;setInterval(()=>{const jos=P.getBoundingClientRect().bottom<innerHeight*.6;mb.classList.toggle('dus',jos);if(!merge)return;if(T>6.6)tE=tE||Date.now();else{tE=0;iar=false}const sf=!!tE&&!iar&&Date.now()-tE>5000;if(sf!==sfarsit){sfarsit=sf;arata()}
+ const tinta=refuz||document.hidden||jos||sfarsit?0:.5;vol+=Math.max(-.02,Math.min(.03,tinta-vol));au.volume=Math.max(0,Math.min(1,vol));if(tinta===0&&(vol<=.001||document.hidden)){vol=0;if(!au.paused)au.pause()}else if(tinta&&au.paused)au.play().catch(()=>{})},100);
 const c=$('#cv');c.addEventListener('fara3d',plat);c.addEventListener('webglcontextlost',plat);
-const s=document.createElement('script');s.src='/lib/acasa3d-1.js?v=1';s.onerror=plat;s.onload=()=>{try{A=window.ACASA3D(c,()=>document.documentElement.classList.add('gata3d'));window.ACASA=A}catch(e){console.error(e);plat()}};document.head.append(s);requestAnimationFrame(bucla)})();
+const s=document.createElement('script');s.src='/lib/acasa3d-1.js?v=2';s.onerror=plat;s.onload=()=>{try{A=window.ACASA3D(c,()=>{document.documentElement.classList.add('gata3d');if(!refuz)canta()});window.ACASA=A}catch(e){console.error(e);plat()}};document.head.append(s);requestAnimationFrame(bucla)})();
 document.querySelectorAll('.rand button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.rand button').forEach(x=>x.setAttribute('aria-pressed',x===b));const i=$('#piesa'),n=new Image();n.src='/img/acasa/p-'+b.dataset.p+'.webp?v=1';const gata=()=>{if(b.getAttribute('aria-pressed')!=='true')return;i.src=n.src;i.alt=b.dataset.n+', piesă de bronz';$('#nume').textContent=b.dataset.n;$('#piese').style.setProperty('--c',b.style.getPropertyValue('--k'));i.classList.remove('intra');void i.offsetWidth;i.classList.add('intra')};n.decode().then(gata,gata)}));
 if(location.hash==='#versiuni')$('.versiuni').open=true;document.querySelectorAll('a[href="#versiuni"]').forEach(a=>a.addEventListener('click',()=>$('.versiuni').open=true));
 </script>
