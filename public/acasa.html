@@ -6,145 +6,193 @@
 <title>Exit, jocul antreprenorilor</title>
 <meta name="description" content="Exit, jocul antreprenorilor, ediția 2027: cumperi firme, le crești, înveți competențe și faci exit înaintea celorlalți. Se joacă online, în camere de până la șase.">
 <script>/* linkurile vechi de cameră, de forma /#ABCD, duc direct în joc */if(/^#[A-Za-z]{4}$/.test(location.hash))location.replace('/index-lux.html?noapte'+location.hash.toUpperCase())</script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..900&family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="preload" as="image" href="/img/acasa/erou.webp?v=1" media="(min-width:761px)"><link rel="preload" as="image" href="/img/acasa/erou-m.webp?v=1" media="(max-width:760px)">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Inter:wght@400;500;600;700&display=swap">
 <style>
 *{box-sizing:border-box}
-:root{--bg:#0c0b0d;--card:#17151a;--line:rgba(210,180,115,.28);--gold:#d2b473;--gold2:#f0dba6;--ink:#efe9dd;--mut:#a39c8f;--red:#ff9d8a}
-html{background:var(--bg);color:var(--ink);font:400 17px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-body{margin:0;min-height:100vh;background:radial-gradient(1200px 600px at 78% -10%,rgba(210,180,115,.16),transparent 60%),radial-gradient(900px 520px at 0% 30%,rgba(120,40,40,.16),transparent 65%),var(--bg)}
-a{color:inherit}
-.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
-header{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
-.logo{font:900 26px/1 Archivo,system-ui,sans-serif;letter-spacing:.34em;text-decoration:none}
-header nav{display:flex;gap:22px;font-size:15px;color:var(--mut)}
-header nav a{text-decoration:none}header nav a:hover{color:var(--ink)}
-.hero{padding:56px 0 64px;display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
-.eyebrow{font:700 12.5px/1 Inter,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
-h1{font:900 clamp(44px,7.2vw,92px)/.95 Archivo,system-ui,sans-serif;font-stretch:88%;margin:18px 0 20px;letter-spacing:-.01em;text-wrap:balance}
-h1 em{font-style:normal;background:linear-gradient(180deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{font-size:19px;color:#cfc8ba;max-width:34em;margin:0 0 30px}
-.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 28px;border-radius:14px;font:800 18px/1 Inter,sans-serif;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:rgba(255,255,255,.04);cursor:pointer}
-.btn:hover{background:rgba(255,255,255,.08)}
-.btn.go{color:#17120a;border-color:#8c7440;background:linear-gradient(180deg,#f0dba6,#c9a961);box-shadow:0 10px 30px rgba(210,180,115,.22)}
-.btn.go:hover{filter:brightness(1.06)}
-.cod{margin-top:22px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--mut);font-size:15px}
-.cod input{width:118px;min-height:46px;border-radius:12px;border:1px solid var(--line);background:#0f0e11;color:var(--ink);font:800 20px/1 Archivo,sans-serif;letter-spacing:.3em;text-align:center;text-transform:uppercase;padding:0 0 0 .3em}
-.cod .btn{min-height:46px;font-size:15px;padding:0 18px}
-.fapte{border:1px solid var(--line);border-radius:22px;background:linear-gradient(160deg,rgba(210,180,115,.10),rgba(255,255,255,.02));padding:8px 26px}
-.fapte div{display:flex;justify-content:space-between;align-items:baseline;gap:18px;padding:18px 0;border-bottom:1px solid rgba(210,180,115,.16)}
-.fapte div:last-child{border:0}
-.fapte span{color:var(--mut);font-size:15px}
-.fapte b{font:800 24px/1 Archivo,sans-serif;color:var(--gold2);white-space:nowrap}
-section{padding:44px 0}
-h2{font:800 clamp(28px,3.6vw,40px)/1.05 Archivo,system-ui,sans-serif;margin:10px 0 8px}
-.sub{color:var(--mut);margin:0 0 26px;max-width:46em}
-.pasi{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.pasi article{border:1px solid rgba(210,180,115,.18);border-radius:18px;background:var(--card);padding:24px}
-.pasi i{font:900 15px/1 Archivo,sans-serif;font-style:normal;color:var(--gold);letter-spacing:.16em}
-.pasi h3{font:800 21px/1.15 Archivo,sans-serif;margin:12px 0 8px}
-.pasi p{margin:0;color:#c7c0b2;font-size:16px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-.tabs button{min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mut);font:700 15px/1 Inter,sans-serif;cursor:pointer}
-.tabs button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#17120a}
-.tbl{border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}
-table{width:100%;border-collapse:collapse;font-size:16px}
-th{font:700 12px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);text-align:left;padding:16px 18px;border-bottom:1px solid rgba(210,180,115,.2)}
-td{padding:15px 18px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:middle}
-tr:last-child td{border:0}
+:root{--bg:#0a0807;--ink:#f5eee2;--mut:#ab9f8e;--brass:#e0b76c;--line:rgba(224,183,108,.22);--c:#ff2f86}
+html{background:var(--bg);color:var(--ink);font:400 17px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;scroll-behavior:smooth}
+body{margin:0;overflow-x:clip}
+a{color:inherit}img{display:block;max-width:100%;height:auto}
+.w{width:min(1280px,100% - 48px);margin-inline:auto}
+h1,h2,h3,.logo,.nume{font-family:Archivo,system-ui,sans-serif;font-stretch:122%;font-weight:800;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,4.9vw,88px);line-height:.98;letter-spacing:-.025em;font-weight:850}
+h2{font-size:clamp(32px,4.6vw,68px);line-height:1.02;letter-spacing:-.022em}
+p{margin:0;text-wrap:pretty}
+.sub{color:var(--mut);max-width:44em;margin-top:18px}
+:focus-visible{outline:2px solid var(--brass);outline-offset:4px}
+
+header{position:absolute;inset:0 0 auto;z-index:5}
+header .w{display:flex;align-items:center;justify-content:space-between;padding:26px 0}
+.logo{font-size:27px;line-height:1;letter-spacing:.3em;text-decoration:none;font-weight:900}
+nav{display:flex;gap:30px;font-size:15px;font-weight:500}
+nav a{text-decoration:none;padding:8px 0;border-bottom:1px solid transparent}nav a:hover{border-color:var(--brass)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:58px;padding:0 32px;border-radius:6px;border:1px solid rgba(245,238,226,.34);background:rgba(10,8,7,.45);color:var(--ink);font:700 17px/1.1 Inter,sans-serif;text-decoration:none;text-align:center;cursor:pointer}
+.btn:hover{border-color:var(--ink);background:rgba(10,8,7,.7)}
+.btn.go{background:var(--brass);border-color:var(--brass);color:#1b1206}
+.btn.go:hover{background:#f2cd87;border-color:#f2cd87}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+
+.erou{position:relative;height:100svh;min-height:680px;max-height:1180px;overflow:hidden;display:flex;align-items:flex-end}
+.erou picture{position:absolute;inset:0 -9% 0 9%;overflow:hidden}
+.erou img{width:100%;height:100%;object-fit:cover;object-position:62% 45%}
+.erou::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--bg) 9%,rgba(10,8,7,.62) 34%,transparent 56%),linear-gradient(0deg,var(--bg) 0,rgba(10,8,7,.5) 18%,transparent 42%),linear-gradient(180deg,rgba(10,8,7,.7),transparent 16%)}
+.erou .w{position:relative;z-index:2;padding-bottom:clamp(40px,7vh,84px)}
+.erou h1{max-width:10.2em}
+.erou .lead{font-size:19px;max-width:27em;margin:24px 0 32px;color:#ddd3c4}
+.cod{margin-top:26px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:15px;color:#cdc2b2}
+.cod label{margin-right:4px}
+.cod input{width:120px;height:48px;border-radius:6px;border:1px solid rgba(245,238,226,.34);background:rgba(10,8,7,.6);color:var(--ink);font:800 19px/1 Archivo,sans-serif;letter-spacing:.28em;text-align:center;text-transform:uppercase;padding:0 0 0 .28em}
+.cod input::placeholder{color:#8d8272}
+.cod .btn{min-height:48px;padding:0 20px;font-size:15px}
+
+#live{padding:56px 0 40px}#live[hidden]{display:none}
+#live h2{font-size:clamp(28px,3.2vw,44px);display:flex;align-items:center;gap:16px}
+.punct{width:12px;height:12px;border-radius:50%;background:#ff4a36;box-shadow:0 0 22px 4px rgba(255,74,54,.6)}
+.live{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;margin-top:26px}
+.live article{display:flex;flex-direction:column;border-radius:10px;background:#16110e;padding:24px}
+.live h3{font-size:19px;margin-bottom:12px}
+.live ul{list-style:none;margin:0 0 20px;padding:0;font-size:16px}
+.live li{display:flex;justify-content:space-between;gap:14px;padding:6px 0;color:#cfc4b4}.live li span{min-width:0;overflow-wrap:anywhere}.live li b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.live li.l1{color:var(--ink)}.live li.l1 b{color:var(--brass)}.live li.out{opacity:.55}
+.live .btn{margin-top:auto;min-height:48px;font-size:15px}.live p{margin-top:auto;color:var(--mut);font-size:15px}
+
+.film{position:relative;height:380vh}
+.ecran{position:sticky;top:0;height:100svh;min-height:560px;overflow:hidden}
+.cadru{position:absolute;inset:0;opacity:0}
+.cadru:first-child{opacity:1}
+.cadru img{width:100%;height:100%;object-fit:cover;transform:scale(var(--z,1.02));transform-origin:55% 55%}
+.cadru::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,8,7,.96) 0,rgba(10,8,7,.66) 26%,transparent 58%)}
+.ecran::before,.ecran::after{content:"";position:absolute;inset:0 0 auto;height:22vh;background:linear-gradient(var(--bg),transparent);z-index:2;pointer-events:none}
+.ecran::after{inset:auto 0 0;height:12vh;background:linear-gradient(transparent,var(--bg))}
+.spus{position:absolute;inset:auto 0 clamp(48px,9vh,104px);z-index:3}
+.spus h2{max-width:11em}.spus p{max-width:35em;margin-top:18px;font-size:19px;color:#ddd3c4}
+
+.distributie{position:relative;padding:clamp(80px,11vw,150px) 0 90px;overflow:hidden}
+.distributie .cap{text-align:center}.distributie .sub{margin-inline:auto}
+.scena{position:relative;display:grid;place-items:center;height:clamp(400px,50vw,700px);margin-top:6px}
+.scena::before{content:"";position:absolute;left:50%;top:56%;width:min(980px,120%);aspect-ratio:1.7;transform:translate(-50%,-50%);background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 34%,transparent),transparent);transition:background .4s}
+.nume{position:absolute;left:0;right:0;top:44%;transform:translateY(-50%);text-align:center;font-size:clamp(58px,15.5vw,250px);line-height:1;letter-spacing:-.045em;font-weight:900;color:#3d2e22;white-space:nowrap}
+.scena img{position:relative;height:clamp(400px,50vw,700px);width:auto;max-width:none;filter:drop-shadow(0 40px 40px rgba(0,0,0,.65))}
+.rand{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;max-width:920px;margin:18px auto 0}
+.rand button{background:none;border:0;border-bottom:2px solid rgba(245,238,226,.14);padding:6px 0 12px;color:var(--mut);font:600 15px/1.2 Inter,sans-serif;cursor:pointer}
+.rand img{width:88px;margin:0 auto 6px;opacity:.6}
+.rand button:hover img,.rand [aria-pressed=true] img{opacity:1}
+.rand button:hover{color:var(--ink)}.rand [aria-pressed=true]{color:var(--ink);border-color:var(--k)}
+
+.joc{padding:50px 0 clamp(80px,10vw,140px)}
+.joc .t{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:end;margin-bottom:44px}
+.joc .sub{margin:0}
+.joc figure{margin:0;width:min(1560px,100% - 32px);margin-inline:auto;border-radius:14px;overflow:hidden;box-shadow:0 60px 140px -30px rgba(224,140,60,.22),0 0 0 1px rgba(245,238,226,.12)}
+.joc figure img{width:100%;height:auto}
+
+.top{position:relative;padding:60px 0 100px;overflow:hidden}
+.top .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.62fr);gap:40px;align-items:center}
+.taur{position:relative}.taur img{width:135%;max-width:none;margin-left:-6%;filter:drop-shadow(0 50px 50px rgba(0,0,0,.6))}
+.tabs{display:flex;gap:26px;flex-wrap:wrap;margin:32px 0 12px}
+.tabs button{min-height:44px;padding:0;border:0;border-bottom:2px solid transparent;background:none;color:var(--mut);font:600 16px/1 Inter,sans-serif;cursor:pointer}
+.tabs button:hover{color:var(--ink)}.tabs [aria-pressed=true]{color:var(--ink);border-color:var(--brass)}
+table{width:100%;border-collapse:collapse}
+th{font:500 14px/1.2 Inter,sans-serif;color:var(--mut);text-align:left;padding:14px 12px;border-bottom:1px solid var(--line)}
+td{padding:17px 12px;border-bottom:1px solid rgba(245,238,226,.08)}
+th:first-child,td:first-child{padding-left:0}th:last-child,td:last-child{padding-right:0}
 th.r,td.r{text-align:right}
-td.loc{width:58px;font:800 18px/1 Archivo,sans-serif;color:var(--mut)}
-tr.l1 td.loc,tr.l1 td.nm{color:var(--gold2)}
-td.nm{font-weight:700;font-size:17px;word-break:break-word}
-td.num{font:800 17px/1 Archivo,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
-td.act{color:var(--gold2)}
-.gol{padding:34px 22px;text-align:center;color:var(--mut)}
-.gol b{display:block;color:var(--ink);font:800 20px/1.2 Archivo,sans-serif;margin-bottom:6px}
-.ult{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
-.ult article{border:1px solid rgba(210,180,115,.18);border-radius:16px;background:var(--card);padding:18px 20px}
-.ult time{font-size:13px;color:var(--mut)}
-.ult h3{font:800 19px/1.2 Archivo,sans-serif;margin:6px 0 4px;color:var(--gold2);word-break:break-word}
-.ult p{margin:0;color:#c7c0b2;font-size:15px}
-#live{padding:0 0 44px}#live[hidden]{display:none}
-.live{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px;margin-top:18px}
-.live article{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:18px 20px}
-.live h3{font:800 19px/1.2 Archivo,sans-serif;margin:0 0 10px;color:var(--gold2)}
-.live ul{list-style:none;margin:0 0 16px;padding:0;font-size:15px}
-.live li{display:flex;justify-content:space-between;gap:14px;padding:5px 0;color:#c7c0b2}.live li span{min-width:0;overflow-wrap:anywhere}.live li b{font:800 15px/1.5 Archivo,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
-.live li.l1{color:var(--ink)}.live li.l1 b{color:var(--gold2)}.live li.out{opacity:.55}
-.live .btn{margin-top:auto;min-height:46px;font-size:15px;flex:0 0 auto}
-.live p{margin:auto 0 0;color:var(--mut);font-size:15px}
-.punct{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff5a45;margin-right:10px;vertical-align:1px}
-footer{padding:36px 0 56px;color:var(--mut);font-size:14px;border-top:1px solid rgba(210,180,115,.14);margin-top:30px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.reg{border-top:1px solid var(--line)}
-.reg details{border-bottom:1px solid rgba(210,180,115,.18)}
-.reg summary{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:56px;padding:10px 0;cursor:pointer;font:800 19px/1.2 Archivo,sans-serif;list-style:none}
-.reg summary::-webkit-details-marker{display:none}.reg summary::after{content:"+";color:var(--gold);font-size:24px;line-height:1}.reg details[open] summary::after{content:"–"}
-.reg summary:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
-.reg p{margin:0 0 16px;max-width:46em;color:#c7c0b2}
-.ver article{display:grid;grid-template-columns:180px 1fr;gap:24px;padding:24px 0;border-top:1px solid var(--line)}
-.ver time{font:800 17px/1.3 Archivo,sans-serif;color:var(--gold2)}
-.ver h3{font:800 21px/1.2 Archivo,sans-serif;margin:0 0 10px}
-.ver ul{margin:0;padding-left:20px;color:#c7c0b2;font-size:16px}.ver li{margin:5px 0;max-width:46em}
-@media(max-width:860px){.ver article{grid-template-columns:1fr;gap:8px}.hero{grid-template-columns:1fr;padding:28px 0 40px;gap:30px}.pasi{grid-template-columns:1fr}header nav{display:none}th.h,td.h{display:none}th,td{padding:12px 6px}th:first-child,td:first-child{padding-left:12px}th:last-child,td:last-child,th:nth-last-child(2),td:nth-last-child(2){padding-right:12px}td.loc{width:30px;font-size:15px}th{font-size:10px;letter-spacing:.08em}td.nm{font-size:15px}td.num{font-size:14px}.wrap{padding:0 16px}.btn{flex:1 1 100%}.cod .btn{flex:0 0 auto}}
-@media(prefers-reduced-motion:no-preference){.btn{transition:filter .15s,background .15s}}
+td.loc{width:46px;color:var(--mut);font-weight:600}td.nm{font-weight:600;overflow-wrap:anywhere}
+td.num{white-space:nowrap;font-variant-numeric:tabular-nums}td.act{font-weight:700;color:var(--brass)}
+tr.l1 td.nm{font:850 clamp(24px,2.7vw,38px)/1.05 Archivo,sans-serif;font-stretch:118%;letter-spacing:-.02em}tr.l1 td{padding-block:24px}tr.l1 td.loc{color:var(--brass)}
+.gol{padding:34px 0;color:var(--mut)}.gol b{display:block;color:var(--ink);font-size:20px}
+
+.ult{margin-top:34px;display:grid;grid-template-columns:1fr 1fr;column-gap:56px}
+.ult article{display:grid;grid-template-columns:128px 1fr;gap:2px 20px;padding:20px 0;border-top:1px solid var(--line)}
+.ult time{grid-row:span 2;font-size:14px;color:var(--mut);padding-top:3px}
+.ult h3{font-size:18px;letter-spacing:-.01em;line-height:1.25;overflow-wrap:anywhere}.ult p{color:#c9beae;font-size:15px}
+.sec{padding:70px 0}
+
+.reguli{position:relative;padding:110px 0 90px}
+.reguli .g{display:grid;grid-template-columns:.8fr 1.2fr;gap:70px;align-items:start}
+.lat{position:sticky;top:48px}.lat img{width:min(330px,80%);margin-top:34px;filter:drop-shadow(0 40px 40px rgba(0,0,0,.6))}
+details{border-top:1px solid var(--line)}
+summary{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:66px;cursor:pointer;font:700 20px/1.2 Archivo,sans-serif;font-stretch:112%;list-style:none}
+summary::-webkit-details-marker{display:none}summary::after{content:"+";color:var(--brass);font-size:28px;font-weight:400;line-height:1}details[open]>summary::after{content:"–"}
+summary:hover{color:var(--brass)}
+.reg p{margin:0 0 18px;max-width:42em;color:#cfc4b4}
+
+.ver article{display:grid;grid-template-columns:170px 1fr;gap:28px;padding:26px 0;border-top:1px solid var(--line)}
+.ver time{color:var(--mut)}.ver h3{font-size:20px;margin-bottom:10px;letter-spacing:-.01em}
+.ver ul{margin:0;padding-left:18px;color:#cfc4b4;font-size:16px}.ver li{margin:5px 0;max-width:48em}
+.versiuni>summary{min-height:80px;font-size:24px}
+
+.final{position:relative;min-height:92svh;display:flex;align-items:flex-end;overflow:hidden;margin-top:30px}
+.final picture{position:absolute;inset:0}.final img{width:100%;height:100%;object-fit:cover;object-position:50% 60%}
+.final::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--bg) 4%,rgba(10,8,7,.72) 26%,transparent 56%),linear-gradient(180deg,var(--bg),transparent 24%)}
+.final .w{position:relative;z-index:2;padding-bottom:70px;display:flex;justify-content:space-between;align-items:flex-end;gap:36px;flex-wrap:wrap}
+footer{padding:26px 0 46px;color:var(--mut);font-size:14px}
+
+@media(max-width:1000px){nav{display:none}.erou picture{inset:0 0 34%}.erou img{object-position:54% 50%}.erou::after{background:linear-gradient(0deg,var(--bg) 34%,rgba(10,8,7,.7) 44%,transparent 66%),linear-gradient(180deg,rgba(10,8,7,.7),transparent 16%)}.erou h1{font-size:clamp(36px,7.6vw,72px)}.top .g>div:first-child{position:relative;z-index:1}.top .g,.reguli .g,.joc .t{grid-template-columns:1fr;gap:26px}.taur{order:-1}.taur img{width:min(460px,92%);margin:0 auto}.lat{position:static}.lat img{display:none}.ult{grid-template-columns:1fr}}
+@media(max-width:760px){
+.w{width:calc(100% - 36px)}html{font-size:16px}
+.erou{height:auto;min-height:0;max-height:none;display:block}.erou picture{position:relative;inset:0;display:block;height:56svh}.erou img{object-position:56% 50%}
+.erou::after{inset:0 0 auto;height:calc(56svh + 1px);background:linear-gradient(0deg,var(--bg) 0,transparent 46%),linear-gradient(180deg,rgba(10,8,7,.7),transparent 22%)}
+.erou .w{margin-top:-74px;padding-bottom:44px}.erou .lead{font-size:17px;margin:18px 0 24px}
+.cta .btn{width:100%}.cod label{width:100%}.cod input{flex:1 1 90px;min-width:0}.cod .btn{padding:0 16px}
+header .w{padding:20px 0}.logo{font-size:23px}
+.film{height:340vh}.spus p{font-size:17px}.cadru:nth-child(1) img{object-position:52% 50%}.cadru:nth-child(2) img{object-position:50% 50%}.cadru:nth-child(3) img{object-position:52% 50%}
+.scena,.scena img{height:380px}.nume{top:36%}.rand{grid-template-columns:repeat(3,1fr);gap:16px 10px}.rand img{width:74px}
+.joc figure{border-radius:8px;overflow-x:auto}.joc figure img{width:760px;max-width:none}
+th.h,td.h{display:none}td,th{padding-inline:8px}.tabs{gap:6px 20px}
+.ult article{grid-template-columns:1fr}.ult time{grid-row:auto}.ver article{grid-template-columns:1fr;gap:6px}
+.final img{object-position:33% 50%}}
+@media(prefers-reduced-motion:no-preference){.erou img{animation:apropie 14s cubic-bezier(.2,.7,.2,1) both}@keyframes apropie{from{transform:scale(1.09)}to{transform:none}}.btn{transition:background .15s,border-color .15s}.scena img.intra{animation:intra .55s cubic-bezier(.16,1,.3,1)}@keyframes intra{from{opacity:0;transform:translateX(50px) scale(.95)}}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cadru img{transform:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
-<header>
- <a class="logo" href="/" aria-label="Exit, pagina de început">EXIT</a>
- <nav><a href="#cum">Cum se joacă</a><a href="#reguli">Reguli</a><a href="#clasament">Clasament</a><a href="#partide">Ultimele partide</a><a href="#versiuni">Versiuni</a></nav>
-</header>
-
+<header><div class="w"><a class="logo" href="/" aria-label="Exit, pagina de început">EXIT</a>
+<nav aria-label="Secțiuni"><a href="#cum">Cum se joacă</a><a href="#clasament">Clasament</a><a href="#reguli">Reguli</a><a href="#versiuni">Versiuni</a></nav></div></header>
 <main>
-<div class="hero">
- <div>
-  <span class="eyebrow">Jocul antreprenorilor · ediția 2027</span>
-  <h1>Construiești firme. Faci <em>exit</em> primul.</h1>
-  <p class="lead">Pornești cu 30.000 €. Cumperi firme, le crești, înveți cele șase competențe de antreprenor și vinzi tot când afacerea ta ajunge la un milion. Se joacă online, cu prietenii, în camere de până la șase.</p>
-  <div class="cta">
-   <a class="btn go" href="/index-lux.html?noapte">Joacă acum</a>
-   <a class="btn" href="/index-lux.html?clasic">Stil Light, pentru dispozitive mai slabe</a>
-  </div>
-  <form class="cod" id="cod">
-   <label for="cc">Ai un cod de cameră?</label>
-   <input id="cc" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD" aria-label="Codul camerei, patru litere">
-   <button class="btn" type="submit">Intră</button>
-   <button class="btn" type="button" id="tvb" title="Arată tabla pe ecranul mare; jucătorii apasă de pe dispozitivele lor">Pe televizor</button>
-  </form>
- </div>
- <div class="fapte" aria-label="Jocul pe scurt">
-  <div><span>Jucători într-o cameră</span><b>2 – 6</b></div>
-  <div><span>Bani la început</span><b>30.000 €</b></div>
-  <div><span>Pragul de exit</span><b>1.000.000 €</b></div>
-  <div><span>Partide jucate</span><b id="np">–</b></div>
- </div>
-</div>
-
-<section id="live" hidden>
- <span class="eyebrow"><i class="punct"></i>Live</span>
- <h2 id="livt">Se joacă acum</h2>
- <div class="live" id="livl"></div>
-</section>
-
-<section id="cum">
- <span class="eyebrow">Cum se joacă</span>
- <h2>Trei lucruri te duc la exit</h2>
- <p class="sub">Nu câștigă cine are cei mai mulți bani în cont, ci cine construiește prima afacere care merită vândută.</p>
- <div class="pasi">
-  <article><i>01</i><h3>Cumperi și crești firme</h3><p>Ajungi pe o firmă liberă și o cumperi. Dacă n-o iei, se strigă la licitație. Investești în ea până la ultima treaptă și îi crești tariful.</p></article>
-  <article><i>02</i><h3>Înveți să conduci</h3><p>Echipă, marketing, vânzări, finanțe, contracte și negociere. Fiecare competență îți crește tarifele și evaluarea firmelor.</p></article>
-  <article><i>03</i><h3>Vinzi la un milion</h3><p>Cu toate competențele, o firmă la ultima treaptă și o evaluare de un milion de euro și fără datorii la bancă, faci exit și câștigi partida.</p></article>
+<section class="erou">
+ <picture><source media="(max-width:760px)" srcset="/img/acasa/erou-m.webp?v=1"><img src="/img/acasa/erou.webp?v=1" width="2000" height="1185" alt="Racheta și zgârie-norii de bronz, pe tabla de joc, noaptea, în lumina veiozei" fetchpriority=high decoding="async"></picture>
+ <div class="w">
+  <h1>Construiești firme. Faci exit primul.</h1>
+  <p class="lead">Exit e jocul de societate al antreprenorilor. Pornești cu 30.000 €, crești o afacere de un milion și o vinzi înaintea celorlalți. Online, de la doi la șase jucători.</p>
+  <div class="cta"><a class="btn go" href="/index-lux.html?noapte">Joacă acum</a><a class="btn" href="/index-lux.html?clasic">Varianta Light, pentru dispozitive slabe</a></div>
+  <form class="cod" id="cod"><label for="cc">Ai un cod de cameră?</label><input id="cc" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD"><button class="btn" type="submit">Intră</button><button class="btn" type="button" id="tvb" title="Arată tabla pe ecranul mare; jucătorii apasă de pe dispozitivele lor">Pe televizor</button></form>
  </div>
 </section>
 
-<section id="reguli">
- <span class="eyebrow">Regulile jocului</span>
- <h2>Toate regulile</h2>
- <p class="sub">Aceleași reguli ca în joc. Apasă pe un titlu ca să-l deschizi.</p>
+<section id="live" hidden><div class="w"><h2 id="livt"><i class="punct"></i>Se joacă acum</h2><div class="live" id="livl"></div></div></section>
+
+<section class="film" id="cum" aria-label="Cum se joacă"><div class="ecran">
+ <div class="cadru"><picture><source media="(max-width:760px)" srcset="/img/acasa/zaruri-m.webp?v=1"><img src="/img/acasa/zaruri.webp?v=1" width="2000" height="1185" alt="Două zaruri de fildeș în aer, deasupra tablei" loading=lazy decoding="async"></picture><div class="spus"><div class="w"><h2>Arunci și cumperi</h2><p>Ajungi pe o firmă liberă și o cumperi. Dacă n-o iei, se strigă la licitație.</p></div></div></div>
+ <div class="cadru"><picture><source media="(max-width:760px)" srcset="/img/acasa/cladiri-m.webp?v=1"><img src="/img/acasa/cladiri.webp?v=1" width="2000" height="1185" alt="Cele trei trepte ale unei firme: casă, bloc de birouri și zgârie-nori, turnate în bronz" loading=lazy decoding="async"></picture><div class="spus"><div class="w"><h2>Crești până sus</h2><p>Investești în firmă până la ultima treaptă și înveți cele șase competențe. Tarifele și evaluarea urcă odată cu ele.</p></div></div></div>
+ <div class="cadru"><picture><source media="(max-width:760px)" srcset="/img/acasa/tabla-m.webp?v=1"><img src="/img/acasa/tabla.webp?v=1" width="2000" height="1185" alt="Tabla văzută de sus, cu piesele de bronz, clădirile și zarurile, lângă geamul cu orașul noaptea" loading=lazy decoding="async"></picture><div class="spus"><div class="w"><h2>Vinzi la un milion</h2><p>Cu toate competențele, o firmă la ultima treaptă, o evaluare de un milion și fără datorii la bancă, faci exit și câștigi.</p></div></div></div>
+</div></section>
+
+<section class="distributie" id="piese">
+ <div class="w cap"><h2>Șase piese turnate în bronz</h2><p class="sub">Primești una când intri în cameră. Culoarea de pe soclu e și culoarea firmelor tale.</p></div>
+ <div class="scena"><div class="nume" id="nume" aria-hidden="true">Racheta</div><img id="piesa" src="/img/acasa/p-racheta.webp?v=1" width="1400" height="1400" alt="Racheta, piesă de bronz" loading="lazy"></div>
+ <div class="w"><div class="rand" role="group" aria-label="Piesele jocului"><button type="button" data-p="racheta" data-n="Racheta" style="--k:#ff2f86" aria-pressed="true"><img src="/img/acasa/t-racheta.webp?v=1" width="220" height="220" alt="" loading="lazy">Racheta</button><button type="button" data-p="taur" data-n="Taurul" style="--k:#ff2c22" aria-pressed="false"><img src="/img/acasa/t-taur.webp?v=1" width="220" height="220" alt="" loading="lazy">Taurul</button><button type="button" data-p="bec" data-n="Becul" style="--k:#2f6dff" aria-pressed="false"><img src="/img/acasa/t-bec.webp?v=1" width="220" height="220" alt="" loading="lazy">Becul</button><button type="button" data-p="balanta" data-n="Balanța" style="--k:#23b04a" aria-pressed="false"><img src="/img/acasa/t-balanta.webp?v=1" width="220" height="220" alt="" loading="lazy">Balanța</button><button type="button" data-p="nicovala" data-n="Nicovala" style="--k:#b13ad6" aria-pressed="false"><img src="/img/acasa/t-nicovala.webp?v=1" width="220" height="220" alt="" loading="lazy">Nicovala</button><button type="button" data-p="cal" data-n="Calul" style="--k:#ff9630" aria-pressed="false"><img src="/img/acasa/t-cal.webp?v=1" width="220" height="220" alt="" loading="lazy">Calul</button></div></div>
+</section>
+
+<section class="joc">
+ <div class="w t"><h2>Așa arată la masă</h2><p class="sub">Tabla, pionii, zarurile și clădirile sunt modele 3D pe care le rotești și le privești de aproape. Joci din browser, fără instalare.</p></div>
+ <figure><picture><source media="(max-width:760px)" srcset="/img/acasa/joc-m.webp?v=1"><img src="/img/acasa/joc.webp?v=1" width="2000" height="1250" alt="Captură din joc: tabla cu firme cumpărate de șase jucători, contul jucătorului și bursa" loading="lazy" decoding="async"></picture></figure>
+</section>
+
+<section class="top" id="clasament"><div class="w g">
+ <div><h2>Cei mai buni antreprenori</h2><p class="sub"><b id="np">–</b> partide online terminate până acum. Calculatoarele nu intră în clasament.</p>
+ <div class="tabs" role="group" aria-label="Ordinea clasamentului"><button type="button" data-s="victorii" aria-pressed="true">Victorii</button><button type="button" data-s="exit" aria-pressed="false">Cel mai mare exit</button><button type="button" data-s="runde" aria-pressed="false">Cel mai rapid exit</button></div>
+ <div class="tbl" id="tbl"><div class="gol">Se încarcă clasamentul…</div></div></div>
+ <div class="taur"><img src="/img/acasa/p-taur.webp?v=1" width="1400" height="1400" alt="" loading="lazy"></div>
+</div></section>
+
+<section class="sec" id="partide"><div class="w"><h2>Ultimele partide</h2><div class="ult" id="ult"></div></div></section>
+
+<section class="reguli" id="reguli"><div class="w g">
+ <div class="lat"><h2>Toate regulile</h2><p class="sub">Aceleași ca în joc. Apasă pe un titlu ca să-l deschizi.</p><img src="/img/acasa/p-glob.webp?v=1" width="1400" height="1400" alt="" loading="lazy"></div>
  <div class="reg">
-  <details open><summary>Cum câștigi</summary><div><p>Faci exit: îți vinzi toate firmele și te retragi. Ai voie când ai toate cele șase competențe de antreprenor, cel puțin o firmă crescută la maximum și firme evaluate în total la un milion de euro (sau cât ați ales la setări). Dacă ai credit la bancă, îl plătești întâi: cu datorii nu poți face exit. Când ai condițiile la rândul tău, exitul se anunță singur și începe ultima rundă: ceilalți mai au câte o tură, apoi vinzi. Dacă între timp încă cineva are condițiile, câștigă cel cu evaluarea mai mare. Dacă intri în credit, vânzarea se amână până îl plătești. Câștigi și dacă toți ceilalți ies din joc.</p></div></details>
+  <details><summary>Cum câștigi</summary><div><p>Faci exit: îți vinzi toate firmele și te retragi. Ai voie când ai toate cele șase competențe de antreprenor, cel puțin o firmă crescută la maximum și firme evaluate în total la un milion de euro (sau cât ați ales la setări). Dacă ai credit la bancă, îl plătești întâi: cu datorii nu poți face exit. Când ai condițiile la rândul tău, exitul se anunță singur și începe ultima rundă: ceilalți mai au câte o tură, apoi vinzi. Dacă între timp încă cineva are condițiile, câștigă cel cu evaluarea mai mare. Dacă intri în credit, vânzarea se amână până îl plătești. Câștigi și dacă toți ceilalți ies din joc.</p></div></details>
   <details><summary>Rândul tău</summary><div><p>Pornești cu 30.000 € (sau cât ați ales la setări) și 10.000 lei. Dai cu două zaruri și mergi înainte, niciodată înapoi. La dublă mai arunci o dată. O tură de tablă e un an: când treci de Start încasezi 30.000 € din contracte și plătești TVA-ul strâns și salariile pe un an; dacă te oprești chiar acolo, încasezi 40.000 €.</p></div></details>
   <details><summary>Firmele</summary><div><p>Cine se oprește pe o firmă liberă o poate cumpăra. Cine se oprește pe a altcuiva îi plătește tariful. Fiecare firmă are o pereche de aceeași culoare: dacă le ai pe amândouă, ai o multinațională și tariful se dublează la amândouă.</p></div></details>
   <details><summary>Licitația</summary><div><p>Dacă nu cumperi firma liberă pe care ai ajuns, ea se strigă între toți jucătorii, de la prețul de listă. Gazda poate opri licitația la setări.</p></div></details>
@@ -162,39 +210,17 @@ footer{padding:36px 0 56px;color:var(--mut);font-size:14px;border-top:1px solid 
   <details><summary>Știrea zilei</summary><div><p>Sunt 44 de știri, amestecate la început. Cele care te trimit pe altă căsuță te duc tot înainte, așa că încasezi anul dacă treci de Start.</p></div></details>
   <details><summary>Scandalurile</summary><div><p>Din runda a patra, cam una din patru știri e un scandal despre jucătorul de pe locul 1, cel cu firmele cele mai valoroase. Cel care a tras știrea alege: presă negativă (4.000 €, firmele lui cer jumătate de tarif o rundă), ANAF (7.000 €, plătește 15% din bani și firme, iar ce nu are trece pe credit la bancă) sau proces (12.000 €). La presă și la ANAF, o dată din patru lovitura se întoarce. La proces, firma cea mai valoroasă nu aduce bani până la verdict; vă puteți împăca, iar altfel hotărăsc zarurile, cu puncte în plus din Contracte. Cine pierde firma o vede scoasă la licitație, iar dacă pierde cel care a dat în judecată, plătește daune de 12.000 €. Gazda poate opri scandalurile la setări.</p></div></details>
  </div>
-</section>
+</div></section>
 
-<section id="clasament">
- <span class="eyebrow">Clasament</span>
- <h2>Cei mai buni antreprenori</h2>
- <p class="sub">Se numără partidele terminate în camere online. Jucătorii calculatorului nu intră în clasament, iar numele e cel scris la intrarea în cameră.</p>
- <div class="tabs" role="group" aria-label="Ordinea clasamentului">
-  <button type="button" data-s="victorii" aria-pressed="true">După victorii</button>
-  <button type="button" data-s="exit" aria-pressed="false">Cel mai mare exit</button>
-  <button type="button" data-s="runde" aria-pressed="false">Cel mai rapid exit</button>
- </div>
- <div class="tbl" id="tbl"><div class="gol">Se încarcă clasamentul…</div></div>
-</section>
-
-<section id="partide">
- <span class="eyebrow">Ultimele partide</span>
- <h2>Ce s-a jucat de curând</h2>
- <div class="ult" id="ult"></div>
-</section>
-
-<section id="versiuni">
- <span class="eyebrow">Versiuni</span>
- <h2>Ce s-a schimbat</h2>
- <div class="ver">
+<section class="sec" id="versiuni"><div class="w"><details class="versiuni"><summary>Ce s-a schimbat în joc</summary><div class="ver">
   <article><time>29 decembrie</time><div><h3>Ultima rundă și setările partidei</h3><ul><li>Partidele live apar pe prima pagină și pot fi privite.</li><li>Știri de scandal: cine trage una poate lovi jucătorul de pe locul 1 cu presă negativă, ANAF sau proces. Firma pierdută la proces iese la licitație.</li><li>Exitul se anunță, iar ceilalți mai au câte o tură. Câștigă evaluarea cea mai mare.</li><li>Gazda alege pragul de exit, banii de start și durata, sau o variantă gata făcută: Rapid, Normal, Lung.</li><li>Calculatoarele au trei niveluri: Junior, Mid și Senior, care e foarte greu de bătut: investește întâi și își plătește creditul abia aproape de exit.</li><li>Replici comice cu voce la plățile de cel puțin 20.000 € și de fiecare dată când se bagă banca. Se opresc din meniu.</li><li>Replici și la momentele de zi cu zi: TVA, ANAF, salarii, chirie, clienți, prima firmă, oferte refuzate și exit. Cel mult una pe tură.</li><li>La pornirea pilotului automat alegi cum joacă: Junior, Mid sau Senior.</li><li>La insolvență sau faliment jocul se oprește câteva secunde și toți văd ce firme a luat banca.</li><li>În „Ce s-a întâmplat”, rândurile despre tine ies în evidență.</li><li>Cine primește un link vede setările înainte să intre în cameră.</li><li>Stilul Light e o tablă plată, fără scena 3D, pentru dispozitive mai slabe.</li><li>În stilul Light, fiecare firmă cumpărată are o clădire care crește odată cu ea și scrie a cui este.</li><li>Cu credit la bancă nu mai poți face exit.</li><li>Piesa „Exit” se aude în camera de așteptare.</li><li>Regulile și lista de versiuni sunt pe prima pagină.</li></ul></div></article>
   <article><time>28 decembrie</time><div><h3>Clasament, licitații și televizor</h3><ul><li>Clasamentul partidelor online, pe prima pagină.</li><li>Licitație pentru firma pe care jucătorul la rând n-o cumpără.</li><li>Patru firme noi pe tablă, 20 în total.</li><li>Mod televizor: tabla pe ecranul mare, fiecare joacă de pe dispozitivul lui.</li><li>Pilot automat: calculatorul joacă în locul tău până îl oprești.</li><li>Rotire la 360° în jurul tablei și graficul acțiunilor pe runde.</li><li>Teme Light și Premium, volum separat, dedicații muzicale.</li><li>Tabla 3D își revine singură dacă placa video cedează.</li></ul></div></article>
   <article><time>27 decembrie</time><div><h3>Jocul devine Exit</h3><ul><li>Firme care cresc pe ideea lor, șase competențe pe niveluri și exit la un milion.</li><li>Euro și lei, curs valutar, TVA, salarii și bursă cu Nvidia, Tesla și Apple.</li><li>Campanie pe mai multe zile, cu mai multe exituri.</li><li>Credit la bancă, vânzare de firme între jucători, insolvență.</li><li>Biroul Premium: tabla, pionii, zarurile și clădirile în 3D.</li><li>Ghid cu voce pe fiecare căsuță și voce în direct între jucători.</li><li>Camere online cu link de invitație, care rezistă la repornirea serverului.</li></ul></div></article>
- </div>
-</section>
-</main>
+</div></details></div></section>
 
-<footer><span>Exit, jocul antreprenorilor · ediția 2027</span><a href="/index-lux.html?noapte">Deschide o cameră</a></footer>
-</div>
+<section class="final"><picture><source media="(max-width:760px)" srcset="/img/acasa/piese-m.webp?v=1"><img src="/img/acasa/piese.webp?v=1" width="2000" height="1185" alt="Cele șase piese de bronz aliniate pe marginea tablei" loading=lazy decoding="async"></picture><div class="w"><h2>Masa e pregătită.</h2><a class="btn go" href="/index-lux.html?noapte">Deschide o cameră</a></div></section>
+</main>
+<footer><div class="w">Exit, jocul antreprenorilor · ediția 2027</div></footer>
 
 <script>
 const $=s=>document.querySelector(s),lei=n=>Math.round(n).toLocaleString('ro-RO').replace(/\s|,/g,'.')+' €';
@@ -237,6 +263,13 @@ function live(d){
 const cerLive=()=>{if(!document.hidden)fetch('/api/live').then(r=>r.json()).then(live).catch(()=>{})};
 cerLive();setInterval(cerLive,8000);document.addEventListener('visibilitychange',cerLive);
 fetch('/api/top').then(r=>r.json()).then(d=>{D=d;$('#np').textContent=d.partide.toLocaleString('ro-RO');tabel();partide()}).catch(()=>{const T=$('#tbl');T.textContent='';const g=el('div','gol');g.append(el('b','','Clasamentul nu s-a putut încărca.'),document.createTextNode('Reîncarcă pagina peste câteva clipe.'));T.append(g);partide()});
+
+/* scenele din «Cum se joacă»: derularea trece de la un cadru la altul */
+(()=>{const F=$('.film'),C=[...document.querySelectorAll('.cadru')],cl=x=>Math.max(0,Math.min(1,x));let t=0;
+const pune=()=>{t=0;const b=F.getBoundingClientRect();if(b.bottom<-200||b.top>innerHeight+200)return;const p=cl(-b.top/(b.height-innerHeight))*3;C.forEach((c,i)=>{const vin=i?cl((p-i+.12)/.24):1,ies=i<2?cl((p-i-.84)/.2):0;c.style.opacity=vin;c.style.visibility=vin?'visible':'hidden';c.style.setProperty('--z',(1.02+.09*cl((p-i+.2)/1.3)).toFixed(4));const s=c.querySelector('.spus');s.style.opacity=(i?cl((p-i)/.16):1)*(1-ies);s.style.transform='translateY('+((i?1-cl((p-i)/.16):0)*30-ies*30).toFixed(1)+'px)'})};
+addEventListener('scroll',()=>{if(!t)t=requestAnimationFrame(pune)},{passive:true});addEventListener('resize',pune);pune()})();
+document.querySelectorAll('.rand button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.rand button').forEach(x=>x.setAttribute('aria-pressed',x===b));const i=$('#piesa'),n=new Image();n.src='/img/acasa/p-'+b.dataset.p+'.webp?v=1';const gata=()=>{if(b.getAttribute('aria-pressed')!=='true')return;i.src=n.src;i.alt=b.dataset.n+', piesă de bronz';$('#nume').textContent=b.dataset.n;$('#piese').style.setProperty('--c',b.style.getPropertyValue('--k'));i.classList.remove('intra');void i.offsetWidth;i.classList.add('intra')};n.decode().then(gata,gata)}));
+if(location.hash==='#versiuni')$('.versiuni').open=true;document.querySelectorAll('a[href="#versiuni"]').forEach(a=>a.addEventListener('click',()=>$('.versiuni').open=true));
 </script>
 </body>
 </html>
