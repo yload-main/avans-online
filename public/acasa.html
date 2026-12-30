@@ -6,7 +6,7 @@
 <title>Exit, jocul antreprenorilor</title>
 <meta name="description" content="Exit, jocul antreprenorilor, ediția 2027: cumperi firme, le crești, înveți competențe și faci exit înaintea celorlalți. Se joacă online, în camere de până la șase.">
 <script>/* linkurile vechi de cameră, de forma /#ABCD, duc direct în joc */if(/^#[A-Za-z]{4}$/.test(location.hash))location.replace('/index-lux.html?noapte'+location.hash.toUpperCase())</script>
-<link rel="preload" as="image" href="/img/acasa/erou.webp?v=1" media="(min-width:761px)"><link rel="preload" as="image" href="/img/acasa/erou-m.webp?v=1" media="(max-width:760px)">
+
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Inter:wght@400;500;600;700&display=swap">
 <style>
 *{box-sizing:border-box}
@@ -34,13 +34,6 @@ nav a{text-decoration:none;padding:8px 0;border-bottom:1px solid transparent}nav
 .btn.go:hover{background:#f2cd87;border-color:#f2cd87}
 .cta{display:flex;flex-wrap:wrap;gap:12px}
 
-.erou{position:relative;height:100svh;min-height:680px;max-height:1180px;overflow:hidden;display:flex;align-items:flex-end}
-.erou picture{position:absolute;inset:0 -9% 0 9%;overflow:hidden}
-.erou img{width:100%;height:100%;object-fit:cover;object-position:62% 45%}
-.erou::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--bg) 9%,rgba(10,8,7,.62) 34%,transparent 56%),linear-gradient(0deg,var(--bg) 0,rgba(10,8,7,.5) 18%,transparent 42%),linear-gradient(180deg,rgba(10,8,7,.7),transparent 16%)}
-.erou .w{position:relative;z-index:2;padding-bottom:clamp(40px,7vh,84px)}
-.erou h1{max-width:10.2em}
-.erou .lead{font-size:19px;max-width:27em;margin:24px 0 32px;color:#ddd3c4}
 .cod{margin-top:26px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:15px;color:#cdc2b2}
 .cod label{margin-right:4px}
 .cod input{width:120px;height:48px;border-radius:6px;border:1px solid rgba(245,238,226,.34);background:rgba(10,8,7,.6);color:var(--ink);font:800 19px/1 Archivo,sans-serif;letter-spacing:.28em;text-align:center;text-transform:uppercase;padding:0 0 0 .28em}
@@ -58,16 +51,6 @@ nav a{text-decoration:none;padding:8px 0;border-bottom:1px solid transparent}nav
 .live li.l1{color:var(--ink)}.live li.l1 b{color:var(--brass)}.live li.out{opacity:.55}
 .live .btn{margin-top:auto;min-height:48px;font-size:15px}.live p{margin-top:auto;color:var(--mut);font-size:15px}
 
-.film{position:relative;height:380vh}
-.ecran{position:sticky;top:0;height:100svh;min-height:560px;overflow:hidden}
-.cadru{position:absolute;inset:0;opacity:0}
-.cadru:first-child{opacity:1}
-.cadru img{width:100%;height:100%;object-fit:cover;transform:scale(var(--z,1.02));transform-origin:55% 55%}
-.cadru::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,8,7,.96) 0,rgba(10,8,7,.66) 26%,transparent 58%)}
-.ecran::before,.ecran::after{content:"";position:absolute;inset:0 0 auto;height:22vh;background:linear-gradient(var(--bg),transparent);z-index:2;pointer-events:none}
-.ecran::after{inset:auto 0 0;height:12vh;background:linear-gradient(transparent,var(--bg))}
-.spus{position:absolute;inset:auto 0 clamp(48px,9vh,104px);z-index:3}
-.spus h2{max-width:11em}.spus p{max-width:35em;margin-top:18px;font-size:19px;color:#ddd3c4}
 
 .distributie{position:relative;padding:clamp(80px,11vw,150px) 0 90px;overflow:hidden}
 .distributie .cap{text-align:center}.distributie .sub{margin-inline:auto}
@@ -129,45 +112,69 @@ summary:hover{color:var(--brass)}
 .final .w{position:relative;z-index:2;padding-bottom:70px;display:flex;justify-content:space-between;align-items:flex-end;gap:36px;flex-wrap:wrap}
 footer{padding:26px 0 46px;color:var(--mut);font-size:14px}
 
-@media(max-width:1000px){nav{display:none}.erou picture{inset:0 0 34%}.erou img{object-position:54% 50%}.erou::after{background:linear-gradient(0deg,var(--bg) 34%,rgba(10,8,7,.7) 44%,transparent 66%),linear-gradient(180deg,rgba(10,8,7,.7),transparent 16%)}.erou h1{font-size:clamp(36px,7.6vw,72px)}.top .g>div:first-child{position:relative;z-index:1}.top .g,.reguli .g,.joc .t{grid-template-columns:1fr;gap:26px}.taur{order:-1}.taur img{width:min(460px,92%);margin:0 auto}.lat{position:static}.lat img{display:none}.ult{grid-template-columns:1fr}}
+@media(max-width:1000px){nav{display:none}.top .g>div:first-child{position:relative;z-index:1}.top .g,.reguli .g,.joc .t{grid-template-columns:1fr;gap:26px}.taur{order:-1}.taur img{width:min(460px,92%);margin:0 auto}.lat{position:static}.lat img{display:none}.ult{grid-template-columns:1fr}}
 @media(max-width:760px){
 .w{width:calc(100% - 36px)}html{font-size:16px}
-.erou{height:auto;min-height:0;max-height:none;display:block}.erou picture{position:relative;inset:0;display:block;height:56svh}.erou img{object-position:56% 50%}
-.erou::after{inset:0 0 auto;height:calc(56svh + 1px);background:linear-gradient(0deg,var(--bg) 0,transparent 46%),linear-gradient(180deg,rgba(10,8,7,.7),transparent 22%)}
-.erou .w{margin-top:-74px;padding-bottom:44px}.erou .lead{font-size:17px;margin:18px 0 24px}
 .cta .btn{width:100%}.cod label{width:100%}.cod input{flex:1 1 90px;min-width:0}.cod .btn{padding:0 16px}
 header .w{padding:20px 0}.logo{font-size:23px}
-.film{height:340vh}.spus p{font-size:17px}.cadru:nth-child(1) img{object-position:52% 50%}.cadru:nth-child(2) img{object-position:50% 50%}.cadru:nth-child(3) img{object-position:52% 50%}
 .scena,.scena img{height:380px}.nume{top:36%}.rand{grid-template-columns:repeat(3,1fr);gap:16px 10px}.rand img{width:74px}
 .joc figure{border-radius:8px;overflow-x:auto}.joc figure img{width:760px;max-width:none}
 th.h,td.h{display:none}td,th{padding-inline:8px}.tabs{gap:6px 20px}
 .ult article{grid-template-columns:1fr}.ult time{grid-row:auto}.ver article{grid-template-columns:1fr;gap:6px}
 .final img{object-position:33% 50%}}
-@media(prefers-reduced-motion:no-preference){.erou img{animation:apropie 14s cubic-bezier(.2,.7,.2,1) both}@keyframes apropie{from{transform:scale(1.09)}to{transform:none}}.btn{transition:background .15s,border-color .15s}.scena img.intra{animation:intra .55s cubic-bezier(.16,1,.3,1)}@keyframes intra{from{opacity:0;transform:translateX(50px) scale(.95)}}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cadru img{transform:none}}
+@media(prefers-reduced-motion:no-preference){@keyframes apropie{from{transform:scale(1.09)}to{transform:none}}.btn{transition:background .15s,border-color .15s}.scena img.intra{animation:intra .55s cubic-bezier(.16,1,.3,1)}@keyframes intra{from{opacity:0;transform:translateX(50px) scale(.95)}}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.poveste{position:relative;height:870vh}
+.scena3d{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:#050403}
+#cv{display:block;width:100%;height:100%;opacity:0;transition:opacity 1.4s}.gata3d #cv{opacity:1}
+.voal{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(10,8,7,.86) 0,rgba(10,8,7,.5) 30%,transparent 54%),linear-gradient(0deg,rgba(10,8,7,.8),transparent 30%),linear-gradient(180deg,rgba(10,8,7,.62),transparent 16%)}
+.spuse{position:absolute;inset:0}
+.sp{position:fixed;inset:0;z-index:3;display:flex;align-items:flex-end;opacity:0;visibility:hidden;pointer-events:none}
+.sp .w{padding-bottom:clamp(56px,11vh,120px)}.sp a,.sp form{pointer-events:auto}
+.sp h2{max-width:8.6em}.sp p{max-width:27em;margin-top:18px;font-size:19px;color:#ddd3c4}.sp .cta{margin-top:28px}
+.sp h1{max-width:8.4em}.sp .lead{font-size:19px;max-width:27em;margin:24px 0 32px;color:#ddd3c4}
+.sp:not(.erou)::before{content:"";position:absolute;left:0;bottom:0;width:min(1000px,72vw);height:62vh;background:radial-gradient(farthest-side at 0 100%,rgba(8,6,5,.97) 0,rgba(8,6,5,.93) 44%,rgba(8,6,5,.5) 72%,transparent)}.sp.exitt::before{opacity:.75}.sp .w{position:relative}
+.fix{display:none}
+.et{position:absolute;left:0;top:0;opacity:0;font-size:15px;line-height:1.35}
+.et i{position:absolute;left:0;top:0;width:74px;height:1px;background:var(--brass);transform-origin:0 0;transform:rotate(-148deg)}
+.et i::before{content:"";position:absolute;left:-4px;top:-4px;width:9px;height:9px;border-radius:50%;background:var(--brass)}
+.et div{position:absolute;right:62px;top:-39px;transform:translateY(-50%);width:244px;padding:15px 18px;border-radius:8px;background:rgba(14,10,8,.9);border:1px solid var(--line)}
+.et b{display:block;font:800 18px/1.2 Archivo,sans-serif;font-stretch:112%}.et span{color:var(--mut)}
+.et dl{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:3px 12px;margin:10px 0 0}.et dt{color:#cfc4b4}.et dd{margin:0;text-align:right;font-weight:700;color:var(--brass);font-variant-numeric:tabular-nums}
+.pasi{position:absolute;right:28px;top:50%;transform:translateY(-50%);list-style:none;margin:0;padding:0;font-size:14px;text-align:right;color:#cdc2b2;text-shadow:0 0 8px #000,0 0 3px #000}
+.pasi li{padding:7px 16px 7px 0;border-right:2px solid rgba(245,238,226,.16)}.pasi li.on{color:var(--ink);font-weight:600;border-color:var(--brass)}
+.plat .poveste{height:auto}.plat .scena3d{display:none}.plat .spuse{position:static}
+.plat .sp{position:relative;opacity:1!important;visibility:visible!important;transform:none!important;min-height:92svh;overflow:hidden;pointer-events:auto}.plat .sp:not(:has(.fix)){min-height:0;padding-top:90px}
+.plat .sp::before{display:none}.plat .fix{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.plat .fix+.w{position:relative}.plat .sp:has(.fix)::before{content:"";display:block;width:auto;height:auto;position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,rgba(10,8,7,.96),rgba(10,8,7,.6) 34%,transparent 66%)}.plat .sp .w{z-index:2}
+@media(max-width:1000px){.et i{width:30px;transform:rotate(-90deg)}.et div{right:auto;left:-104px;top:-30px;transform:translateY(-100%);width:208px;padding:11px 14px}.pasi{display:none}.voal{background:linear-gradient(0deg,rgba(10,8,7,.97) 0,rgba(10,8,7,.88) 34%,transparent 60%),linear-gradient(180deg,rgba(10,8,7,.62),transparent 14%)}}
+@media(max-width:760px){.sp{height:100svh;bottom:auto}.plat .sp{height:auto}.sp .w{padding-bottom:26px}.sp p,.sp .lead{font-size:16px;margin:12px 0 18px}.sp p{margin-bottom:0}.sp .lead{margin-bottom:18px}.sp h1{font-size:34px}.sp .cod{margin-top:16px}.sp .cta{gap:9px;margin-top:18px}.sp .lead+.cta{margin-top:0}.sp .btn{min-height:50px}.sp .cod .btn{min-height:46px}}
+
 </style>
 </head>
 <body>
 <header><div class="w"><a class="logo" href="/" aria-label="Exit, pagina de început">EXIT</a>
 <nav aria-label="Secțiuni"><a href="#cum">Cum se joacă</a><a href="#clasament">Clasament</a><a href="#reguli">Reguli</a><a href="#versiuni">Versiuni</a></nav></div></header>
 <main>
-<section class="erou">
- <picture><source media="(max-width:760px)" srcset="/img/acasa/erou-m.webp?v=1"><img src="/img/acasa/erou.webp?v=1" width="2000" height="1185" alt="Racheta și zgârie-norii de bronz, pe tabla de joc, noaptea, în lumina veiozei" fetchpriority=high decoding="async"></picture>
- <div class="w">
+<section class="poveste" id="cum" aria-label="O partidă, de la Start la exit">
+<div class="scena3d"><canvas id="cv" aria-hidden="true"></canvas><div class="voal"></div>
+ <div class="et" id="et" aria-hidden="true"><i></i><div><b>Librărie la Iași</b><span id="etr"></span><dl><dt>Tarif</dt><dd id="ett"></dd><dt>Evaluare</dt><dd id="ete"></dd></dl></div></div>
+ <ol class="pasi" aria-hidden="true"><li>Start</li><li>Zaruri</li><li>Firmă</li><li>Creștere</li><li>Masa</li><li>Exit</li></ol>
+</div>
+<div class="spuse">
+ <div class="sp erou" data-t="0" data-in="-1" data-out=".3"><img class="fix" src="data:," data-s="erou" alt=""><div class="w">
   <h1>Construiești firme. Faci exit primul.</h1>
   <p class="lead">Exit e jocul de societate al antreprenorilor. Pornești cu 30.000 €, crești o afacere de un milion și o vinzi înaintea celorlalți. Online, de la doi la șase jucători.</p>
   <div class="cta"><a class="btn go" href="/index-lux.html?noapte">Joacă acum</a><a class="btn" href="/index-lux.html?clasic">Varianta Light, pentru dispozitive slabe</a></div>
   <form class="cod" id="cod"><label for="cc">Ai un cod de cameră?</label><input id="cc" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD"><button class="btn" type="submit">Intră</button><button class="btn" type="button" id="tvb" title="Arată tabla pe ecranul mare; jucătorii apasă de pe dispozitivele lor">Pe televizor</button></form>
- </div>
-</section>
+ </div></div>
+ <div class="sp" data-t="1.2" data-in=".62" data-out="1.6"><img class="fix" src="data:," data-s="zaruri" alt=""><div class="w"><h2>Arunci zarurile</h2><p>Patru și doi: mergi șase căsuțe. La dublă mai arunci o dată.</p></div></div>
+ <div class="sp" data-t="2.5" data-in="2.25" data-out="2.84"><div class="w"><h2>Cumperi firma</h2><p>Ai ajuns pe Librăria din Iași și e liberă: 8.000 €. Dacă n-o iei, se strigă la licitație.</p></div></div>
+ <div class="sp" data-t="3.4" data-in="3.04" data-out="3.95"><img class="fix" src="data:," data-s="cladiri" alt=""><div class="w"><h2>O crești până sus</h2><p>Întâi un colț de cafea, apoi a doua librărie. Tariful și evaluarea se fac de șase ori mai mari.</p></div></div>
+ <div class="sp" data-t="4.8" data-in="4.3" data-out="5.15"><img class="fix" src="data:," data-s="tabla" alt=""><div class="w"><h2>Ceilalți cresc și ei</h2><p>Cine se oprește la tine îți plătește tariful. Tu îl plătești pe al lor, înveți cele șase competențe și urmărești bursa.</p></div></div>
+ <div class="sp exitt" data-t="6.7" data-in="6.12" data-out="99"><div class="w"><h2>Un milion. Exit.</h2><p>Toate competențele, o firmă la ultima treaptă, evaluare de un milion și nicio datorie la bancă. Vinzi tot și pleci primul.</p><div class="cta"><a class="btn go" href="/index-lux.html?noapte">Joacă acum</a></div></div></div>
+</div></section>
 
 <section id="live" hidden><div class="w"><h2 id="livt"><i class="punct"></i>Se joacă acum</h2><div class="live" id="livl"></div></div></section>
-
-<section class="film" id="cum" aria-label="Cum se joacă"><div class="ecran">
- <div class="cadru"><picture><source media="(max-width:760px)" srcset="/img/acasa/zaruri-m.webp?v=1"><img src="/img/acasa/zaruri.webp?v=1" width="2000" height="1185" alt="Două zaruri de fildeș în aer, deasupra tablei" loading=lazy decoding="async"></picture><div class="spus"><div class="w"><h2>Arunci și cumperi</h2><p>Ajungi pe o firmă liberă și o cumperi. Dacă n-o iei, se strigă la licitație.</p></div></div></div>
- <div class="cadru"><picture><source media="(max-width:760px)" srcset="/img/acasa/cladiri-m.webp?v=1"><img src="/img/acasa/cladiri.webp?v=1" width="2000" height="1185" alt="Cele trei trepte ale unei firme: casă, bloc de birouri și zgârie-nori, turnate în bronz" loading=lazy decoding="async"></picture><div class="spus"><div class="w"><h2>Crești până sus</h2><p>Investești în firmă până la ultima treaptă și înveți cele șase competențe. Tarifele și evaluarea urcă odată cu ele.</p></div></div></div>
- <div class="cadru"><picture><source media="(max-width:760px)" srcset="/img/acasa/tabla-m.webp?v=1"><img src="/img/acasa/tabla.webp?v=1" width="2000" height="1185" alt="Tabla văzută de sus, cu piesele de bronz, clădirile și zarurile, lângă geamul cu orașul noaptea" loading=lazy decoding="async"></picture><div class="spus"><div class="w"><h2>Vinzi la un milion</h2><p>Cu toate competențele, o firmă la ultima treaptă, o evaluare de un milion și fără datorii la bancă, faci exit și câștigi.</p></div></div></div>
-</div></section>
 
 <section class="distributie" id="piese">
  <div class="w cap"><h2>Șase piese turnate în bronz</h2><p class="sub">Primești una când intri în cameră. Culoarea de pe soclu e și culoarea firmelor tale.</p></div>
@@ -264,10 +271,23 @@ const cerLive=()=>{if(!document.hidden)fetch('/api/live').then(r=>r.json()).then
 cerLive();setInterval(cerLive,8000);document.addEventListener('visibilitychange',cerLive);
 fetch('/api/top').then(r=>r.json()).then(d=>{D=d;$('#np').textContent=d.partide.toLocaleString('ro-RO');tabel();partide()}).catch(()=>{const T=$('#tbl');T.textContent='';const g=el('div','gol');g.append(el('b','','Clasamentul nu s-a putut încărca.'),document.createTextNode('Reîncarcă pagina peste câteva clipe.'));T.append(g);partide()});
 
-/* scenele din «Cum se joacă»: derularea trece de la un cadru la altul */
-(()=>{const F=$('.film'),C=[...document.querySelectorAll('.cadru')],cl=x=>Math.max(0,Math.min(1,x));let t=0;
-const pune=()=>{t=0;const b=F.getBoundingClientRect();if(b.bottom<-200||b.top>innerHeight+200)return;const p=cl(-b.top/(b.height-innerHeight))*3;C.forEach((c,i)=>{const vin=i?cl((p-i+.12)/.24):1,ies=i<2?cl((p-i-.84)/.2):0;c.style.opacity=vin;c.style.visibility=vin?'visible':'hidden';c.style.setProperty('--z',(1.02+.09*cl((p-i+.2)/1.3)).toFixed(4));const s=c.querySelector('.spus');s.style.opacity=(i?cl((p-i)/.16):1)*(1-ies);s.style.transform='translateY('+((i?1-cl((p-i)/.16):0)*30-ies*30).toFixed(1)+'px)'})};
-addEventListener('scroll',()=>{if(!t)t=requestAnimationFrame(pune)},{passive:true});addEventListener('resize',pune);pune()})();
+/* povestea: derularea mișcă scena 3D (lib/acasa3d); T = derularea în înălțimi de ecran */
+(()=>{const P=$('.poveste'),SP=[...document.querySelectorAll('.sp')],pasi=[...document.querySelectorAll('.pasi li')],et=$('#et'),cl=x=>Math.max(0,Math.min(1,x)),PR=[.4,1.65,2.75,3.95,5.3,99];
+const plat=()=>{if(document.documentElement.classList.contains('plat'))return;document.documentElement.classList.add('plat');$('[data-s=zaruri]').parentNode.querySelector('p').textContent='Mergi înainte atâtea căsuțe cât arată zarurile. La dublă mai arunci o dată.';document.querySelectorAll('.fix').forEach(i=>i.src='/img/acasa/'+i.dataset.s+(innerWidth<=760?'-m':'')+'.webp?v=1')};
+let web=false;try{web=!!document.createElement('canvas').getContext('webgl2')}catch(e){}
+const linist=matchMedia('(prefers-reduced-motion:reduce)').matches;
+if(!web||linist||/[?&]plat\b/.test(location.search))return plat();
+const TR=[['Abia cumpărată',1200],['Colț de cafea și evenimente',3000],['A doua librărie',7200]];let A=null,T=-1,ultim=0,tr=-1,ps=-1;
+const vreau=()=>cl(-P.getBoundingClientRect().top/(P.offsetHeight-innerHeight))*6.72;
+const pagina=t=>{const dupa=P.getBoundingClientRect().bottom-innerHeight;
+ SP.forEach(s=>{const a=+s.dataset.in,b=+s.dataset.out,v=cl((t-a)/.2)*(1-cl((t-b)/.2))*(1-cl(-dupa/(innerHeight*.35)));s.style.opacity=v;s.style.visibility=v>.01?'visible':'hidden';s.style.transform='translateY('+((1-cl((t-a)/.2))*36-cl((t-b)/.2)*36+Math.min(0,dupa)).toFixed(1)+'px)'});
+ const i=PR.findIndex(x=>t<x);if(i!==ps){ps=i;pasi.forEach((x,k)=>x.classList.toggle('on',k===i))}
+ const k=t<3.24?0:t<3.66?1:2,o=cl((t-2.76)/.1)*(1-cl((t-3.98)/.12));et.style.opacity=o;if(k!==tr){tr=k;$('#etr').textContent=TR[k][0];$('#ett').textContent=lei(TR[k][1]);$('#ete').textContent=lei(TR[k][1]*20)}
+ if(A&&o){const q=A.punct(-.0795-.02,-.383,(innerWidth<=1000?[.056,.08,.118]:[.03,.05,.085])[k]);et.style.transform='translate('+q[0].toFixed(1)+'px,'+q[1].toFixed(1)+'px)';et.lastElementChild.style.left='';if(innerWidth<=1000)et.lastElementChild.style.left=(Math.max(14,Math.min(innerWidth-222,q[0]-104))-q[0]).toFixed(1)+'px'}};
+const bucla=n=>{requestAnimationFrame(bucla);const w=vreau(),dt=Math.min(.1,(n-ultim)/1000);ultim=n;if(T<0)T=w;T+=(w-T)*(1-Math.exp(-dt*7));if(Math.abs(w-T)<.0004)T=w;
+ if(A&&P.getBoundingClientRect().bottom>0&&!document.hidden)A.cadru(T,n);pagina(T)};
+const c=$('#cv');c.addEventListener('fara3d',plat);c.addEventListener('webglcontextlost',plat);
+const s=document.createElement('script');s.src='/lib/acasa3d-1.js?v=1';s.onerror=plat;s.onload=()=>{try{A=window.ACASA3D(c,()=>document.documentElement.classList.add('gata3d'));window.ACASA=A}catch(e){console.error(e);plat()}};document.head.append(s);requestAnimationFrame(bucla)})();
 document.querySelectorAll('.rand button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.rand button').forEach(x=>x.setAttribute('aria-pressed',x===b));const i=$('#piesa'),n=new Image();n.src='/img/acasa/p-'+b.dataset.p+'.webp?v=1';const gata=()=>{if(b.getAttribute('aria-pressed')!=='true')return;i.src=n.src;i.alt=b.dataset.n+', piesă de bronz';$('#nume').textContent=b.dataset.n;$('#piese').style.setProperty('--c',b.style.getPropertyValue('--k'));i.classList.remove('intra');void i.offsetWidth;i.classList.add('intra')};n.decode().then(gata,gata)}));
 if(location.hash==='#versiuni')$('.versiuni').open=true;document.querySelectorAll('a[href="#versiuni"]').forEach(a=>a.addEventListener('click',()=>$('.versiuni').open=true));
 </script>
