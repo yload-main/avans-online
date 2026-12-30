@@ -84,7 +84,7 @@ td{padding:17px 12px;border-bottom:1px solid rgba(245,238,226,.08)}
 th:first-child,td:first-child{padding-left:0}th:last-child,td:last-child{padding-right:0}
 th.r,td.r{text-align:right}
 td.loc{width:46px;color:var(--mut);font-weight:600}td.nm{font-weight:600;overflow-wrap:anywhere}
-td.num{white-space:nowrap;font-variant-numeric:tabular-nums}td.act{font-weight:700;color:var(--brass)}
+td.num{white-space:nowrap;font-variant-numeric:tabular-nums}td.act{font-weight:700;color:var(--brass)}td.num small{display:block;font-size:13px;font-weight:400;line-height:1.4;color:var(--mut)}
 tr.l1 td.nm{font:850 clamp(24px,2.7vw,38px)/1.05 Archivo,sans-serif;font-stretch:118%;letter-spacing:-.02em}tr.l1 td{padding-block:24px}tr.l1 td.loc{color:var(--brass)}
 .gol{padding:34px 0;color:var(--mut)}.gol b{display:block;color:var(--ink);font-size:20px}
 
@@ -244,6 +244,7 @@ let D=null,sortare='victorii';
 $('#tvb').addEventListener('click',()=>{const c=$('#cc').value.trim().toUpperCase();if(/^[A-Z]{4}$/.test(c))location.href='/index-lux.html?noapte&tv#'+c;else $('#cc').focus()});
 $('#cod').addEventListener('submit',e=>{e.preventDefault();const c=$('#cc').value.trim().toUpperCase();if(/^[A-Z]{4}$/.test(c))location.href='/index-lux.html?noapte#'+c;else $('#cc').focus()});
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{sortare=b.dataset.s;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));tabel()}));
+const cuSet=(td,s)=>{if(s)td.append(el('small','','Prag '+lei(s[0])),el('small','','Start '+lei(s[1])));return td};
 function tabel(){
  const T=$('#tbl');T.textContent='';
  if(!D||!D.top.length){const g=el('div','gol');g.append(el('b','','Încă nu s-a terminat nicio partidă.'),document.createTextNode('Deschide o cameră, cheamă-ți prietenii și fii primul din clasament.'));T.append(g);return}
@@ -252,9 +253,9 @@ function tabel(){
  else if(sortare==='runde')r=r.filter(x=>x.runde>0).sort((a,b)=>a.runde-b.runde||b.exit-a.exit);
  if(!r.length){const g=el('div','gol');g.append(el('b','','Nimeni n-a făcut încă exit.'),document.createTextNode('Primul exit intră direct pe locul întâi.'));T.append(g);return}
  const t=el('table'),h=el('tr');
- [['Loc',''],['Jucător',''],['Victorii','r'],['Partide','r h'],['Cel mai mare exit','r'],['Cel mai rapid exit','r h']].forEach(([x,c])=>{const th=el('th',c,x);th.scope='col';h.append(th)});
+ [['Loc',''],['Jucător',''],['Victorii','r'],['Partide','r h'],['Cel mai mare exit',sortare==='runde'?'r h':'r'],['Cel mai rapid exit',sortare==='runde'?'r':'r h']].forEach(([x,c])=>{const th=el('th',c,x);th.scope='col';h.append(th)});
  const th=el('thead');th.append(h);t.append(th);const tb=el('tbody');
- r.slice(0,25).forEach((x,i)=>{const tr=el('tr',i?'':'l1');tr.append(el('td','loc',i+1),el('td','nm',x.n),el('td','num r'+(sortare==='victorii'?' act':''),x.victorii),el('td','num r h',x.jocuri),el('td','num r'+(sortare==='exit'?' act':''),x.exit?lei(x.exit):'–'),el('td','num r h'+(sortare==='runde'?' act':''),x.runde?x.runde+(x.runde===1?' rundă':' runde'):'–'));tb.append(tr)});
+ r.slice(0,25).forEach((x,i)=>{const tr=el('tr',i?'':'l1');tr.append(el('td','loc',i+1),el('td','nm',x.n),el('td','num r'+(sortare==='victorii'?' act':''),x.victorii),el('td','num r h',x.jocuri),cuSet(el('td','num r'+(sortare==='exit'?' act':sortare==='runde'?' h':''),x.exit?lei(x.exit):'–'),x.exitS),cuSet(el('td','num r'+(sortare==='runde'?' act':' h'),x.runde?x.runde+(x.runde===1?' rundă':' runde'):'–'),x.rundeS));tb.append(tr)});
  t.append(tb);T.append(t);
 }
 function partide(){
@@ -312,7 +313,7 @@ const poza=b=>{const i=$('#piesa'),n=new Image();n.src='/img/acasa/p-'+b.dataset
 const alege=(b,si)=>{B.forEach(x=>x.setAttribute('aria-pressed',x===b));$('#nume').textContent=b.dataset.n;$('#piese').style.setProperty('--c',b.style.getPropertyValue('--k'));$('#trez').textContent=IND[b.dataset.p];$('#p3d').setAttribute('aria-label',b.dataset.n+' în 3D. Săgețile rotesc piesa, Enter o pune în mișcare.');if(si){const t=Z.getBoundingClientRect().top;if(t<0)scrollTo({top:scrollY+t-20,behavior:'smooth'})}if(V)V.arata(b.dataset.p,si).then(ok=>{if(ok)Z.classList.add('v3d')},()=>{Z.classList.remove('v3d');poza(b)});else poza(b)};
 B.forEach(b=>b.addEventListener('click',()=>{if(V&&b.getAttribute('aria-pressed')==='true')V.trezeste();else alege(b,true)}));$('#trez').addEventListener('click',()=>V&&V.trezeste());
 if(document.documentElement.classList.contains('plat')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-new IntersectionObserver((e,o)=>{if(!e[0].isIntersecting||cer)return;o.disconnect();cer=document.createElement('script');cer.src='/lib/piese3d-1.js?v=3';cer.onload=()=>{try{V=window.PIESE3D($('#p3d'),Z);window.PIESE=V;$('#p3d').addEventListener('webglcontextlost',()=>{V=null;Z.classList.remove('v3d');$('#piese').classList.add('fara3d')});alege(B.find(b=>b.getAttribute('aria-pressed')==='true'),false);setTimeout(()=>B.reduce((p,b)=>p.then(()=>V&&V.incarca(b.dataset.p)).catch(()=>{}),Promise.resolve()),1500)}catch(x){console.error(x);V=null;$('#piese').classList.add('fara3d')}};cer.onerror=()=>$('#piese').classList.add('fara3d');document.head.append(cer)},{rootMargin:'120% 0px'}).observe(Z)})();
+new IntersectionObserver((e,o)=>{if(!e[0].isIntersecting||cer)return;o.disconnect();cer=document.createElement('script');cer.src='/lib/piese3d-1.js?v=4';cer.onload=()=>{try{V=window.PIESE3D($('#p3d'),Z);window.PIESE=V;$('#p3d').addEventListener('webglcontextlost',()=>{V=null;Z.classList.remove('v3d');$('#piese').classList.add('fara3d')});alege(B.find(b=>b.getAttribute('aria-pressed')==='true'),false);setTimeout(()=>B.reduce((p,b)=>p.then(()=>V&&V.incarca(b.dataset.p)).catch(()=>{}),Promise.resolve()),1500)}catch(x){console.error(x);V=null;$('#piese').classList.add('fara3d')}};cer.onerror=()=>$('#piese').classList.add('fara3d');document.head.append(cer)},{rootMargin:'120% 0px'}).observe(Z)})();
 if(location.hash==='#versiuni')$('.versiuni').open=true;document.querySelectorAll('a[href="#versiuni"]').forEach(a=>a.addEventListener('click',()=>$('.versiuni').open=true));
 </script>
 </body>
