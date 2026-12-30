@@ -124,7 +124,7 @@ th.h,td.h{display:none}td,th{padding-inline:8px}.tabs{gap:6px 20px}
 .final img{object-position:33% 50%}}
 @media(prefers-reduced-motion:no-preference){@keyframes apropie{from{transform:scale(1.09)}to{transform:none}}.btn{transition:background .15s,border-color .15s}.scena img.intra{animation:intra .55s cubic-bezier(.16,1,.3,1)}@keyframes intra{from{opacity:0;transform:translateX(50px) scale(.95)}}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-.poveste{position:relative;height:870vh}
+.poveste{position:relative;height:1095vh}
 .scena3d{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:#050403}
 #cv{display:block;width:100%;height:100%;opacity:0;transition:opacity 1.4s}.gata3d #cv{opacity:1}
 .voal{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(10,8,7,.86) 0,rgba(10,8,7,.5) 30%,transparent 54%),linear-gradient(0deg,rgba(10,8,7,.8),transparent 30%),linear-gradient(180deg,rgba(10,8,7,.62),transparent 16%)}
@@ -174,7 +174,7 @@ th.h,td.h{display:none}td,th{padding-inline:8px}.tabs{gap:6px 20px}
  <div class="sp" data-t="1.2" data-in=".62" data-out="1.6"><img class="fix" src="data:," data-s="zaruri" alt=""><div class="w"><h2>Arunci zarurile</h2><p>Patru și doi: mergi șase căsuțe. La dublă mai arunci o dată.</p></div></div>
  <div class="sp" data-t="2.5" data-in="2.25" data-out="2.84"><div class="w"><h2>Cumperi firma</h2><p>Ai ajuns pe Librăria din Iași și e liberă: 8.000 €. Dacă n-o iei, se strigă la licitație.</p></div></div>
  <div class="sp" data-t="3.4" data-in="3.04" data-out="3.95"><img class="fix" src="data:," data-s="cladiri" alt=""><div class="w"><h2>O crești până sus</h2><p>Întâi un colț de cafea, apoi a doua librărie. Tariful și evaluarea se fac de șase ori mai mari.</p></div></div>
- <div class="sp" data-t="4.8" data-in="4.3" data-out="5.15"><img class="fix" src="data:," data-s="tabla" alt=""><div class="w"><h2>Ceilalți cresc și ei</h2><p>Cine se oprește la tine îți plătește tariful. Tu îl plătești pe al lor, înveți cele șase competențe și urmărești bursa.</p></div></div>
+ <div class="sp" data-t="4.8" data-in="4.78" data-out="5.2"><img class="fix" src="data:," data-s="tabla" alt=""><div class="w"><h2>Ceilalți cresc și ei</h2><p>Cine se oprește la tine îți plătește tariful. Tu îl plătești pe al lor, înveți cele șase competențe și urmărești bursa.</p></div></div>
  <div class="sp exitt" data-t="6.7" data-in="6.12" data-out="99"><div class="w"><h2>Un milion. Exit.</h2><p>Toate competențele, o firmă la ultima treaptă, evaluare de un milion și nicio datorie la bancă. Vinzi tot și pleci primul.</p><div class="cta"><a class="btn go" href="/index-lux.html?noapte">Joacă acum</a></div></div></div>
 </div></section>
 
@@ -282,8 +282,10 @@ let web=false;try{web=!!document.createElement('canvas').getContext('webgl2')}ca
 const linist=matchMedia('(prefers-reduced-motion:reduce)').matches;
 if(!web||linist||/[?&]plat\b/.test(location.search))return plat();
 const TR=[['Abia cumpărată',1200],['Colț de cafea și evenimente',3000],['A doua librărie',7200]];let A=null,T=-1,ultim=0,tr=-1,ps=-1;
-const vreau=()=>cl(-P.getBoundingClientRect().top/(P.offsetHeight-innerHeight))*6.72;
-const pagina=t=>{const dupa=P.getBoundingClientRect().bottom-innerHeight;
+const vreau=()=>cl(-P.getBoundingClientRect().top/(P.offsetHeight-innerHeight))*8.67;
+const harta=g=>g<4?g:g<7?4+1.05*(g-4)/3:g-1.95;/* ca în acasa3d: turul mesei ține 3 ecrane de derulare */
+const voal=$('.voal');
+const pagina=g=>{const t=harta(g);voal.style.opacity=(1-.8*cl((g-4.15)/.3)*(1-cl((g-6.1)/.35))).toFixed(3);const dupa=P.getBoundingClientRect().bottom-innerHeight;
  SP.forEach(s=>{const a=+s.dataset.in,b=+s.dataset.out,v=cl((t-a)/.2)*(1-cl((t-b)/.2))*(1-cl(-dupa/(innerHeight*.35)));s.style.opacity=v;s.style.visibility=v>.01?'visible':'hidden';s.style.transform='translateY('+((1-cl((t-a)/.2))*36-cl((t-b)/.2)*36+Math.min(0,dupa)).toFixed(1)+'px)'});
  const i=PR.findIndex(x=>t<x);if(i!==ps){ps=i;pasi.forEach((x,k)=>x.classList.toggle('on',k===i))}
  const k=t<3.24?0:t<3.66?1:2,o=cl((t-2.76)/.1)*(1-cl((t-3.98)/.12));et.style.opacity=o;if(k!==tr){tr=k;$('#etr').textContent=TR[k][0];$('#ett').textContent=lei(TR[k][1]);$('#ete').textContent=lei(TR[k][1]*20)}
@@ -296,10 +298,10 @@ const scrie=v=>{try{localStorage.setItem('exit-melodie',v)}catch(e){}},arata=()=
 const canta=()=>{if(!au){au=new Audio('/sunet/ded-camera.mp3?v=2');au.loop=true;au.volume=0}const q=au.play();return q&&q.then(()=>{merge=true;arata()},()=>{})};
 mb.hidden=false;mb.addEventListener('click',e=>{e.stopPropagation();if(sfarsit&&!refuz){iar=true;sfarsit=false}else if(merge&&!refuz){refuz=true;scrie('0')}else{refuz=false;scrie('1');canta()}arata()});
 const prima=e=>{if(merge||refuz){return}if(e.target.closest&&e.target.closest('a,button,input,label,form'))return;if(!mb.classList.contains('dus'))canta()};['click','touchend','keydown'].forEach(n=>addEventListener(n,prima,{passive:true}));
-let tE=0;setInterval(()=>{const jos=P.getBoundingClientRect().bottom<innerHeight*.6;mb.classList.toggle('dus',jos);if(!merge)return;if(T>6.6)tE=tE||Date.now();else{tE=0;iar=false}const sf=!!tE&&!iar&&Date.now()-tE>5000;if(sf!==sfarsit){sfarsit=sf;arata()}
+let tE=0;setInterval(()=>{const jos=P.getBoundingClientRect().bottom<innerHeight*.6;mb.classList.toggle('dus',jos);if(!merge)return;if(harta(T)>6.6)tE=tE||Date.now();else{tE=0;iar=false}const sf=!!tE&&!iar&&Date.now()-tE>5000;if(sf!==sfarsit){sfarsit=sf;arata()}
  const tinta=refuz||document.hidden||jos||sfarsit?0:.5;vol+=Math.max(-.02,Math.min(.03,tinta-vol));au.volume=Math.max(0,Math.min(1,vol));if(tinta===0&&(vol<=.001||document.hidden)){vol=0;if(!au.paused)au.pause()}else if(tinta&&au.paused)au.play().catch(()=>{})},100);
 const c=$('#cv');c.addEventListener('fara3d',plat);c.addEventListener('webglcontextlost',plat);
-const s=document.createElement('script');s.src='/lib/acasa3d-1.js?v=2';s.onerror=plat;s.onload=()=>{try{A=window.ACASA3D(c,()=>{document.documentElement.classList.add('gata3d');if(!refuz)canta()});window.ACASA=A}catch(e){console.error(e);plat()}};document.head.append(s);requestAnimationFrame(bucla)})();
+const s=document.createElement('script');s.src='/lib/acasa3d-1.js?v=3';s.onerror=plat;s.onload=()=>{try{A=window.ACASA3D(c,()=>{document.documentElement.classList.add('gata3d');if(!refuz)canta()});window.ACASA=A}catch(e){console.error(e);plat()}};document.head.append(s);requestAnimationFrame(bucla)})();
 document.querySelectorAll('.rand button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.rand button').forEach(x=>x.setAttribute('aria-pressed',x===b));const i=$('#piesa'),n=new Image();n.src='/img/acasa/p-'+b.dataset.p+'.webp?v=1';const gata=()=>{if(b.getAttribute('aria-pressed')!=='true')return;i.src=n.src;i.alt=b.dataset.n+', piesă de bronz';$('#nume').textContent=b.dataset.n;$('#piese').style.setProperty('--c',b.style.getPropertyValue('--k'));i.classList.remove('intra');void i.offsetWidth;i.classList.add('intra')};n.decode().then(gata,gata)}));
 if(location.hash==='#versiuni')$('.versiuni').open=true;document.querySelectorAll('a[href="#versiuni"]').forEach(a=>a.addEventListener('click',()=>$('.versiuni').open=true));
 </script>
