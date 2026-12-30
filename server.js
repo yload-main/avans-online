@@ -329,6 +329,18 @@ const handle = async (req, res) => {
       let z = GZ.get(file); if (!z || z.n !== tag) { z = { n: tag, p: new Promise(ok => zlib.gzip(d, { level: 6 }, (er, b) => ok(er ? null : b))) }; GZ.set(file, z) }
       return z.p.then(b => { if (!b) { res.writeHead(200, head); return res.end(d) } head['Content-Encoding'] = 'gzip'; res.writeHead(200, head); res.end(b) });
     }
+    // sunetele se dau și pe bucăți (Range): fără asta, iPhone-ul trece muzica prin mixerul de volum fără niciun sunet
+    if (ext === '.mp3') {
+      head['Accept-Ranges'] = 'bytes';
+      const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || ''), ir = req.headers['if-range'];
+      if (m && (m[1] || m[2]) && (!ir || ir === tag)) {
+        const n = d.length, i = m[1] ? +m[1] : Math.max(0, n - +m[2]), j = m[1] && m[2] ? Math.min(+m[2], n - 1) : n - 1;
+        if (i >= n || i > j) { res.writeHead(416, { 'Content-Range': 'bytes */' + n }); return res.end(); }
+        head['Content-Range'] = 'bytes ' + i + '-' + j + '/' + n; head['Content-Length'] = j - i + 1;
+        res.writeHead(206, head); return res.end(req.method === 'HEAD' ? undefined : d.subarray(i, j + 1));
+      }
+      head['Content-Length'] = d.length;
+    }
     res.writeHead(200, head); res.end(d);
    });
   });
