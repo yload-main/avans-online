@@ -1823,7 +1823,7 @@ function netOpen(s){
  history.replaceState(null,'','#'+s.room);draw();netLoop(NET.k);
 }
 /* Televizor: pagina doar privește camera. Nu are loc la masă și nu ține nimic minte pe dispozitiv, ca să nu strice o cameră în care același browser joacă. */
-function tvOpen(cod){epoch++;busy=false;G=null;ask0=false;look=null;lastRid=-1;NET={room:cod,token:'',me:-1,tv:true,save:'',lobby:null,k:++netK};if(!$('#tvb')){const e=document.createElement('p');e.id='tvb';e.innerHTML='Televizor · camera <b></b> · intră de pe telefon pe '+location.host;e.querySelector('b').textContent=cod;document.body.append(e)}draw();netLoop(NET.k)}
+function tvOpen(cod){epoch++;busy=false;G=null;ask0=false;look=null;lastRid=-1;NET={room:cod,token:'',me:-1,tv:true,save:'',lobby:null,k:++netK};if(!$('#tvb')){const e=document.createElement('p');e.id='tvb';e.innerHTML=/[?&]live\b/.test(location.search)?'Privești <b></b>':'Televizor · camera <b></b> · intră de pe telefon pe '+location.host;e.querySelector('b').textContent=cod;document.body.append(e)}draw();netLoop(NET.k)}
 function netClose(msg){netGata();NET=null;try{window.VOCE&&VOCE.net(null)}catch{}G=null;netErr=msg;myCode='';try{localStorage.removeItem(KEY+'-net')}catch{}history.replaceState(null,'',location.pathname);draw()}
 {let h=-1;new ResizeObserver(()=>{const v=$('#bn').offsetHeight;if(v===h)return;h=v;document.documentElement.style.setProperty('--bnh',v+'px');dispatchEvent(new Event('resize'))}).observe($('#bn'))}
 /* microfonul de lângă fiecare jucător; al tău e buton. Starea lui o desenează lib/voce-1.js */

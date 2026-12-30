@@ -65,6 +65,16 @@ td.act{color:var(--gold2)}
 .ult time{font-size:13px;color:var(--mut)}
 .ult h3{font:800 19px/1.2 Archivo,sans-serif;margin:6px 0 4px;color:var(--gold2);word-break:break-word}
 .ult p{margin:0;color:#c7c0b2;font-size:15px}
+#live{padding:0 0 44px}#live[hidden]{display:none}
+.live{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px;margin-top:18px}
+.live article{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;background:var(--card);padding:18px 20px}
+.live h3{font:800 19px/1.2 Archivo,sans-serif;margin:0 0 10px;color:var(--gold2)}
+.live ul{list-style:none;margin:0 0 16px;padding:0;font-size:15px}
+.live li{display:flex;justify-content:space-between;gap:14px;padding:5px 0;color:#c7c0b2}.live li span{min-width:0;overflow-wrap:anywhere}.live li b{font:800 15px/1.5 Archivo,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.live li.l1{color:var(--ink)}.live li.l1 b{color:var(--gold2)}.live li.out{opacity:.55}
+.live .btn{margin-top:auto;min-height:46px;font-size:15px;flex:0 0 auto}
+.live p{margin:auto 0 0;color:var(--mut);font-size:15px}
+.punct{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff5a45;margin-right:10px;vertical-align:1px}
 footer{padding:36px 0 56px;color:var(--mut);font-size:14px;border-top:1px solid rgba(210,180,115,.14);margin-top:30px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .reg{border-top:1px solid var(--line)}
 .reg details{border-bottom:1px solid rgba(210,180,115,.18)}
@@ -111,6 +121,12 @@ footer{padding:36px 0 56px;color:var(--mut);font-size:14px;border-top:1px solid 
   <div><span>Partide jucate</span><b id="np">–</b></div>
  </div>
 </div>
+
+<section id="live" hidden>
+ <span class="eyebrow"><i class="punct"></i>Live</span>
+ <h2 id="livt">Se joacă acum</h2>
+ <div class="live" id="livl"></div>
+</section>
 
 <section id="cum">
  <span class="eyebrow">Cum se joacă</span>
@@ -170,7 +186,7 @@ footer{padding:36px 0 56px;color:var(--mut);font-size:14px;border-top:1px solid 
  <span class="eyebrow">Versiuni</span>
  <h2>Ce s-a schimbat</h2>
  <div class="ver">
-  <article><time>29 decembrie</time><div><h3>Ultima rundă și setările partidei</h3><ul><li>Știri de scandal: cine trage una poate lovi jucătorul de pe locul 1 cu presă negativă, ANAF sau proces. Firma pierdută la proces iese la licitație.</li><li>Exitul se anunță, iar ceilalți mai au câte o tură. Câștigă evaluarea cea mai mare.</li><li>Gazda alege pragul de exit, banii de start și durata, sau o variantă gata făcută: Rapid, Normal, Lung.</li><li>Calculatoarele au trei niveluri: Junior, Mid și Senior, care e foarte greu de bătut: investește întâi și își plătește creditul abia aproape de exit.</li><li>Replici comice cu voce la plățile de cel puțin 20.000 € și de fiecare dată când se bagă banca. Se opresc din meniu.</li><li>Replici și la momentele de zi cu zi: TVA, ANAF, salarii, chirie, clienți, prima firmă, oferte refuzate și exit. Cel mult una pe tură.</li><li>La pornirea pilotului automat alegi cum joacă: Junior, Mid sau Senior.</li><li>La insolvență sau faliment jocul se oprește câteva secunde și toți văd ce firme a luat banca.</li><li>În „Ce s-a întâmplat”, rândurile despre tine ies în evidență.</li><li>Cine primește un link vede setările înainte să intre în cameră.</li><li>Stilul Light e o tablă plată, fără scena 3D, pentru dispozitive mai slabe.</li><li>În stilul Light, fiecare firmă cumpărată are o clădire care crește odată cu ea și scrie a cui este.</li><li>Cu credit la bancă nu mai poți face exit.</li><li>Piesa „Exit” se aude în camera de așteptare.</li><li>Regulile și lista de versiuni sunt pe prima pagină.</li></ul></div></article>
+  <article><time>29 decembrie</time><div><h3>Ultima rundă și setările partidei</h3><ul><li>Partidele live apar pe prima pagină și pot fi privite.</li><li>Știri de scandal: cine trage una poate lovi jucătorul de pe locul 1 cu presă negativă, ANAF sau proces. Firma pierdută la proces iese la licitație.</li><li>Exitul se anunță, iar ceilalți mai au câte o tură. Câștigă evaluarea cea mai mare.</li><li>Gazda alege pragul de exit, banii de start și durata, sau o variantă gata făcută: Rapid, Normal, Lung.</li><li>Calculatoarele au trei niveluri: Junior, Mid și Senior, care e foarte greu de bătut: investește întâi și își plătește creditul abia aproape de exit.</li><li>Replici comice cu voce la plățile de cel puțin 20.000 € și de fiecare dată când se bagă banca. Se opresc din meniu.</li><li>Replici și la momentele de zi cu zi: TVA, ANAF, salarii, chirie, clienți, prima firmă, oferte refuzate și exit. Cel mult una pe tură.</li><li>La pornirea pilotului automat alegi cum joacă: Junior, Mid sau Senior.</li><li>La insolvență sau faliment jocul se oprește câteva secunde și toți văd ce firme a luat banca.</li><li>În „Ce s-a întâmplat”, rândurile despre tine ies în evidență.</li><li>Cine primește un link vede setările înainte să intre în cameră.</li><li>Stilul Light e o tablă plată, fără scena 3D, pentru dispozitive mai slabe.</li><li>În stilul Light, fiecare firmă cumpărată are o clădire care crește odată cu ea și scrie a cui este.</li><li>Cu credit la bancă nu mai poți face exit.</li><li>Piesa „Exit” se aude în camera de așteptare.</li><li>Regulile și lista de versiuni sunt pe prima pagină.</li></ul></div></article>
   <article><time>28 decembrie</time><div><h3>Clasament, licitații și televizor</h3><ul><li>Clasamentul partidelor online, pe prima pagină.</li><li>Licitație pentru firma pe care jucătorul la rând n-o cumpără.</li><li>Patru firme noi pe tablă, 20 în total.</li><li>Mod televizor: tabla pe ecranul mare, fiecare joacă de pe dispozitivul lui.</li><li>Pilot automat: calculatorul joacă în locul tău până îl oprești.</li><li>Rotire la 360° în jurul tablei și graficul acțiunilor pe runde.</li><li>Teme Light și Premium, volum separat, dedicații muzicale.</li><li>Tabla 3D își revine singură dacă placa video cedează.</li></ul></div></article>
   <article><time>27 decembrie</time><div><h3>Jocul devine Exit</h3><ul><li>Firme care cresc pe ideea lor, șase competențe pe niveluri și exit la un milion.</li><li>Euro și lei, curs valutar, TVA, salarii și bursă cu Nvidia, Tesla și Apple.</li><li>Campanie pe mai multe zile, cu mai multe exituri.</li><li>Credit la bancă, vânzare de firme între jucători, insolvență.</li><li>Biroul Premium: tabla, pionii, zarurile și clădirile în 3D.</li><li>Ghid cu voce pe fiecare căsuță și voce în direct între jucători.</li><li>Camere online cu link de invitație, care rezistă la repornirea serverului.</li></ul></div></article>
  </div>
@@ -207,6 +223,19 @@ function partide(){
   const rest=g.j.filter(x=>x!==w).map(x=>x.n+(x.calc?' (calculator)':''));
   a.append(tm,el('h3','',w.n+(w.calc?' (calculator)':'')+' a câștigat'),el('p','',(w.exit?'Exit de '+lei(w.exit):g.fel==='scurt'?'Joc scurt, la puncte':'Ultimul rămas în joc')+', în '+g.runde+(g.runde===1?' rundă':' runde')+(rest.length?'. A jucat cu '+rest.join(', ')+'.':'.')));U.append(a)});
 }
+let livU='';
+function live(d){
+ const L=$('#livl'),u=JSON.stringify(d);if(u===livU)return;livU=u;$('#live').hidden=!d.camere.length;
+ const f=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.cod:'';L.textContent='';
+ d.camere.forEach(c=>{const a=el('article'),ul=el('ul'),j=c.cod?c.j.slice().sort((x,y)=>x.iesit-y.iesit||y.val-x.val):c.j;
+  a.append(el('h3','',c.cod?(c.camp?'Campanie, runda ':'Runda ')+c.runda+(c.max?' din '+c.max:''):'Se adună jucătorii'));
+  j.forEach((x,i)=>{const li=el('li',x.iesit?'out':c.cod&&!i&&x.val?'l1':'');li.append(el('span','',x.n+(x.calc?' (calculator)':x.pilot?' (pe pilot)':'')));if(c.cod)li.append(el('b','',x.iesit?'a ieșit':lei(x.val)));ul.append(li)});a.append(ul);
+  if(c.cod){const b=el('a','btn','Privește partida');b.href='/index-lux.html?noapte&tv&live#'+c.cod;b.dataset.cod=c.cod;b.setAttribute('aria-label','Privește partida cu '+c.j.map(x=>x.n).join(', '));a.append(b);if(f===c.cod)setTimeout(()=>b.focus())}
+  else a.append(el('p','','Partida n-a început. Se intră cu linkul primit de la gazdă.'));
+  L.append(a)});
+}
+const cerLive=()=>{if(!document.hidden)fetch('/api/live').then(r=>r.json()).then(live).catch(()=>{})};
+cerLive();setInterval(cerLive,8000);document.addEventListener('visibilitychange',cerLive);
 fetch('/api/top').then(r=>r.json()).then(d=>{D=d;$('#np').textContent=d.partide.toLocaleString('ro-RO');tabel();partide()}).catch(()=>{const T=$('#tbl');T.textContent='';const g=el('div','gol');g.append(el('b','','Clasamentul nu s-a putut încărca.'),document.createTextNode('Reîncarcă pagina peste câteva clipe.'));T.append(g);partide()});
 </script>
 </body>

@@ -98,6 +98,13 @@ function clasament() {
   const top = [...m.values()].sort((a, b) => b.victorii - a.victorii || b.exit - a.exit || a.jocuri - b.jocuri).slice(0, 100);
   topN = PARTIDE.length; return topC = { partide: PARTIDE.length, top, ultimele: PARTIDE.slice(-12).reverse().map(g => ({ t: g.t, runde: g.runde, fel: g.fel, j: g.j.map(x => ({ n: x.n, calc: x.calc, loc: x.loc, exit: x.exit, avere: x.avere })) })) };
 }
+// Camerele live de pe prima pagină: doar cele cu măcar un om conectat. Codul se dă numai la partidele pornite, unde se poate doar privi; la o cameră care își așteaptă jucătorii nu se dă, ca să nu intre oricine.
+let livC = null, livT = 0;
+function live() {
+  if (livC && Date.now() - livT < 2000) return livC;
+  const l = [...rooms.values()].filter(r => r.players.some(p => !p.bot && p.conns.size) && !(r.G && r.G.phase === 'over')).sort((a, b) => !!b.G - !!a.G || b.seen - a.seen);
+  livT = Date.now(); return livC = { n: l.length, camere: l.slice(0, 12).map(r => { const G = r.G; return { cod: G ? r.code : undefined, runda: G ? G.rounds + 1 : 0, max: (G && G.max) || 0, camp: G && G.camp ? 1 : 0, j: r.players.map((p, i) => ({ n: p.n, calc: p.bot && !(G && !G.p[i].calc) ? 1 : 0, pilot: p.pilot ? 1 : 0, iesit: G && G.p[i].out ? 1 : 0, val: G ? Math.round(E.valuation(G, i)) : 0 })) }; }) };
+}
 const jlog = r => { const G = r.G; if (!LOG || !G) { r.jTop = undefined; return; } const nou = []; for (let k = 0; k < G.log.length && k < 25 && G.log[k] !== r.jTop; k++) nou.push(G.log[k]); if (nou.length) { r.jTop = G.log[0]; nou.reverse().forEach(l => jl(r, 'joc', String(l).split('\t')[0])); } if (G.phase === 'over' && !r.jOver) { r.jOver = true; jl(r, 'sfarsit', stare(r)); } if (G.phase !== 'over') r.jOver = false; };
 function drop(r) { jl(r, 'camera-inchisa'); clearTimeout(r.timer); r.players.forEach(p => p.conns.forEach(res => res.end(JSON.stringify({ gone: true }) + '\n'))); if (r.tv) r.tv.forEach(res => res.end(JSON.stringify({ gone: true }) + '\n')); rooms.delete(r.code); }
 
@@ -220,6 +227,7 @@ const handle = async (req, res) => {
     const k = url.pathname.slice(5);
     if (k === 'ping') return json(res, 200, { ok: true, ice: ICE, ver: BUILD });
     if (k === 'top') return json(res, 200, clasament());
+    if (k === 'live') return json(res, 200, live());
     if (req.method !== 'POST') return json(res, 405, { err: 'Metodă greșită.' });
     let b; try { b = await body(req); } catch { return json(res, 400, { err: 'Cerere greșită.' }); }
     if (!b || typeof b !== 'object' || Array.isArray(b)) return json(res, 400, { err: 'Cerere greșită.' });
@@ -266,7 +274,7 @@ const handle = async (req, res) => {
       const r = rooms.get(String(b.room || '').toUpperCase());
       if (!r) return json(res, 404, { err: 'Nu există nicio cameră cu codul ăsta.' });
       res.writeHead(200, { 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' });
-      r.tv = r.tv || new Set(); while (r.tv.size >= 4) { const v = r.tv.values().next().value; r.tv.delete(v); v.end(); }
+      r.tv = r.tv || new Set(); while (r.tv.size >= 40) { const v = r.tv.values().next().value; r.tv.delete(v); v.end(); }
       r.tv.add(res); jl(r, 'televizor-conectat', { ecrane: r.tv.size });
       const beat = setInterval(() => res.write('\n'), 15000);
       res.on('close', () => { clearInterval(beat); if (r.tv.delete(res)) jl(r, 'televizor-deconectat', { ecrane: r.tv.size }); });
