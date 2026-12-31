@@ -1549,14 +1549,14 @@ CASA=(l,tk)=>{const[w,h,d]=CLD[l]||CLD[0];return `<svg viewBox="0 0 ${w} ${h}" s
 function tokens(g){
  const B=$('#board'),box=$('#tok'),bl=$('#bld'),own=G?g.own||{}:{};
  const lv=g.lv||{},bk=Object.keys(own).map(i=>i+':'+g.p[own[i]].tk+':'+(lv[i]||0)).join()+'|'+B.offsetWidth+'|'+B.style.getPropertyValue('--z')+'|'+(tiles[1]?tiles[1].offsetLeft+':'+tiles[1].offsetWidth+':'+tiles[11].offsetTop:'');
- if(bl.dataset.k!==bk){bl.dataset.k=bk;bl.innerHTML=Object.keys(own).map(i=>{const e=tiles[i],w=e.offsetWidth,hh=e.offsetHeight,z=+B.style.getPropertyValue('--z')||1,bd=(window.EXIT_PLAT?0:11)*z,l=lv[i]||0,off=window.EXIT_PLAT?0:13*z,dx=i>10&&i<20?w/2-bd-off:i>30?bd-w/2+off:0,dy=i<10?bd-hh/2+off:i>20&&i<30?hh/2-bd-off:0
+ if(bl.dataset.k!==bk){bl.dataset.k=bk;bl.innerHTML=Object.keys(own).map(i=>{const e=tiles[i],w=e.offsetWidth,hh=e.offsetHeight,z=+B.style.getPropertyValue('--z')||1,bd=(window.EXIT_PLAT?0:11)*z,l=lv[i]||0,off=window.EXIT_PLAT?0:13*z,/* pe căsuțele mici clădirea stă spre interior cu cel puțin un sfert de căsuță, ca să nu ajungă sub pion */ad=window.EXIT_PLAT?0:Math.max((i%20>10?w:hh)/2-bd-off,(i%20>10?w:hh)*.24),dx=window.EXIT_PLAT?0:i>10&&i<20?ad:i>30?-ad:0,dy=window.EXIT_PLAT?0:i<10?-ad:i>20&&i<30?ad:0
   return `<i class="${i%20>10?'lat':''}" data-i="${i}" data-tk="${g.p[own[i]].tk}" data-l="${l}" style="left:${e.offsetLeft+w/2+dx}px;top:${e.offsetTop+hh/2+dy}px">${window.EXIT_PLAT?CASA(l,g.p[own[i]].tk):''}</i>`}).join('')}
  if(box.children.length!==g.p.length||box.dataset.k!==g.p.map(p=>p.tk).join()){box.innerHTML=g.p.map(p=>'<i data-tk="'+p.tk+'" style="--pc:'+PC[p.tk]+'">'+(window.EXIT_PLAT?pw(p.tk):'')+'</i>').join('');box.dataset.k=g.p.map(p=>p.tk).join()}
  /* pionul care merge e așezat de la început pe căsuța la care ajunge: scena îi face tot drumul dintr-o bucată, fără să aștepte fiecare pas de la server */const unde=(q,j)=>!window.EXIT_PLAT&&G&&g.phase==='move'&&j===g.turn?(q.pos+(g.left||0))%40:q.pos;
  g.p.forEach((p,i)=>{const pp=unde(p,i),e=tiles[pp],s=box.children[i],same=g.p.filter((q,j)=>!q.out&&unde(q,j)===pp),k=same.indexOf(p),n=same.length;
   s.style.display=p.out?'none':'';s.classList.toggle('on',!!G&&i===g.turn&&g.phase!=='over');s.classList.toggle('me',!!NET&&!!G&&i===NET.me&&g.phase!=='over');s.dataset.p=pp;
   const dx=n>1?((k%2)-.5)*e.offsetWidth*.42:0,dy=n>1?((k>>1)-(Math.ceil(n/2)-1)/2)*e.offsetHeight*.36:0;
-  const q=pp,o=.13,ox=q>10&&q<20?-e.offsetWidth*o:q>30?e.offsetWidth*o:0,oy=q>0&&q<10?e.offsetHeight*o:q>20&&q<30?-e.offsetHeight*o:0;
+  const q=pp,o=!window.EXIT_PLAT&&(q%20>10?e.offsetWidth:e.offsetHeight)<70?.27:.13,ox=q>10&&q<20?-e.offsetWidth*o:q>30?e.offsetWidth*o:0,oy=q>0&&q<10?e.offsetHeight*o:q>20&&q<30?-e.offsetHeight*o:0;
   s.style.left=e.offsetLeft+e.offsetWidth/2+dx+ox+'px';s.style.top=e.offsetTop+e.offsetHeight/2+dy+oy+'px'});
  window.S3D&&S3D.sync(fast);if(!sala.t)sala();
 }
