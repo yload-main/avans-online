@@ -1098,7 +1098,7 @@ W.on.onMic = () => { const b = $id('vcb'); W.ui.voceVazut = false; if (b) b.clic
 W.SEMNE.usa = '<path d="M6 20.5V5a1.5 1.5 0 011.5-1.5h9A1.5 1.5 0 0118 5v15.5M3.5 20.5h17M14.5 12.5h.01" />';
 
 /* ---------- 1. „Joacă online” ---------- */
-W.on.onCamp = (a, el) => { let v = el.value; if (a[0] === 'occ') { v = v.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); if (el.value !== v) el.value = v } if (a[0] === 'onn') W.ui.onlNume = v; W.cmd.camp(a[0], v); W.trimite(); if (a[0] === 'occ') setTimeout(W.trimite, 350) };
+W.on.onCamp = (a, el) => { let v = el.value; if (a[0] === 'occ') { v = v.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); if (el.value.toUpperCase() !== v) el.value = v } if (a[0] === 'onn') W.ui.onlNume = v; W.cmd.camp(a[0], v); W.trimite(); if (a[0] === 'occ') setTimeout(W.trimite, 350) };
 /* pagina veche uită numele scris la prima redesenare: îl punem la loc chiar înainte să apăsăm */
 W.on.onFa = a => { if (W.ui.onlNume != null) W.cmd.camp('onn', W.ui.onlNume); W.cmd.act(a[0]) };
 W.on.onInapoi = () => W.set({ online: false, acasa: true, onlInchis: null });
