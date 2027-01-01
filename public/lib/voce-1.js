@@ -4,7 +4,8 @@
   const KEY = 'exit-voce', PRAG = .028, TINE = 800;
   let net = null, on = false, porneste = false, mic = null, mut = false, AC = null, ceas = 0, refuzat = false;
   let ice = [{ urls: 'stun:stun.l.google.com:19302' }];
-  const P = new Map(), eu = { an: null, t: 0 }; // P: culoarea pionului -> legătura cu acel jucător
+  const P = new Map(), eu = { an: null, t: 0 }, B = new Set(); let blocat = false; // B: cui i-a oprit gazda microfonul (îl știe gazda); blocat: gazda mi l-a oprit mie
+  const KB = 'exit-voce-bl', gazda = () => !!net && net.gz != null && net.gz === net.tk; // P: culoarea pionului -> legătura cu acel jucător
   try { fetch('api/ping').then(r => r.json()).then(j => { if (j && j.ice) ice = ice.concat(j.ice) }).catch(() => { }) } catch { }
 
   const send = (to, d) => net && fetch('api/rtc', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ room: net.room, token: net.token, to, d }) }).catch(() => { });
@@ -40,6 +41,10 @@
     const tk = m.from, d = m.d || {};
     if (!net || tk === net.tk || !window.RTCPeerConnection) return;
     if (d.bye) { lasa(tk); ui(); return }
+    // gazda oprește sau redă microfonul cuiva: ascultăm doar dacă semnalul vine chiar de la gazdă (serverul pune expeditorul)
+    if (d.gm !== undefined) { if (tk === net.gz && !gazda()) bloc(!!d.gm); return }
+    if (d.bl !== undefined) { if (gazda()) { if (d.bl) B.add(tk); else B.delete(tk); ui() } return }
+    if (d.hi && blocat && tk === net.gz) send(tk, { bl: 1 });
     try {
       if (d.hi) { if (d.m === 0 && !viu()) return; if (net.tk < tk) ofera(tk, d.m); else salut(tk); return } // oferta o face mereu cel cu numărul mai mic: fără oferte încrucișate
       if (d.o) { const o = leaga(tk, d.id, d.m); await o.pc.setRemoteDescription(d.o); await dupa(o); await canal(o); await o.pc.setLocalDescription(await o.pc.createAnswer()); send(tk, { a: o.pc.localDescription, id: d.id, m: viu() ? 1 : 0 }); return }
@@ -50,6 +55,11 @@
       else if (d.c) { if (o.gata) await o.pc.addIceCandidate(d.c); else o.q.push(d.c) }
     } catch { }
   }
+  function bloc(b) {
+    blocat = b; try { if (b) sessionStorage.setItem(KB, net.room); else sessionStorage.removeItem(KB) } catch { }
+    if (b && on) { clearTimeout(tMut); if (!mut) { mut = true; mic.getAudioTracks().forEach(t => t.enabled = false); eu.t = 0; anunta() } tMut = setTimeout(() => { if (on && mut) opr() }, 20000) }
+    send(net.gz, { bl: b ? 1 : 0 }); ui();
+  }
   // microfonul se pune sau se scoate din legăturile făcute, fără să se întrerupă ce se aude de la ceilalți
   function anunta() { P.forEach((o, tk) => { if (o.tr) o.tr.replaceTrack(pista()).catch(() => { }); send(tk, { st: viu() ? 1 : 0 }) }) }
 
@@ -57,13 +67,13 @@
   // o apăsare pe microfon: prima îl pornește, următoarele îl pun și îl scot de pe mut; după 20 de secunde pe mut, aparatul eliberează microfonul de tot
   let tMut = 0;
   function apasa() {
-    if (!net || porneste) return; clearTimeout(tMut); if (!on) return porn();
+    if (!net || porneste) return; if (blocat) { ui(); return } clearTimeout(tMut); if (!on) return porn();
     mut = !mut; mic.getAudioTracks().forEach(t => t.enabled = !mut); eu.t = 0; try { localStorage.setItem(KEY, mut ? '0' : '1') } catch { }
     if (mut) { anunta(); tMut = setTimeout(() => { if (on && mut) opr() }, 20000) } else striga(); ui();
   }
 
   async function porn() {
-    if (on || porneste || !net) return; porneste = true; refuzat = false; ui();
+    if (on || porneste || !net || blocat) return; porneste = true; refuzat = false; ui();
     let s; try { s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }) }
     catch { porneste = false; refuzat = true; try { localStorage.setItem(KEY, '0') } catch { } ui(); return }
     porneste = false; if (!net) { s.getTracks().forEach(t => t.stop()); return }
@@ -114,11 +124,11 @@ button.mc{cursor:pointer;background:rgba(128,128,128,.28)!important}button.mc:be
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   function ui() {
     btn.hidden = !net || !navigator.mediaDevices || !window.RTCPeerConnection;
-    const txt = porneste ? 'Se pornește…' : viu() ? 'Microfon pornit' : refuzat ? 'Microfon refuzat' : 'Microfon oprit'; if (btn.textContent !== txt) btn.textContent = txt;
-    btn.setAttribute('aria-pressed', viu()); btn.title = refuzat ? 'Browserul nu a dat voie la microfon. Dă-i voie din bara de adresă și apasă din nou.' : viu() ? 'Ceilalți te aud. Apasă ca să te pui pe mut; pe ei îi auzi mai departe' : 'Pe ceilalți îi auzi și așa. Apasă ca să te audă și ei'; btn.setAttribute('aria-label', txt);
+    const txt = blocat ? 'Microfon oprit de gazdă' : porneste ? 'Se pornește…' : viu() ? 'Microfon pornit' : refuzat ? 'Microfon refuzat' : 'Microfon oprit'; if (btn.textContent !== txt) btn.textContent = txt;
+    btn.setAttribute('aria-pressed', viu()); btn.title = blocat ? 'Gazda ți-a oprit microfonul. Pe ceilalți îi auzi mai departe.' : refuzat ? 'Browserul nu a dat voie la microfon. Dă-i voie din bara de adresă și apasă din nou.' : viu() ? 'Ceilalți te aud. Apasă ca să te pui pe mut; pe ei îi auzi mai departe' : 'Pe ceilalți îi auzi și așa. Apasă ca să te audă și ei'; btn.setAttribute('aria-label', txt);
     if (!net) { box.innerHTML = ''; semne.textContent = ''; return }
     const now = performance.now(), noapte = document.documentElement.classList.contains('noapte'), L = net.players.filter(p => !p.bot).map(p => { const eul = p.tk === net.tk, o = P.get(p.tk), m = eul ? viu() : !!(o && o.m); return { p, m, v: m && now - (eul ? eu.t : o.t) < TINE } });
-    const st = L.map(({ p, m, v }) => { const q = `.mc[data-mc="${p.tk}"]`; return !m ? '' : `${q}{visibility:visible!important}${q}:after{-webkit-mask-image:var(--mic);mask-image:var(--mic);opacity:1}` + (v ? `${q}${q}{--mb:#12a052;background:#2fd07a!important;color:#06240f!important;box-shadow:0 0 0 2px rgba(47,208,122,.35)!important;animation:mcv .9s infinite}` : `button${q}{background:${noapte ? '#c9a961' : '#111'}!important;color:${noapte ? '#15120f' : '#fff'}!important}`) }).join('') + '@media(prefers-reduced-motion:reduce){.mc{animation:none!important}}';
+    const st = L.map(({ p, m, v }) => { const q = `.mc[data-mc="${p.tk}"]`; return !m ? '' : `${q}{visibility:visible!important}${q}:after{-webkit-mask-image:var(--mic);mask-image:var(--mic);opacity:1}` + (v ? `${q}${q}{--mb:#12a052;background:#2fd07a!important;color:#06240f!important;box-shadow:0 0 0 2px rgba(47,208,122,.35)!important;animation:mcv .9s infinite}` : `button${q}{background:${noapte ? '#c9a961' : '#111'}!important;color:${noapte ? '#15120f' : '#fff'}!important}`) }).join('') + '@media(prefers-reduced-motion:reduce){.mc{animation:none!important}}' + `/*bl:${[...B].join(',')};eu:${blocat ? 1 : 0};gz:${gazda() ? 1 : 0}*/`;
     if (semne.textContent !== st) semne.textContent = st;
     document.querySelectorAll('button.mc').forEach(b => { b.title = btn.title; b.setAttribute('aria-label', txt); b.setAttribute('aria-pressed', viu()) });
     box.innerHTML = document.querySelector('#bn') ? '' : L.filter(x => x.m).map(x => `<b class="${x.v ? 'v' : ''}">${esc(x.p.n)}</b>`).join('');
@@ -129,11 +139,14 @@ button.mc{cursor:pointer;background:rgba(128,128,128,.28)!important}button.mc:be
     net(n) {
       if (!n) { if (net) opr(true); net = null; ui(); return }
       const alta = !net || net.room !== n.room; if (alta && net) opr(true);
-      net = n; if (P.size) [...P.keys()].forEach(tk => { if (!n.players.some(p => p.tk === tk && !p.bot)) lasa(tk) });
+      net = n; if (alta) { B.clear(); blocat = false; try { blocat = sessionStorage.getItem(KB) === n.room } catch { } } if (gazda()) { if (blocat) bloc(false) } else B.clear();
+      [...B].forEach(tk => { if (!n.players.some(p => p.tk === tk && !p.bot)) B.delete(tk) }); if (P.size) [...P.keys()].forEach(tk => { if (!n.players.some(p => p.tk === tk && !p.bot)) lasa(tk) });
       if (alta) { let v = '0'; try { v = localStorage.getItem(KEY) } catch { } salut(-1); if (v === '1') porn() } // ține minte că aveai vocea pornită
       ui(); setTimeout(ui, 80); // după ce pagina a desenat lista
     },
-    stare: () => ({ on, mut, viu: viu(), legaturi: [...P].map(([tk, o]) => ({ tk, mic: o.m, reda: !!(o.au && !o.au.paused), stare: o.pc.connectionState, nivel: +nivel(o.an).toFixed(3), pc: o.pc })), muzica: (window.EXIT_MUZ ? window.EXIT_MUZ() : []).map(a => +a.volume.toFixed(3)) })
+    /* gazda: oprește microfonul jucătorului cu piesa tk sau i-l dă înapoi */
+    gazda(tk) { if (!gazda() || tk === net.tk) return; const b = !B.has(tk); if (b) B.add(tk); else B.delete(tk); send(tk, { gm: b ? 1 : 0 }); ui() },
+    stare: () => ({ on, mut, viu: viu(), blocat, blocati: [...B], gazda: gazda(), legaturi: [...P].map(([tk, o]) => ({ tk, mic: o.m, reda: !!(o.au && !o.au.paused), stare: o.pc.connectionState, nivel: +nivel(o.an).toFixed(3), pc: o.pc })), muzica: (window.EXIT_MUZ ? window.EXIT_MUZ() : []).map(a => +a.volume.toFixed(3)) })
   };
   addEventListener('pagehide', () => { if (net && P.size) try { navigator.sendBeacon('api/rtc', new Blob([JSON.stringify({ room: net.room, token: net.token, to: -1, d: { bye: 1 } })], { type: 'application/json' })) } catch { } });
 })();

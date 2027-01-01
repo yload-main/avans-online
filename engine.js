@@ -105,7 +105,11 @@ const L = [ // știrile zilei. m: euro, l: lei, b: euro pentru fiecare firmă, q
   { t: 'Ai muncit prea mult și te-a ajuns oboseala. Stai o tură.', s: 1 },
   { t: 'Aștepți un aviz „în 30 de zile”. Stai o tură.', s: 1 },
   { t: 'Sezon bun. Primești 600 € pentru fiecare firmă a ta.', b: 600 },
-  { t: 'Crește salariul minim. Plătești 400 € pentru fiecare firmă a ta.', b: -400 }
+  { t: 'Crește salariul minim. Plătești 400 € pentru fiecare firmă a ta.', b: -400 },
+  // știrile mari: rare (trei din tot pachetul), dar schimbă partida
+  { t: 'Un fond de investiții intră în afacerea ta. Primești 100.000 € în cont.', m: 100000 },
+  { t: 'Un investitor strategic cumpără o parte din afacere. Primești 150.000 € în cont.', m: 150000 },
+  { t: 'Ai închis o rundă mare de finanțare. Primești 200.000 € în cont.', m: 200000 }
 ];
 
 const fmt = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.');
