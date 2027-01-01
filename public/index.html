@@ -1343,7 +1343,7 @@ function tokens(g){
 }
 const headOf=i=>{const t=T[i];return `<div class="head${t.k==='biz'?' deed':''}" style="--c:${col(t)};--f:${fg(t)}"><span style="background:${col(t)};color:${fg(t)}">${ic(t.i)}</span><h3>${t.n}</h3>${t.s?`<small>business de ${t.s}</small>`:''}</div>`};
 const info=i=>{const t=T[i];if(t.k!=='biz')return (t.d?`<p>${t.d}</p>`:'')+(t.c?`<dl><dt>${t.k==='gain'?'Primești':'Costă'}</dt><dd>${t.k==='gain'?lei(t.c):ron(t.c)}</dd></dl>`:'');
- const o=G&&G.own[i],l=G?lvl(G,i):0,uc=k=>Math.round(t.c*UPC[k]/500)*500;return `<dl><dt>Preț</dt><dd>${lei(t.c)}</dd>${[0,1,2].map(k=>`<dt${o!==undefined&&k===l?' class="now"':''}>${k?t.u[k-1]+' (+'+lei(uc(k-1))+')':'Tarif la început'}</dt><dd${o!==undefined&&k===l?' class="now"':''}>${lei(r100(t.r*MULT[k]))}</dd>`).join('')}<dt>Multinațională (ambele firme)</dt><dd>tarif dublu</dd>${o!==undefined?`<dt>Evaluare acum</dt><dd>${lei(value(G,i))}</dd>`:''}</dl><p>Perechea: ${T[pairOf(i)].n}, căsuța ${pairOf(i)}. ${o!==undefined?`Proprietar: <b>${esc(G.p[o].n)}</b>.`:'Fără proprietar.'}</p>`};
+ const o=G&&G.own[i],l=G?lvl(G,i):0,uc=k=>Math.round(t.c*UPC[k]/500)*500;return `<dl><dt>Preț</dt><dd>${lei(t.c)}</dd>${[0,1,2].map(k=>`<dt${o!==undefined&&k===l?' class="now"':''}>${k?t.u[k-1]+' (+'+lei(uc(k-1))+')':'Tarif la început'}</dt><dd${o!==undefined&&k===l?' class="now"':''}>${lei(r100(t.r*MULT[k]))}</dd>`).join('')}<dt>Multinațională (ambele firme)</dt><dd>tarif dublu</dd>${o!==undefined?`<dt>${o===(NET?NET.me:G.turn)?'Încasezi acum de la cine ajunge aici':'Plătești acum dacă ajungi aici'}</dt><dd>${lei(cere(G,i))}</dd>`:''}${o!==undefined?`<dt>Evaluare acum</dt><dd>${lei(value(G,i))}</dd>`:''}</dl><p>Perechea: ${T[pairOf(i)].n}, căsuța ${pairOf(i)}. ${o!==undefined?`Proprietar: <b>${esc(G.p[o].n)}</b>.`:'Fără proprietar.'}</p>`};
 const B=(a,t,go,dis)=>`<button type="button" data-a="${a}" class="${go?'go':''}" ${dis?'disabled':''}>${t}</button>`;
 function panel(){
  const P=$('#panel'),had=P.contains(document.activeElement),keep={};P.querySelectorAll('input,select').forEach(e=>keep[e.id]=e.value);
@@ -1649,5 +1649,17 @@ function boot(d){
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({G,seats,fast}));
 hot?.ready?hot.ready(boot):boot(hot?.data);
+/* Rândul tău, online: dacă 5 secunde nu faci nimic, sună un semnal scurt; se repetă rar cât încă e rândul tău. Ține de „Efecte sonore”. */
+{let rk='',r0=0,rn=0,rAC=null;const rAct=()=>{r0=Date.now()};['pointerdown','keydown'].forEach(e=>addEventListener(e,rAct,true));
+ const rSun=()=>{const vs=typeof VOL==='undefined'?1:VOL.s;if(!snd||!vs)return;try{const C=rAC=rAC||new(window.AudioContext||window.webkitAudioContext)();if(C.state==='suspended')C.resume();const T=C.currentTime;[[660,0],[880,.16],[1320,.32]].forEach(([f,at])=>{const o=C.createOscillator(),a=C.createGain(),t=T+at;o.type='triangle';o.frequency.value=f;a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(.22*Math.max(.5,vs),t+.02);a.gain.exponentialRampToValueAtTime(.0001,t+.5);o.connect(a).connect(C.destination);o.start(t);o.stop(t+.55)})}catch{}};
+ /* prima dată o spune ghidul cu voce; dacă replica nu poate porni, rămâne semnalul din trei note */
+ /* trei replici: 1 n-ai dat cu zarul, 2 ai uitat să închei tura, 3 te gândești prea mult la o hotărâre */ const rV={};const rZi=n=>{if(!snd)return;const vr=typeof VOL==='undefined'?1:VOL.r;if(!vr)return rSun();n=n||1;try{const a=rV[n]=rV[n]||new Audio('sunet/replici/rand-'+n+'.mp3?v=3');a.volume=Math.min(1,.9*vr);a.currentTime=0;const p=a.play();p&&p.catch(rSun)}catch{rSun()}};
+ window.EXIT_RAND=rZi;
+ setInterval(()=>{try{if(!NET||!G||G.phase==='over'){rk='';return}const i=G.ask?(G.ask.who!==undefined?G.ask.who:answerer(G)):G.turn,p=G.p[NET.me];if(i!==NET.me||!p||p.out||p.bot||p.pilot){rk='';return}
+  const k=G.turn+'|'+G.phase+'|'+(G.ask?G.ask.k:'')+'|'+(G.rounds||0),acum=Date.now();if(k!==rk){rk=k;r0=acum;rn=0}if(typeof busy!=='undefined'&&busy){r0=acum;return}
+  /* o singură voce odată: cât vorbește ghidul, o replică, o dedicație sau ecranul de insolvență, replica de rând tace și numărătoarea pornește abia după ele */
+  {let alt=false;try{alt=!!((typeof repA!=='undefined'&&repA)||(typeof repQ!=='undefined'&&repQ.length)||(typeof gau!=='undefined'&&gau&&!gau.paused&&!gau.ended)||(typeof dedA!=='undefined'&&dedA)||(typeof insA!=='undefined'&&insA)||(window.speechSynthesis&&speechSynthesis.speaking))}catch{}
+   if(alt){r0=acum;for(const n in rV)try{if(!rV[n].paused)rV[n].pause()}catch{}return}}
+  /* la tura neîncheiată așteaptă 15 secunde: acolo omul încă se uită ce mai cumpără sau crește */ const rf=G.phase==='roll'&&!G.ask?1:G.phase==='end'&&!G.ask?2:3;if(acum-r0>=(rn?20000:rf===2?15000:5000)&&rn<8){r0=acum;rn++?rSun():rZi(rf)}}catch{}},1000)}
 window.avans={get G(){return G},draw};
-}</script><script defer src="lib/voce-1.js?v=1798490435"></script><script defer src="lib/scena3d-3.js?v=1798377762" onerror="document.body.classList.add('no3d')"></script></body></html>
+}</script><script defer src="lib/voce-1.js?v=1798840800"></script><script defer src="lib/scena3d-3.js?v=1798377762" onerror="document.body.classList.add('no3d')"></script></body></html>

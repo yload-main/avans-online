@@ -81,7 +81,7 @@
   // Muzica: scade la o cincime cât se aude o voce și revine lin după ce se face liniște
   function muzica(vorbeste, pe_loc) {
     const L = window.EXIT_MUZ ? window.EXIT_MUZ() : [];
-    L.forEach(a => { if (a._b == null) a._b = a.volume; const t = vorbeste ? a._b * .2 : a._b; a.volume = pe_loc ? t : Math.max(0, Math.min(1, a.volume + (t - a.volume) * (vorbeste ? .3 : .06))) });
+    L.forEach(a => { if (a._b == null || Math.abs(a.volume - a._s) > .001) a._b = a.volume; /* volumul schimbat din setări devine noua bază, altfel apelul l-ar aduce la loc */ const t = vorbeste ? a._b * .2 : a._b; a.volume = pe_loc ? t : Math.max(0, Math.min(1, a.volume + (t - a.volume) * (vorbeste ? .3 : .06))); a._s = a.volume });
   }
   let semn = '';
   function tic() {
