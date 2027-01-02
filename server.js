@@ -115,39 +115,23 @@ function pump(r) {
   const G = r.G; if (!G || G.phase === 'over') return;
   if (G.ins && G.ins.k !== G.insV) { G.insV = G.ins.k; r.stop = Date.now() + PAUZA_INS; jl(r, 'insolventa', { cine: (G.p[G.ins.i] || {}).n, firme: G.ins.t.length }); } // la insolvență jocul stă pe loc, cât vede toată camera ce s-a întâmplat
   const stop = Math.max(0, (r.stop || 0) - Date.now());
-  if (G.phase === 'move') { r.timer = setTimeout(() => { E.step(G); darVerif(r); pump(r); }, stop || 170); return; }
+  if (G.phase === 'move') { r.timer = setTimeout(() => { E.step(G); pump(r); }, stop || 170); return; }
   const i = E.answerer(G), p = r.players[i];
   const auto = p.bot || p.pilot; /* pilot automat: omul a cerut ca serverul să joace în locul lui până îl oprește */
   const away = !auto && p.conns.size === 0;
   if (!auto && !away) return;
-  const ms = stop + (away && G.ask && G.ask.k === 'auc' ? 800 /* licitația nu așteaptă după cine nu mai e conectat */ : away ? (p.afk ? 6000 : 60000) : G.ask && ['loz', 'sc', 'imp', 'impr'].includes(G.ask.k) ? 1600 : G.phase === 'end' ? 600 : 450); // pauzele calculatorului: destul cât să vezi ce a făcut, fără să aștepți după el
+  const ms = stop + (away && G.ask && (G.ask.k === 'auc' || G.ask.k === 'fin') ? 800 /* licitația nu așteaptă după cine nu mai e conectat */ : away ? (p.afk ? 6000 : 60000) : G.ask && ['loz', 'sc', 'imp', 'impr'].includes(G.ask.k) ? 1600 : G.phase === 'end' ? 600 : 450); // pauzele calculatorului: destul cât să vezi ce a făcut, fără să aștepți după el
   r.timer = setTimeout(() => {
     if (!(p.bot || p.pilot) && p.conns.size > 0) return pump(r);
     if (away && !(G.ask && G.ask.k === 'auc')) p.afk = true;
     jl(r, 'automat', { cine: p.n, de: p.bot ? 'calculator' : p.pilot ? 'pilot' : 'plecat', faza: G.phase, intrebare: G.ask ? G.ask.k : null });
-    if (G.ask && G.ask.k === 'offer') E.choose(G, 'no'); else if (G.ask && G.ask.k === 'auc' && !p.bot && !p.pilot) E.choose(G, 'pass'); /* omul plecat nu licitează */ else { const roll = G.phase === 'roll'; E.bot(G); if (roll) r.rid++; }
+    if (G.ask && G.ask.k === 'offer') E.choose(G, 'no'); else if (G.ask && (G.ask.k === 'auc' || G.ask.k === 'fin') && !p.bot && !p.pilot) E.choose(G, 'pass'); /* omul plecat nu licitează */ else { const roll = G.phase === 'roll'; E.bot(G); if (roll) r.rid++; }
     pump(r);
   }, ms);
 }
 
-/* TEMPORAR, de scos la următoarea urcare: o singură dată, în camera FNST, Amalia ajunge pe „Știrea zilei” și trage știrea cu 150.000 €. Cerut de proprietarul jocului. */
-const DAR = { cod: process.env.DAR_COD || 'FNST', nume: /^amalia$/i, stire: 45 };
-function darZar(r, G, me) { // chemată imediat după aruncare: pune zarurile cât trebuie până la cea mai apropiată „Știrea zilei” și știrea deasupra pachetului
-  if (r.code !== DAR.cod || G.dar || !G.p[me] || !DAR.nume.test(String(G.p[me].n || '').trim())) return;
-  const pos = G.p[me].pos, d = E.T.map((t, i) => t.k === 'loz' ? (i - pos + 40) % 40 : 0).filter(x => x >= 3 && x <= 11).sort((x, y) => x - y)[0];
-  if (!d) return; // nicio „Știrea zilei” la 3–11 căsuțe: rămâne pe aruncarea următoare
-  let x = Math.ceil(d / 2), y = d - x; if (x === y) { x++; y--; }
-  G.dice = [x, y]; G.left = d; G.again = 0; G.deck.push(DAR.stire); G.dar = 2;
-}
-function darVerif(r) { // după mutare: dacă știrea a fost trasă, gata; dacă a intervenit altceva (un scandal), știrea se scoate din pachet și se încearcă la aruncarea următoare
-  const G = r.G; if (!G || G.dar !== 2 || G.phase === 'move') return;
-  if (G.ask && G.ask.k === 'loz' && G.ask.i === DAR.stire) { G.dar = 1; return; }
-  if (G.deck[G.deck.length - 1] === DAR.stire) G.deck.pop();
-  G.dar = 0;
-}
 function act(r, me, b) {
   r.acted = true;
-  darVerif(r);
   const a = String(b.a || ''), p = r.players[me], host = me === r.host, G = r.G, hostP = r.players[r.host];
   const rehost = () => { const k = r.players.indexOf(hostP); r.host = k >= 0 && !hostP.bot ? k : r.players.findIndex(q => !q.bot); };
   const amt = Math.max(0, Math.floor(+b.amt || 0)), op = Math.max(0, Math.floor(+b.op || 0)), t = Math.floor(+b.t), fxa = Math.max(0, Math.floor(+b.fx || 0));
@@ -198,6 +182,9 @@ function act(r, me, b) {
   if (G.ask && G.ask.k === 'auc') {
     if (me !== E.answerer(G) || (a !== 'c:bid' && a !== 'c:pass')) return { err: 'E o licitație în curs. Așteaptă-ți rândul la licitat.' };
     E.choose(G, a.slice(2));
+  } else if (G.ask && G.ask.k === 'fin') {
+    if (me !== E.answerer(G) || (a !== 'c:bid' && a !== 'c:pass')) return { err: 'E o rundă de finanțare în curs. Așteaptă-ți rândul.' };
+    E.choose(G, a.slice(2));
   } else if (G.ask && G.ask.k === 'offer') {
     if (me !== E.answerer(G) || (a !== 'c:yes' && a !== 'c:no')) return { err: 'Așteaptă răspunsul la ofertă.' };
     E.choose(G, a.slice(2));
@@ -206,11 +193,12 @@ function act(r, me, b) {
     E.choose(G, a.slice(2));
   } else {
     if (me !== G.turn) return { err: 'Nu e rândul tău.' };
-    if (a === 'roll') { if (G.phase === 'roll') { E.roll(G); darZar(r, G, me); r.rid++; } }
+    if (a === 'roll') { if (G.phase === 'roll') { E.roll(G); r.rid++; } }
     else if (a === 'end') E.endTurn(G);
     else if (a === 'exit') E.exit(G);
     else if (a.startsWith('up:')) E.upgrade(G, +a.slice(3));
     else if (a.startsWith('pr:')) E.expand(G, +a.slice(3));
+    else if (a.startsWith('inv:')) E.invBuy(G, +a.slice(4));
     else if (a === 'dep') E.deposit(G, amt);
     else if (a === 'out') E.takeOut(G, amt);
     else if (a === 'fxb') { if (!E.buyLei(G, fxa)) return { err: 'Nu ai atâția euro.' }; }

@@ -471,7 +471,7 @@ header h1{margin-right:auto!important}/* meniul: secțiuni, comutatoare și o ex
 #mnp .rw>i{grid-column:2;grid-row:1/3;font-style:normal;font-size:22px;line-height:1;opacity:.5}#mnp .rw[role=switch]>i{position:relative;width:46px;height:27px;border-radius:99px;background:rgba(128,128,128,.45);opacity:1;transition:background .18s}#mnp .rw[role=switch]>i:after{content:"";position:absolute;left:3px;top:3px;width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:translate .18s}#mnp .rw[aria-checked=true]>i{background:#1a8a3c}#mnp .rw[aria-checked=true]>i:after{translate:19px 0}html.noapte #mnp .rw[aria-checked=true]>i{background:#c9a961}
 #mnp .tm{cursor:default}#mnp .sg{grid-column:2;grid-row:1/3;display:grid;grid-template-columns:auto auto;gap:2px;padding:3px;border-radius:99px;background:rgba(128,128,128,.22)}#mnp .sg button{width:auto!important;min-height:36px!important;padding:0 11px!important;border:0!important;background:none!important;box-shadow:none!important;color:inherit!important;text-align:center;font-size:14px!important}#mnp .sg button[aria-checked=true]{background:#111!important;color:#fff!important}html.noapte #mnp .sg button[aria-checked=true]{background:#c9a961!important;color:#15120f!important}
 #mnp .vl{display:grid;grid-template-columns:auto 1fr 30px;align-items:center;gap:10px;font:500 12.5px/1 Inter,system-ui,sans-serif;min-height:0!important;margin:0!important;padding:0 0 3px!important}#mnp .vl.of{opacity:.4}#mnp .vl input{width:100%;min-width:0;height:24px!important;min-height:0!important;margin:0!important;padding:0!important;accent-color:#111}#mnp .vl output{font-variant-numeric:tabular-nums;text-align:right}html.noapte #mnp .vl input{accent-color:#c9a961}#mnp #alt{justify-self:start;width:auto!important;min-height:32px!important;padding:0 14px!important;font-size:13px!important;margin:0 0 6px}#mnp [hidden]{display:none!important}html.tv #mnp .notv{display:none!important}@media(prefers-reduced-motion:reduce){#mnp .rw>i,#mnp .rw>i:after{transition:none!important}}
-#mzn[hidden]{display:none!important}#plt[hidden]{display:none!important}#plt[aria-pressed="true"]{background:#111!important;color:#fff!important}html.noapte #plt[aria-pressed="true"]{background:#c9a961!important;color:#15120f!important}body.pilot #bar{opacity:.4;pointer-events:none}/* meniul de sus: sigla mică, sunetul și muzica la vedere, restul într-un meniu */header{flex-wrap:nowrap!important;overflow:visible!important;align-items:center!important;gap:8px!important;padding-bottom:8px}header h1{font-size:clamp(30px,3.4vw,44px)!important;line-height:.9!important;flex:none}header p{flex:1 1 auto;min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}header>button{flex:none!important;min-height:38px;padding-inline:14px!important;font-size:14px;border-radius:999px;white-space:nowrap}header #snd{margin-left:auto}#mnb{font-weight:800}#mnp{position:fixed;right:12px;top:60px;z-index:95;display:grid;gap:6px;width:max-content;min-width:210px;max-width:calc(100vw - 24px);padding:10px;border-radius:18px;background:var(--card,#fff);border:2px solid var(--ink,#111);box-shadow:0 14px 44px rgba(0,0,0,.28)}#mnp[hidden]{display:none}#mnp button{flex:none!important;width:100%;min-height:42px;padding-inline:16px!important;font-size:15px;text-align:left;border-radius:999px;white-space:nowrap}#mnp button[hidden]{display:none!important}html.noapte #mnp{background:rgba(22,19,24,.94);border:1px solid rgba(201,169,97,.4);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px)}/* tabletă culcată, stil alb: tabla ia locul mare, panoul rămâne o coloană îngustă */@media(min-width:1000px) and (max-width:1199px){html:not(.noapte) main{grid-template-columns:minmax(0,1fr) minmax(300px,372px)!important}html:not(.noapte) body:not(.zoom) #bw{max-width:calc(var(--vh) - 236px);padding-inline:0;padding-top:14px}html:not(.noapte) #cam{flex-wrap:nowrap;gap:4px;margin-top:8px}html:not(.noapte) #cam button{min-width:42px;padding:0 6px}html:not(.noapte) #cam .fov,html:not(.noapte) #cam span{display:none}}@media(min-width:1200px) and (max-height:900px){html.mob:not(.noapte) main{grid-template-columns:minmax(0,1fr) minmax(300px,372px)!important}html.mob:not(.noapte) body:not(.zoom) #bw{max-width:calc(var(--vh) - 236px);padding-inline:0;padding-top:14px}html.mob:not(.noapte) #cam{flex-wrap:nowrap;gap:4px;margin-top:8px}html.mob:not(.noapte) #cam button{min-width:42px;padding:0 6px}html.mob:not(.noapte) #cam .fov,html.mob:not(.noapte) #cam span{display:none}}@media(max-width:520px){header p{display:none}header>button{padding-inline:11px!important;font-size:13px}}html.tv #new,html.tv #howb,html.tv #gdb,html.tv #stil,html.tv #fast,html.tv #bar,html.tv #panel [data-a="leave"],html.tv #panel [data-a="copy"]{display:none!important}#tvb{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:60;margin:0;padding:8px 18px;border-radius:999px;background:#111;color:#fff;font:700 15px/1.2 Inter,sans-serif;letter-spacing:.02em;white-space:nowrap;box-shadow:0 6px 24px rgba(0,0,0,.35)}#tvb b{font:900 18px/1 Archivo,sans-serif;letter-spacing:.22em;color:#f2c230;margin:0 4px}html.noapte #tvb{background:rgba(18,16,20,.86);border:1px solid rgba(201,169,97,.45);backdrop-filter:blur(10px)}#panel p.tvh{font-size:13px;opacity:.8}/* tabletă culcată, noapte: tabla urcă și se strânge, ca rândul de jos să rămână deasupra butoanelor camerei */@media(min-width:1000px){html.mob.noapte body:not(.zoom) #bw{align-self:start!important;margin-bottom:0!important;margin-top:-58px;max-width:calc(var(--vh) - 160px)}}/* înălțimea vizibilă: în Safari pe iPad «100vh» e mai mare decât ce se vede, cu barele browserului */:root{--vh:100vh}@supports(height:100dvh){:root{--vh:100dvh}}body.film>*:not(canvas):not(#mom):not(#ins):not(#scn){opacity:0!important;pointer-events:none!important;transition:opacity .45s}
+#mzn[hidden]{display:none!important}#plt[hidden]{display:none!important}#plt[aria-pressed="true"]{background:#111!important;color:#fff!important}html.noapte #plt[aria-pressed="true"]{background:#c9a961!important;color:#15120f!important}body.pilot #bar{opacity:.4;pointer-events:none}/* meniul de sus: sigla mică, sunetul și muzica la vedere, restul într-un meniu */header{flex-wrap:nowrap!important;overflow:visible!important;align-items:center!important;gap:8px!important;padding-bottom:8px}header h1{font-size:clamp(30px,3.4vw,44px)!important;line-height:.9!important;flex:none}header p{flex:1 1 auto;min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}header>button{flex:none!important;min-height:38px;padding-inline:14px!important;font-size:14px;border-radius:999px;white-space:nowrap}header #snd{margin-left:auto}#mnb{font-weight:800}#mnp{position:fixed;right:12px;top:60px;z-index:95;display:grid;gap:6px;width:max-content;min-width:210px;max-width:calc(100vw - 24px);padding:10px;border-radius:18px;background:var(--card,#fff);border:2px solid var(--ink,#111);box-shadow:0 14px 44px rgba(0,0,0,.28)}#mnp[hidden]{display:none}#mnp button{flex:none!important;width:100%;min-height:42px;padding-inline:16px!important;font-size:15px;text-align:left;border-radius:999px;white-space:nowrap}#mnp button[hidden]{display:none!important}html.noapte #mnp{background:rgba(22,19,24,.94);border:1px solid rgba(201,169,97,.4);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px)}/* tabletă culcată, stil alb: tabla ia locul mare, panoul rămâne o coloană îngustă */@media(min-width:1000px) and (max-width:1199px){html:not(.noapte) main{grid-template-columns:minmax(0,1fr) minmax(300px,372px)!important}html:not(.noapte) body:not(.zoom) #bw{max-width:calc(var(--vh) - 236px);padding-inline:0;padding-top:14px}html:not(.noapte) #cam{flex-wrap:nowrap;gap:4px;margin-top:8px}html:not(.noapte) #cam button{min-width:42px;padding:0 6px}html:not(.noapte) #cam .fov,html:not(.noapte) #cam span{display:none}}@media(min-width:1200px) and (max-height:900px){html.mob:not(.noapte) main{grid-template-columns:minmax(0,1fr) minmax(300px,372px)!important}html.mob:not(.noapte) body:not(.zoom) #bw{max-width:calc(var(--vh) - 236px);padding-inline:0;padding-top:14px}html.mob:not(.noapte) #cam{flex-wrap:nowrap;gap:4px;margin-top:8px}html.mob:not(.noapte) #cam button{min-width:42px;padding:0 6px}html.mob:not(.noapte) #cam .fov,html.mob:not(.noapte) #cam span{display:none}}@media(max-width:520px){header p{display:none}header>button{padding-inline:11px!important;font-size:13px}}html.tv #new,html.tv #howb,html.tv #gdb,html.tv #stil,html.tv #fast,html.tv #bar,html.tv #panel [data-a="leave"],html.tv #panel [data-a="copy"]{display:none!important}#tvb{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:60;margin:0;padding:8px 18px;border-radius:999px;background:#111;color:#fff;font:700 15px/1.2 Inter,sans-serif;letter-spacing:.02em;white-space:nowrap;box-shadow:0 6px 24px rgba(0,0,0,.35)}#tvb b{font:900 18px/1 Archivo,sans-serif;letter-spacing:.22em;color:#f2c230;margin:0 4px}html.noapte #tvb{background:rgba(18,16,20,.86);border:1px solid rgba(201,169,97,.45);backdrop-filter:blur(10px)}#panel p.tvh{font-size:13px;opacity:.8}/* tabletă culcată, noapte: tabla urcă și se strânge, ca rândul de jos să rămână deasupra butoanelor camerei */@media(min-width:1000px){html.mob.noapte body:not(.zoom) #bw{align-self:start!important;margin-bottom:0!important;margin-top:-58px;max-width:calc(var(--vh) - 160px)}}/* înălțimea vizibilă: în Safari pe iPad «100vh» e mai mare decât ce se vede, cu barele browserului */:root{--vh:100vh}@supports(height:100dvh){:root{--vh:100dvh}}body.film>*:not(canvas):not(#mom):not(#ins):not(#scn){opacity:0!important;pointer-events:none!important;transition:opacity .45s}html.exf #w,html.exf body>*:not(canvas):not(#mom):not(#scn){opacity:0!important;pointer-events:none!important;transition:opacity .45s}#exft{position:fixed;left:0;right:0;bottom:9vh;z-index:9999;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;color:#fff;cursor:pointer;animation:exft .9s .5s both}#exft span{font:800 clamp(56px,11vw,150px)/.9 Archivo,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-shadow:0 6px 40px #000}#exft b{font:700 clamp(22px,3vw,38px)/1.1 Archivo,system-ui,sans-serif;text-shadow:0 2px 18px #000}#exft i{font:500 clamp(15px,1.6vw,20px)/1.3 Archivo,system-ui,sans-serif;font-style:normal;color:#e8cf96;text-shadow:0 2px 14px #000}@keyframes exft{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 /* Premium: falimentul e o scenă din același film, cu piesa pe tablă și titlul jos, nu o fereastră */
 html.noapte #ins{place-items:end center;padding:0 24px max(5vh,24px);background:rgba(8,7,10,.9);color:#f4efe7;transition:background .6s}html.noapte #ins.scena{background:linear-gradient(0deg,rgba(8,7,10,.94) 0,rgba(8,7,10,.72) 26%,rgba(8,7,10,0) 58%)}
 html.noapte #ins .c{gap:0;width:min(760px,100%);padding:0;background:none;border:0;border-radius:0;box-shadow:none;overflow:visible}html.noapte #ins small{display:none}html.noapte #ins svg{display:none}html.noapte #ins:not(.scena) svg{display:block;width:84px;height:84px;margin-bottom:18px}
@@ -652,9 +652,9 @@ const L = [ // știrile zilei. m: euro, l: lei, b: euro pentru fiecare firmă, q
   { t: 'Sezon bun. Primești 600 € pentru fiecare firmă a ta.', b: 600 },
   { t: 'Crește salariul minim. Plătești 400 € pentru fiecare firmă a ta.', b: -400 },
   // știrile mari: rare (trei din tot pachetul), dar schimbă partida
-  { t: 'Un fond de investiții intră în afacerea ta. Primești 100.000 € în cont.', m: 100000 },
-  { t: 'Un investitor strategic cumpără o parte din afacere. Primești 150.000 € în cont.', m: 150000 },
-  { t: 'Ai închis o rundă mare de finanțare. Primești 200.000 € în cont.', m: 200000 }
+  { t: 'Un fond de investiții intră în afacerea ta. Primești 50.000 € în cont.', m: 50000 },
+  { t: 'Un investitor strategic cumpără o parte din afacere. Primești 75.000 € în cont.', m: 75000 },
+  { t: 'Ai închis o rundă mare de finanțare. Primești 100.000 € în cont.', m: 100000 }
 ];
 
 const fmt = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.');
@@ -750,6 +750,11 @@ const spend = p => p.c + Math.floor(p.d * (100 - R.fee) / 100);
 const owned = (G, i) => Object.keys(G.own).filter(t => G.own[t] === i).map(Number);
 const pairOf = t => T.findIndex((x, i) => x.k === 'biz' && x.g === T[t].g && i !== t);
 const hasPair = (G, t) => G.own[t] !== undefined && G.own[pairOf(t)] === G.own[t];
+// Investitor: G.inv[t] = { i, q, o }: jucătorul i (sau -1, banca) are q% din firma t, cumpărată de jucătorul o cu banii lui.
+// Primește q% din fiecare tarif încasat de firmă și din evaluarea ei. La o vânzare își ia partea din preț.
+// Partea se pierde dacă firma pleacă altfel de la proprietar (o ia banca, proces, retragere) sau dacă investitorul iese din joc.
+const invOf = (G, t) => { const v = G.inv && G.inv[t]; if (!v) return null; if (G.own[t] !== v.o || (v.i >= 0 && (!G.p[v.i] || G.p[v.i].out))) { delete G.inv[t]; return null; } return v; };
+const parte = (G, t, x) => { const v = invOf(G, t); return v ? Math.round(x * v.q / 100) : 0; }; // cât din suma x e al investitorului
 const lvl = (G, t) => G.lv[t] || 0;
 const upCost = (G, t) => lvl(G, t) < TOP ? Math.round(T[t].c * UPC[lvl(G, t)] / 500) * 500 : 0;
 const worth = (G, t) => { let s = T[t].c; for (let l = 0; l < lvl(G, t); l++) s += Math.round(T[t].c * UPC[l] / 500) * 500; return s; }; // cât s-a investit
@@ -765,10 +770,10 @@ const value = (G, t) => hasPair(G, t) ? r100(rent(G, t) / 2 * R.vm * (100 + R.pa
 const profit = (G, i) => r100(owned(G, i).reduce((s, t) => s + rent(G, t), 0) * R.prof / 100); // profitul pe un an, plătit de bancă la Start
 const staff = (G, i) => owned(G, i).reduce((s, t) => s + EMP[lvl(G, t)], 0);
 const wages = (G, i) => r100(staff(G, i) * R.sal * (1 + R.lvs * skill(G.p[i]) / 100)); // salariile pe un an, în lei, plătite la Start
-const bankPays = (G, t) => Math.max(Math.floor(worth(G, t) / 2), r100(value(G, t) / 4)); // cât dă banca la o vânzare silită
+const bankPays = (G, t) => { const b = Math.max(Math.floor(worth(G, t) / 2), r100(value(G, t) / 4)); return b - parte(G, t, b); }; // cât dă banca la o vânzare silită
 const creditCap = (G, i) => Math.floor(owned(G, i).reduce((s, t) => s + bankPays(G, t), 0) / 2 / 100) * 100; // limita de credit
 const botPays = (G, t, to) => to !== undefined && nivel(G.p[to]) === 3 && G.own[pairOf(t)] !== to ? worth(G, t) : Math.max(worth(G, t), r100(value(G, t) * .6)); // cât dă cel mult calculatorul
-const valuation = (G, i) => owned(G, i).reduce((s, t) => s + value(G, t), 0);
+const valuation = (G, i) => owned(G, i).reduce((s, t) => s + value(G, t) - parte(G, t, value(G, t)), 0) + Object.keys(G.inv || {}).reduce((s, t) => { const v = invOf(G, +t); return s + (v && v.i === i ? parte(G, +t, value(G, +t)) : 0); }, 0); // firmele tale, fără partea investitorilor, plus părțile tale din firmele altora
 const itemPrice = (it, online) => online ? r100(it.c * (100 + R.online) / 100) : it.c;
 // condițiile de exit fără credit; exitul se face doar fără datorii la bancă
 const gataExit = (G, i) => { const p = G.p[i]; return p.it.length === ITEMS.length && owned(G, i).some(t => lvl(G, t) === TOP) && valuation(G, i) >= exitAt(G, i); };
@@ -861,6 +866,7 @@ function retire(G, i) { // retragere: jucătorul iese din joc, firmele lui redev
   const a = alive(G);
   if (a.length === 1) { G.win = G.p.indexOf(a[0]); G.phase = 'over'; G.ask = null; return true; }
   if (G.turn === i) { G.ask = null; G.left = 0; G.again = 0; G.note = ''; G.phase = 'end'; endTurn(G); } // era rândul lui: rândul trece mai departe
+  else if (G.ask && G.ask.k === 'fin' && (G.ask.who === i || G.ask.hi === i)) { const t = G.ask.t; G.ask = null; G.phase = 'end'; G.log.unshift(`Runda de finanțare pentru „${T[t].n}” s-a anulat. Firma rămâne liberă.`); } // un investitor s-a retras în timpul rundei
   else if (G.ask && G.ask.k !== 'auc' && G.ask.k !== 'offer' && (G.ask.who === i || G.ask.d === i)) { G.ask = null; G.phase = 'end'; } // scandalul cade odată cu cel plecat
   else if (G.ask && G.ask.k === 'auc') { const t = G.ask.t; G.ask = null; G.phase = 'end'; delete G.lv[t]; G.log.unshift(`Licitația pentru „${T[t].n}” s-a anulat. Firma rămâne liberă.`); } // cineva s-a retras în timpul licitației
   else if (G.ask && G.ask.k === 'offer' && ans === i) { const t = G.ask.t; G.phase = G.ask.back || 'end'; G.ask = null; G.log.unshift(`Oferta pentru „${T[t].n}” cade: ${p.n} nu mai e în joc.`); } // i se făcuse o ofertă: oferta cade
@@ -917,7 +923,7 @@ function land(G) {
     const o = G.own[p.pos];
     if (o === undefined) { G.ask = { k: 'biz' }; G.phase = 'ask'; }
     else if (o === i) say(G, `${p.n} trece pe la propria firmă: „${t.n}”.`);
-    else { const x = cere(G, p.pos); if (!x) { say(G, `${p.n} nu plătește nimic: „${t.n}” e sub sechestru până la verdict.`); return; } p.st.rp += x; G.p[o].st.rg += x; { const e = (G.inc = G.inc || {})[p.pos]; if (!e || e.o !== o) G.inc[p.pos] = { o, v: x }; else e.v += x; } if (pay(G, i, x, o)) { const v = Math.round(x * R.vat / 100); G.p[o].vat = (G.p[o].vat || 0) + v; say(G, `${p.n} îi plătește lui ${G.p[o].n} ${lei(x)} la „${t.n}”. Din ei, ${lei(v)} sunt TVA de dat statului la Start.`); } }
+    else { const x0 = cere(G, p.pos), iv = invOf(G, p.pos), sp = parte(G, p.pos, x0), x = iv && iv.i === i ? x0 - sp : x0; /* investitorul care calcă pe firma lui plătește doar partea proprietarului */ if (!x0) { say(G, `${p.n} nu plătește nimic: „${t.n}” e sub sechestru până la verdict.`); return; } p.st.rp += x; G.p[o].st.rg += x; { const e = (G.inc = G.inc || {})[p.pos]; if (!e || e.o !== o) G.inc[p.pos] = { o, v: x }; else e.v += x; } if (pay(G, i, x, o)) { const v = Math.round(x * R.vat / 100); G.p[o].vat = (G.p[o].vat || 0) + v; say(G, `${p.n} îi plătește lui ${G.p[o].n} ${lei(x)} la „${t.n}”. Din ei, ${lei(v)} sunt TVA de dat statului la Start.`); if (iv && iv.i !== i && sp) { const y = Math.min(sp, G.p[o].c); G.p[o].c -= y; if (iv.i >= 0) G.p[iv.i].c += y; G.log.unshift(`${iv.i >= 0 ? G.p[iv.i].n : 'Banca'} ia ${iv.q}% din tarif, ${lei(y)}: e investitor în „${t.n}”.`); } } }
   } else if (t.k === 'cost') { if (!T.some((x, j) => x.k === 'biz' && G.own[j] === i)) say(G, `${p.n} nu are încă nicio firmă, deci nu plătește nimic: ${t.n}.`); /* costurile sunt ale firmei: fără firme nu ai ce plăti */ else if (payLei(G, i, t.c)) say(G, `${p.n} plătește ${ron(t.c)}: ${t.n}.`); }
   else if (t.k === 'gain') { p.c += t.c; say(G, `${p.n} primește ${lei(t.c)}: ${t.n}.`); }
   else if (t.k === 'tax') { if (!T.some((x, j) => x.k === 'biz' && G.own[j] === i)) say(G, `${p.n} nu are încă nicio firmă, deci nu plătește impozit pe profit.`); else { const x = r100(p.c / 10); pay(G, i, x); say(G, `${p.n} plătește ${lei(x)} impozit pe profit.`); } }
@@ -927,7 +933,12 @@ function land(G) {
   else if (t.k === 'loz') {
     if (scandal(G)) return;
     if (!G.deck.length) G.deck = shuffle(L.map((_, j) => j));
-    G.ask = { k: 'loz', i: G.deck.pop() }; G.phase = 'ask';
+    let c = G.deck.pop();
+    if (L[c].m >= 50000) { // știrile mari ajung mai ușor la cei din urmă: ultimul loc o păstrează sigur, primul loc doar o dată din patru
+      const a = G.p.map((q, j) => j).filter(j => !G.p[j].out).sort((x, y) => wealth(G, G.p[y]) + valuation(G, y) - wealth(G, G.p[x]) - valuation(G, x)), loc = a.indexOf(i);
+      if (a.length > 1 && Math.random() > .25 + .75 * loc / (a.length - 1)) { const k = G.deck.findIndex(j => !(L[j].m >= 50000)); if (k >= 0) { const alt = G.deck.splice(k, 1)[0]; G.deck.splice(Math.floor(Math.random() * (G.deck.length + 1)), 0, c); c = alt; } }
+    }
+    G.ask = { k: 'loz', i: c }; G.phase = 'ask';
   } else if (t.k === 'shop') {
     if (maxed(p)) say(G, `${p.n} are deja toate competențele la nivelul ${R.lvMax} și stă de vorbă cu lumea.`);
     else { G.ask = { k: 'shop' }; G.phase = 'ask'; }
@@ -948,7 +959,7 @@ function expand(G, t) { // extindere: cine are o firmă dintr-o pereche poate cu
   if (!free(G) || !T[t] || T[t].k !== 'biz' || G.own[t] !== G.turn) return false;
   const q = pairOf(t), p = cur(G); if (q < 0 || G.own[q] !== undefined) return false;
   const c = pairCost(t); if (spend(p) < c) return false;
-  pay(G, G.turn, c); G.own[q] = G.turn;
+  pay(G, G.turn, c); if (G.inv) delete G.inv[q]; G.own[q] = G.turn;
   say(G, `${p.n} se extinde: cumpără „${T[q].n}” cu ${lei(c)} și are acum o multinațională: tarif dublu la amândouă.`); return true;
 }
 function upgrade(G, t) { // o treaptă de creștere pe turul tău
@@ -962,7 +973,14 @@ function upgrade(G, t) { // o treaptă de creștere pe turul tău
 /* Ultima rundă: în jocul obișnuit, cine are condițiile de exit la rândul lui îl anunță, iar ceilalți mai au câte o tură.
    Când îi vine iar rândul se încheie vânzarea: dintre cei care au condițiile câștigă evaluarea cea mai mare, la egalitate cel care a anunțat.
    G.xa = { i: cine a anunțat, o: cine l-a ajuns între timp, due: 1 dacă exitul așteaptă să-și plătească creditul } */
-function autoExit(G) { return !!G && !G.camp && G.phase !== 'over' && !G.ask && free(G) && canExit(G, G.turn) && exit(G); }
+// Cine îl poate depăși pe i dacă anunță exitul acum: jucătorii cu firme mai valoroase. gata: are deja toate condițiile.
+const rivali = (G, i) => G.p.map((q, j) => j).filter(j => j !== i && !G.p[j].out && valuation(G, j) > valuation(G, i)).map(j => ({ j, v: valuation(G, j), gata: canExit(G, j) })).sort((a, b) => b.v - a.v);
+function autoExit(G) {
+  if (!G || G.camp || G.phase === 'over' || G.ask || !free(G) || !canExit(G, G.turn)) return false;
+  const p = cur(G);
+  if (!G.xa && !p.bot) { if (p.exw) return false; G.ask = { k: 'exq', back: G.phase }; G.phase = 'ask'; return false; } // omul hotărăște când anunță: vede întâi cine îl poate depăși
+  return exit(G);
+}
 function announce(G) {
   const i = G.turn, p = cur(G), v = lei(valuation(G, i)), a = G.xa;
   if (!a) { G.xa = { i, o: [] }; say(G, `${p.n} pregătește exitul: firmele lui valorează ${v}. Ultima rundă! Ceilalți mai au câte o tură.`); return true; }
@@ -1002,13 +1020,16 @@ function choose(G, v) {
   const a = G.ask, p = cur(G), i = G.turn;
   if (!a) return;
   if (a.k === 'auc') return aucAct(G, v);
+  if (a.k === 'fin') return finAct(G, v);
+  if (a.k === 'exq') { G.ask = null; G.phase = a.back; if (v === 'yes') exit(G); else { p.exw = 1; say(G, `${p.n} are condițiile de exit, dar mai așteaptă.`); } return; }
+  if (a.k === 'finb') { G.ask = null; G.phase = 'end'; if (v === 'yes') finGata(G, a.t, a.need, -1, FIN.banca); else { say(G, `${p.n} nu cumpără „${T[a.t].n}”.`); if (G.auc) auction(G, a.t); } return; }
   if (['sc', 'imp', 'impr'].includes(a.k)) return scAct(G, v);
   if (a.k === 'offer') {
     const { t, amt, back } = a, o = G.own[t];
     G.ask = null; G.phase = back;
     if (a.sale) {
       const q = G.p[a.to];
-      if (v === 'yes' && G.own[t] === i && !q.out && spend(q) >= amt) { pay(G, a.to, amt, i); G.own[t] = a.to; say(G, `${p.n} îi vinde lui ${q.n} „${T[t].n}” cu ${lei(amt)}.`); incadreaza(G, i); }
+      if (v === 'yes' && G.own[t] === i && !q.out && spend(q) >= amt) { pay(G, a.to, amt, i); invVinde(G, t, i, amt); G.own[t] = a.to; say(G, `${p.n} îi vinde lui ${q.n} „${T[t].n}” cu ${lei(amt)}.`); incadreaza(G, i); }
       else say(G, `${q.n} nu cumpără „${T[t].n}”.`);
       return;
     }
@@ -1019,7 +1040,8 @@ function choose(G, v) {
   G.ask = null; G.phase = 'end';
   if (a.k === 'biz') {
     const t = T[p.pos];
-    if (v === 'buy' && spend(p) >= t.c) { pay(G, i, t.c); G.own[p.pos] = i; say(G, `${p.n} cumpără „${t.n}” cu ${lei(t.c)}.` + (hasPair(G, p.pos) ? ' Are acum o multinațională: tarif dublu la amândouă.' : '')); }
+    if (v === 'fin' && finStart(G)) return;
+    if (v === 'buy' && spend(p) >= t.c) { pay(G, i, t.c); if (G.inv) delete G.inv[p.pos]; G.own[p.pos] = i; say(G, `${p.n} cumpără „${t.n}” cu ${lei(t.c)}.` + (hasPair(G, p.pos) ? ' Are acum o multinațională: tarif dublu la amândouă.' : '')); }
     else { say(G, `${p.n} nu cumpără „${t.n}”.`); if (G.auc) auction(G, p.pos); /* licitația e o opțiune aleasă la pornirea jocului */ }
   } else if (a.k === 'desk') {
     if (v === 'pay' && canLei(G, p, T[30].c)) { if (payLei(G, i, T[30].c)) say(G, `${p.n} plătește amenda de ${ron(T[30].c)} și scapă de control.`); }
@@ -1071,7 +1093,7 @@ function takeOut(G, amt) { const p = cur(G); amt = Math.min(whole(amt), p.d); if
 function sell(G, t, amt) {
   const o = G.own[t], p = cur(G);
   if (o === undefined || spend(p) < amt) return;
-  pay(G, G.turn, amt, o); G.own[t] = G.turn;
+  pay(G, G.turn, amt, o); invVinde(G, t, o, amt); G.own[t] = G.turn;
   say(G, `${G.p[o].n} îi vinde lui ${p.n} „${T[t].n}” cu ${lei(amt)}.` + (hasPair(G, t) ? ` ${p.n} are acum o multinațională.` : ''));
   incadreaza(G, o); // vânzătorului i-a scăzut limita de credit
 }
@@ -1079,7 +1101,7 @@ function putUp(G, t, to, amt) { // îți vinzi o firmă altui jucător, cu trept
   const p = cur(G), q = G.p[to]; amt = whole(amt);
   if (!free(G) || !T[t] || G.own[t] !== G.turn || !q || to === G.turn || q.out || !(amt > 0) || sechestru(G, t)) return false;
   if (q.bot) {
-    if (amt <= botPays(G, t, to) && spend(q) - amt >= 3000) { pay(G, to, amt, G.turn); G.own[t] = to; say(G, `${p.n} îi vinde lui ${q.n} „${T[t].n}” cu ${lei(amt)}.`); incadreaza(G, G.turn); }
+    if (amt <= botPays(G, t, to) && spend(q) - amt >= 3000) { pay(G, to, amt, G.turn); invVinde(G, t, G.turn, amt); G.own[t] = to; say(G, `${p.n} îi vinde lui ${q.n} „${T[t].n}” cu ${lei(amt)}.`); incadreaza(G, G.turn); }
     else say(G, `${q.n} nu cumpără „${T[t].n}” cu ${lei(amt)}.`);
   } else { G.ask = { k: 'offer', sale: 1, to, t, amt, back: G.phase }; G.phase = 'ask'; }
   return true;
@@ -1104,11 +1126,58 @@ function aucAct(G, v) {
   if (!rest.length) {
     G.ask = null; G.phase = 'end';
     if (a.hi === null) { delete G.lv[a.t]; say(G, `Nimeni nu licitează pentru „${T[a.t].n}”. Rămâne liberă.`); return; }
-    const w = G.p[a.hi]; pay(G, a.hi, a.bid); G.own[a.t] = a.hi;
+    const w = G.p[a.hi]; pay(G, a.hi, a.bid); if (G.inv) delete G.inv[a.t]; G.own[a.t] = a.hi;
     say(G, `${w.n} câștigă licitația: „${T[a.t].n}” cu ${lei(a.bid)}.` + (hasPair(G, a.t) ? ' Are acum o multinațională: tarif dublu la amândouă.' : ''));
     return;
   }
   for (let k = 1; k <= n; k++) { const j = (i + k) % n; if (rest.includes(j)) { a.who = j; break; } }
+}
+// Runda de finanțare: nu-ți ajung banii de firmă, ceri diferența de la ceilalți. Licitația merge invers: câștigă cine cere cel mai puțin din firmă pentru aceiași bani.
+// Se pornește de la FIN.de la sută și se coboară din FIN.pas în FIN.pas, până la FIN.min. Dacă nu investește nimeni, banca dă banii pentru FIN.banca la sută.
+const FIN = { de: 45, pas: 5, min: 10, banca: 50 };
+const finNeed = G => T[cur(G).pos].c - spend(cur(G)); // cât îi lipsește celui la rând
+const finPoate = G => { const p = cur(G), t = T[p.pos]; return !!t && t.k === 'biz' && G.own[p.pos] === undefined && spend(p) < t.c && spend(p) * 2 >= t.c; }; // trebuie să ai măcar jumătate din preț
+const finNext = G => G.ask.hi === null ? FIN.de : G.ask.q - FIN.pas; // ce procent ar cere cel care licitează acum
+function finStart(G) {
+  if (!finPoate(G)) return false;
+  const n = G.p.length, t = cur(G).pos, need = finNeed(G), inq = [];
+  for (let k = 1; k < n; k++) { const j = (G.turn + k) % n, q = G.p[j]; if (!q.out && spend(q) >= need) inq.push(j); }
+  say(G, `${cur(G).n} caută investitori pentru „${T[t].n}”: îi lipsesc ${lei(need)}.`);
+  G.ask = inq.length ? { k: 'fin', t, need, q: 0, hi: null, inq, who: inq[0] } : { k: 'finb', t, need }; G.phase = 'ask';
+  return true;
+}
+function finAct(G, v) {
+  const a = G.ask, i = a.who, q = G.p[i], n = G.p.length;
+  if (v === 'bid' && !q.out && spend(q) >= a.need) { a.q = finNext(G); a.hi = i; }
+  else a.inq = a.inq.filter(j => j !== i);
+  const rest = a.hi !== null && a.q <= FIN.min ? [] : a.inq.filter(j => j !== a.hi && !G.p[j].out && spend(G.p[j]) >= a.need);
+  if (!rest.length) {
+    if (a.hi === null) { G.ask = { k: 'finb', t: a.t, need: a.need }; say(G, `Niciun jucător nu investește în „${T[a.t].n}”. Rămâne banca.`); return; }
+    G.ask = null; G.phase = 'end'; finGata(G, a.t, a.need, a.hi, a.q); return;
+  }
+  for (let k = 1; k <= n; k++) { const j = (i + k) % n; if (rest.includes(j)) { a.who = j; break; } }
+}
+function finGata(G, t, need, inv, q) { // investitorul pune banii, iar cel la rând cumpără firma; inv = -1 înseamnă banca
+  const i = G.turn, p = G.p[i];
+  if (G.own[t] !== undefined || p.out) return;
+  if (inv >= 0 && (G.p[inv].out || spend(G.p[inv]) < need)) { say(G, `Finanțarea pentru „${T[t].n}” cade. Firma rămâne liberă.`); return; }
+  if (inv >= 0) pay(G, inv, need, i); else p.c += need;
+  if (spend(p) < T[t].c) { say(G, `${p.n} tot nu are destui bani pentru „${T[t].n}”.`); return; }
+  pay(G, i, T[t].c); G.own[t] = i; (G.inv = G.inv || {})[t] = { i: inv, q, o: i };
+  say(G, `${inv >= 0 ? G.p[inv].n : 'Banca'} investește ${lei(need)} în „${T[t].n}” și ia ${q}% din firmă. ${p.n} o cumpără.` + (hasPair(G, t) ? ' Are acum o multinațională: tarif dublu la amândouă.' : ''));
+}
+function invVinde(G, t, seller, amt) { // firma se vinde: investitorul își ia partea din preț și iese din firmă
+  const v = invOf(G, t); if (!v) return;
+  const y = Math.min(Math.round(amt * v.q / 100), G.p[seller].c); delete G.inv[t];
+  if (y > 0) { G.p[seller].c -= y; if (v.i >= 0) G.p[v.i].c += y; G.log.unshift(`${v.i >= 0 ? G.p[v.i].n : 'Banca'} își ia partea de ${v.q}% din vânzare: ${lei(y)}.`); }
+}
+const invPret = (G, t) => { const v = invOf(G, t); return v ? Math.max(100, r100(value(G, t) * v.q / 100)) : 0; }; // cât costă acum să răscumperi partea investitorului
+function invBuy(G, t) { // proprietarul răscumpără partea investitorului, la valoarea ei de acum
+  t = Math.floor(+t); const v = invOf(G, t), p = cur(G);
+  if (!free(G) || !v || G.own[t] !== G.turn || sechestru(G, t)) return false;
+  const x = invPret(G, t); if (spend(p) < x) return false;
+  pay(G, G.turn, x, v.i >= 0 ? v.i : undefined); delete G.inv[t];
+  say(G, `${p.n} răscumpără ${v.q}% din „${T[t].n}” de la ${v.i >= 0 ? G.p[v.i].n : 'bancă'} cu ${lei(x)}.`); return true;
 }
 // „Scandal!”: una din câteva știri lovește jucătorul de pe locul 1 (cea mai mare evaluare a firmelor).
 // G.pz = { i, a }: presă negativă, firmele lui i cer jumătate de tarif până îi vine iar rândul lui a.
@@ -1220,7 +1289,7 @@ function offer(G, t, amt) {
 }
 function endTurn(G) {
   if (G.phase !== 'end') return;
-  const p = cur(G);
+  const p = cur(G); p.exw = 0; // la tura următoare e întrebat din nou dacă anunță exitul
   if (!(G.again && !p.out) && (G.pr || G.pz)) { if (termene(G) || G.phase === 'over') return; } // verdictul poate scoate o firmă la licitație: tura se încheie după ea
   G.phase = 'roll'; G.note = ''; G.up = 0; G.lu = 0; G.of = 0;
   if (G.again && !p.out) return;
@@ -1276,7 +1345,9 @@ function senior(G) { // pune fiecare euro unde îi crește cel mai mult evaluare
   const p = cur(G), i = G.turn, a = G.ask, bani = () => spend(p) + stockVal(G, p);
   if (G.phase === 'ask') {
     if (a.k === 'auc') { const w = a.who, q = G.p[w], x = aucNext(G), z = G.own[pairOf(a.t)]; return choose(G, x <= Math.max(T[a.t].c * (z !== undefined ? SP.aucp : SP.auc), a.st ? value(G, a.t) * .6 : 0) && spend(q) - x >= 500 ? 'bid' : 'pass'); } // urcă și ca să-i strice altuia perechea
-    if (a.k === 'biz') return choose(G, spend(p) >= T[p.pos].c ? 'buy' : 'no');
+    if (a.k === 'fin') { const w = a.who, q = G.p[w]; return choose(G, T[a.t].r * R.vm * finNext(G) / 100 >= a.need * 1.2 && spend(q) - a.need >= 2000 ? 'bid' : 'pass'); } // investește cât timp partea lui valorează vizibil mai mult decât banii dați
+    if (a.k === 'finb') return choose(G, 'no');
+    if (a.k === 'biz') return choose(G, spend(p) >= T[p.pos].c ? 'buy' : finPoate(G) ? 'fin' : 'no');
     if (a.k === 'desk') return choose(G, (p.l || 0) >= T[30].c || spend(p) > 4000 ? 'pay' : 'wait');
     if (a.k === 'shop') { const it = ITEMS.filter(x => canLearn(p, x.id) && spend(p) - lvPrice(p, x) >= 1500).sort((x, y) => lvPrice(p, x) - lvPrice(p, y))[0]; if (!it || !(owned(G, i).length > 1) || !buyItem(G, it.id)) choose(G, 'done'); return; }
     return choose(G, 'ok');
@@ -1322,19 +1393,22 @@ function senior(G) { // pune fiecare euro unde îi crește cel mai mult evaluare
 }
 function junior(G) { // cumpără cu frică, uită să crească și ține banii degeaba
   const p = cur(G), a = G.ask;
-  if (a && a.k === 'auc') return choose(G, 'pass');
+  if (a && (a.k === 'auc' || a.k === 'fin')) return choose(G, 'pass');
+  if (a && a.k === 'finb') return choose(G, 'no');
   if (a && a.k === 'biz' && Math.random() < .3) return choose(G, 'no');
   if (a && a.k === 'shop' && Math.random() < .5) return choose(G, 'done');
   if (G.phase === 'end' && !G.xa && !(p.loan > 0) && !canExit(G, G.turn) && Math.random() < .5) return p.c >= 14000 && deposit(G, r100(p.c - 10000)), endTurn(G);
   return mid(G);
 }
-function bot(G) { if (G.ask && ['sc', 'imp', 'impr'].includes(G.ask.k)) return scBot(G); const n = nivel(G.ask && G.ask.k === 'auc' ? G.p[G.ask.who] : cur(G)); return n === 3 ? senior(G) : n === 1 ? junior(G) : mid(G); }
+function bot(G) { if (G.ask && G.ask.k === 'exq') return choose(G, 'yes'); if (G.ask && ['sc', 'imp', 'impr'].includes(G.ask.k)) return scBot(G); const n = nivel(G.ask && (G.ask.k === 'auc' || G.ask.k === 'fin') ? G.p[G.ask.who] : cur(G)); return n === 3 ? senior(G) : n === 1 ? junior(G) : mid(G); }
 // O singură decizie a calculatorului de nivel Mid
 function mid(G) {
   const p = cur(G), a = G.ask, done = p.it.length === ITEMS.length, n = owned(G, G.turn).length;
   if (G.phase === 'ask') {
     if (a.k === 'auc') { const w = a.who, q = G.p[w], x = aucNext(G), lim = Math.max(T[a.t].c * (G.own[pairOf(a.t)] === w ? 1.4 : 1), a.st ? value(G, a.t) * .4 : 0); return choose(G, x <= lim && spend(q) - x >= 2000 ? 'bid' : 'pass'); } // calculatorul licitează până la prețul de listă, mai sus doar pentru perechea lui
-    if (a.k === 'biz') return choose(G, spend(p) - T[p.pos].c >= (n ? 6000 : 2000) ? 'buy' : 'no');
+    if (a.k === 'fin') { const w = a.who, q = G.p[w]; return choose(G, T[a.t].r * R.vm * finNext(G) / 100 >= a.need * 1.5 && spend(q) - a.need >= 4000 ? 'bid' : 'pass'); } // investește cât timp partea lui valorează vizibil mai mult decât banii dați
+    if (a.k === 'finb') return choose(G, 'no');
+    if (a.k === 'biz') return choose(G, spend(p) - T[p.pos].c >= (n ? 6000 : 2000) ? 'buy' : spend(p) < T[p.pos].c && finPoate(G) ? 'fin' : 'no');
     if (a.k === 'desk') return choose(G, (p.l || 0) >= T[30].c || p.c > 5000 ? 'pay' : 'wait');
     if (a.k === 'shop') { const it = ITEMS.find(x => !p.it.includes(x.id) && spend(p) - x.c >= 2400); if (it && buyItem(G, it.id)) return; const u = done && ITEMS.filter(x => canLearn(p, x.id) && spend(p) - lvPrice(p, x) >= 6000).sort((a, z) => ilv(p, a.id) - ilv(p, z.id))[0]; if (!u || !buyItem(G, u.id)) choose(G, 'done'); return; }
     return choose(G, 'ok');
@@ -1600,7 +1674,7 @@ function tokens(g){
 const headOf=i=>{const t=T[i];return `<div class="head${t.k==='biz'?' deed':''}" style="--c:${col(t)};--f:${fg(t)}"><span style="background:${col(t)};color:${fg(t)}">${ic(t.i)}</span><h3>${t.n}</h3>${t.s?`<small>business de ${t.s}</small>`:''}</div>`};
 const info=i=>{const t=T[i];if(t.k!=='biz')return (t.d?`<p>${t.d}</p>`:'')+(t.c?`<dl><dt>${t.k==='gain'?'Primești':'Costă'}</dt><dd>${t.k==='gain'?lei(t.c):ron(t.c)}</dd></dl>`:'');
  const o=G&&G.own[i],l=G?lvl(G,i):0,uc=k=>Math.round(t.c*UPC[k]/500)*500;/* firma are proprietar: tarifele de pe cartonaș sunt cele adevărate pentru el, cu perechea și cursurile lui puse deja, ca să se lege cu „plătești acum” */const are=o!==undefined,per=are&&hasPair(G,i),bo=are?boost(G,i):1,f=(per?2:1)*bo;
- return `<dl><dt>Preț</dt><dd>${lei(t.c)}</dd>${[0,1,2].map(k=>`<dt${are&&k===l?' class="now"':''}>${k?t.u[k-1]+(are&&k<=l?'':' (+'+lei(uc(k-1))+')'):'Tarif la început'}${are&&k===l?' · nivelul de acum':''}</dt><dd${are&&k===l?' class="now"':''}>${lei(r100(t.r*MULT[k]*f))}</dd>`).join('')}${per?`<dt>Multinațională: ${esc(G.p[o].n)} are ambele firme</dt><dd>dublu, pus deja</dd>`:`<dt>Multinațională (ambele firme)</dt><dd>tarif dublu</dd>`}${bo>1?`<dt>Cursurile lui ${esc(G.p[o].n)}</dt><dd>+${Math.round((bo-1)*100)}%, pus deja</dd>`:''}${o!==undefined?`<dt>${o===(NET?NET.me:G.turn)?'Încasezi acum de la cine ajunge aici':'Plătești acum dacă ajungi aici'}</dt><dd>${lei(cere(G,i))}</dd>`:''}${o!==undefined?`<dt>Evaluare acum</dt><dd>${lei(value(G,i))}</dd>`:''}</dl><p>Perechea: ${T[pairOf(i)].n}, căsuța ${pairOf(i)}. ${o!==undefined?`Proprietar: <b>${esc(G.p[o].n)}</b>.`:'Fără proprietar.'}</p>`};
+ return `<dl><dt>Preț</dt><dd>${lei(t.c)}</dd>${[0,1,2].map(k=>`<dt${are&&k===l?' class="now"':''}>${k?t.u[k-1]+(are&&k<=l?'':' (+'+lei(uc(k-1))+')'):'Tarif la început'}${are&&k===l?' · nivelul de acum':''}</dt><dd${are&&k===l?' class="now"':''}>${lei(r100(t.r*MULT[k]*f))}</dd>`).join('')}${per?`<dt>Multinațională: ${esc(G.p[o].n)} are ambele firme</dt><dd>dublu, pus deja</dd>`:`<dt>Multinațională (ambele firme)</dt><dd>tarif dublu</dd>`}${bo>1?`<dt>Cursurile lui ${esc(G.p[o].n)}</dt><dd>+${Math.round((bo-1)*100)}%, pus deja</dd>`:''}${o!==undefined?`<dt>${o===(NET?NET.me:G.turn)?'Încasezi acum de la cine ajunge aici':'Plătești acum dacă ajungi aici'}</dt><dd>${lei(cere(G,i))}</dd>`:''}${o!==undefined?`<dt>Evaluare acum</dt><dd>${lei(value(G,i))}</dd>`:''}${invOf(G,i)?`<dt>Investitor: ${invOf(G,i).i>=0?esc(G.p[invOf(G,i).i].n):'Banca'}</dt><dd>${invOf(G,i).q}% din firmă și din tarif</dd>`:''}</dl><p>Perechea: ${T[pairOf(i)].n}, căsuța ${pairOf(i)}. ${o!==undefined?`Proprietar: <b>${esc(G.p[o].n)}</b>.`:'Fără proprietar.'}</p>`};
 const B=(a,t,go,dis)=>`<button type="button" data-a="${a}" class="${go?'go':''}" ${dis?'disabled':''}>${t}</button>`;
 function panel(){
  const P=$('#panel'),had=P.contains(document.activeElement),keep={};P.querySelectorAll('input,select').forEach(e=>keep[e.id]=e.value);
@@ -1635,7 +1709,8 @@ function keep(ms){const t0=performance.now();(function f(){try{S3D.redraw&&S3D.r
 const lux3=()=>document.documentElement.classList.contains('noapte')&&window.S3D&&S3D.ready;
 function fireworks(ms){if(!lux3()||!window.LUX||!LUX.foc)return;LUX.foc(1);keep(ms);setTimeout(()=>LUX.foc(0),ms)}
 function whenStill(f,max=7000){const t0=performance.now();(function w(){if(!window.S3D||!S3D.busy||performance.now()-t0>max)f();else setTimeout(w,150)})()}
-function showExit(i,txt){const q=G.p[i];if(!q)return;if(lux3()){try{S3D.viu(i,3)||S3D.shotP(i,5600)}catch{}fireworks(7000)}stamp(txt||'Exit!',FXC[q.tk],`<em>${esc(q.n)}</em> își vinde firmele cu ${lei(q.ex||valuation(G,i))}`,q.tk);confetti()}
+function exitFilm(i){/* filmul de la exit: cât piesa câștigătorului prinde viață pe tablă, designul nou se dă la o parte; rămân scena 3D și titlul */const q=G.p[i],H=document.documentElement;if(!q||H.classList.contains('exf'))return;const d=document.createElement('div');d.id='exft';d.innerHTML=`<span>Exit</span><b>${esc(q.n)}</b><i>își vinde firmele cu ${lei(q.ex||valuation(G,i))}</i>`;H.append(d);H.classList.add('exf');const gata=()=>{H.classList.remove('exf');d.remove();removeEventListener('keydown',gata);try{window.W&&W.deseneaza()}catch{}};setTimeout(gata,7000);d.onclick=gata;addEventListener('keydown',gata)}
+function showExit(i,txt){const q=G.p[i];if(!q)return;if(lux3()){try{S3D.viu(i,3)||S3D.shotP(i,5600)}catch{}fireworks(7000);if(G.phase==='over'&&window.EXIT_LUX&&!window.EXIT_NATIV)exitFilm(i)}stamp(txt||'Exit!',FXC[q.tk],`<em>${esc(q.n)}</em> își vinde firmele cu ${lei(q.ex||valuation(G,i))}`,q.tk);confetti()}
 function showBust(i,tiles){const q=G.p[i];if(!q||insA)return;quake();if(lux3()){try{tiles&&tiles.length?S3D.tour(tiles.slice(0,6),700):S3D.shotP(i,3200)}catch{}}stamp('Faliment','#8a1f14',`<em>${esc(q.n)}</em> pierde ${tiles&&tiles.length?(tiles.length===1?'firma':'cele '+tiles.length+' firme'):'tot'} și o ia de la capăt`,q.tk)}
 function showStart(i,pf){const q=G.p[i],own=owned(G,i);if(!q||!own.length)return;whenStill(()=>{if(lux3()){try{S3D.tour(own.slice(0,6),650)}catch{}}stamp('Bilanț anual',FXC[q.tk],`<em>${esc(q.n)}</em> · profit ${lei(pf)} din ${own.length===1?'o firmă':own.length+' firme'}`,q.tk)})}
 let boP=null;function lights(on){if(!window.LUX||!LUX.stinge||!document.documentElement.classList.contains('noapte'))return;LUX.stinge(on);keep(3600)}
@@ -1738,7 +1813,10 @@ var salaOp='',salaF=0;function sala(){const vrea=!!(NET&&NET.lobby&&!G&&(snd||mz
   a.onerror=()=>{if(dedA===a){salaOp=NET?NET.room:'';dedStop()}};
   const p=a.play();p&&p.catch(()=>{if(dedA!==a)return;dedStop(); /* după un refresh, browserul cere întâi o atingere */if(!sala.t){sala.t=1;addEventListener('pointerup',()=>{sala.t=0;setTimeout(sala,0)},{once:true,capture:true})}})}catch{dedStop()}}
 /* piesa celui care ia o firmă prinde viață; camera se apropie doar la oameni, din când în când, că după calculator vine imediat tura următoare */function piesaVie(i){const q=G&&G.p[i];if(!q||q.out)return;whenStill(()=>{if(!G||!lux3()||G.phase==='over')return;try{S3D.viu(i,q.bot||q.pilot||G.turn!==i||(!NET&&pilotOn())?0:2)}catch{}})}
-function fxRun(){if(!G){fxP=null;return}const key=epoch+'|'+(NET?NET.room:''),s={key,own:{...G.own},lv:{...(G.lv||{})},out:G.p.map(p=>!!p.out),loan:G.p.map(p=>p.loan||0),ex:G.p.map(p=>p.ex||0),xa:G.xa?G.xa.i:-1,skip:G.p.map(p=>p.skip||0),fl:G.p.map(p=>p.fl||0),pf:G.p.map(p=>(p.st&&p.st.pf)||0),over:G.phase==='over',ask:(G.ask&&G.ask.k)||'',note:G.note||''},p=fxP;fxP=s;if(p&&p.key!==key)dedStop();if(!p||p.key!==key||RM.matches||document.hidden)return;
+function finSun(k){try{if(!snd||!VOL.s)return;const a=new Audio('sunet/fin-'+k+'.mp3');a.volume=.8*VOL.s;const q=a.play();q&&q.catch(()=>{})}catch{}}
+function fxRun(){if(!G){fxP=null;return}const key=epoch+'|'+(NET?NET.room:''),s={key,own:{...G.own},lv:{...(G.lv||{})},out:G.p.map(p=>!!p.out),loan:G.p.map(p=>p.loan||0),ex:G.p.map(p=>p.ex||0),xa:G.xa?G.xa.i:-1,skip:G.p.map(p=>p.skip||0),fl:G.p.map(p=>p.fl||0),pf:G.p.map(p=>(p.st&&p.st.pf)||0),over:G.phase==='over',ask:(G.ask&&G.ask.k)||'',note:G.note||'',fin:G.ask&&(G.ask.k==='fin'||G.ask.k==='finb')?G.ask.k+':'+G.ask.t+':'+(G.ask.hi==null?'-':G.ask.hi+'.'+G.ask.q):'',inv:'|'+Object.keys(G.inv||{}).map(t=>t+':'+G.inv[t].i+':'+G.inv[t].q).join('|')+'|'},p=fxP;fxP=s;if(p&&p.key!==key)dedStop();if(!p||p.key!==key||RM.matches||document.hidden)return;
+ {/* runda de finanțare: sunet și cadru la pornire, sunet la fiecare ofertă, ștampilă când se bate palma */const iv=G.inv||{};for(const t in iv){const v=iv[t];if(G.own[t]===v.o&&(p.inv||'').indexOf('|'+t+':'+v.i+':'+v.q+'|')<0){const c=FXC[G.p[v.o].tk],[x,y]=fxAt(t);finSun('gata');setTimeout(()=>{ring(x,y,'#e8cf96');burst(x,y,[c,'#e8cf96','#ffffff'],26,130,50)},330);stamp('Investiție!','#e8cf96',`<em>${v.i>=0?esc(G.p[v.i].n):'Banca'}</em> ia ${v.q}% din „${T[t].n}”`,v.i>=0?G.p[v.i].tk:G.p[v.o].tk)}}
+  if(s.fin&&!p.fin){finSun('start');if(lux3())try{S3D.shotP(G.turn,2600)}catch{}}else if(s.fin&&s.fin!==p.fin&&!/-$/.test(s.fin))finSun('oferta')}
  if(s.ask==='desk'&&p.ask!=='desk')dedic('anaf-vine',G.turn);else if(s.note!==p.note&&/ plătește (amenda|.* impozit)/.test(s.note)&&!/nu plătește/.test(s.note))dedic('anaf-plata',G.turn);
  {/* doar firma luată la o licitație disputată: prețul plătit peste cel de pornire înseamnă că au licitat cel puțin doi jucători */const t=Object.keys(s.own).find(t=>{if(p.own[t]!==undefined)return false;const l=G.log.slice(0,8).find(l=>String(l).includes('câștigă licitația: „'+T[t].n+'”'));if(!l)return false;const m=String(l).split('\t')[0].match(/” cu ([\d.\s]+)/);return !!m&&+m[1].replace(/\D/g,'')>T[t].c});if(t!==undefined)dedic('firma',s.own[t])}
  {const b=s.skip.findIndex((v,i)=>v>((p.skip||[])[i]||0)&&T[G.p[i].pos]&&T[G.p[i].pos].k==='train');if(b>=0){boP=b;lights(1)}};if(boP!==null&&(!G.p[boP]||G.p[boP].out)){boP=null;lights(0)}
@@ -1793,6 +1871,18 @@ const scBox=()=>{if(!G||G.phase==='over')return '';const r=G.pr,z=G.pz;return (r
 function play(){
  const p=cur(G),a=G.ask,who=`<div class="who">${pw(p.tk)}<h2>${esc(p.n)}</h2>${G.max?`<span class="rd">Runda ${Math.min(G.rounds+1,G.max)} din ${G.max}</span>`:G.camp?`<span class="rd">Campanie, runda ${G.rounds+1}</span>`:''}</div>`+xaBox()+scBox();
  const money=`<div class="wal"><div class="wt"><div><span>În cont</span><strong>${lei(p.c)}</strong></div><div class="dep"><span>În depozit</span><b>${lei(p.d)}</b>${stockVal(G,p)?`<span>În acțiuni</span><b>${lei(stockVal(G,p))}</b>`:''}</div></div>${p.c>=100?`<div class="stks">${stacks(p.c)}</div>`:''}${p.c%100?`<p class="rest">${p.c>=100?'și ':''}${lei(p.c%100)} mărunt</p>`:''}${due(p)}${debt(p)}${house(p)}${evb(p)}${cmp(p)}</div>`;
+ if(a&&a.k==='exq'){const i=G.turn,v=valuation(G,i),rv=rivali(G,i),gata=rv.filter(r=>r.gata);
+  const hd=who+`<p>Ai toate condițiile de exit, cu firme de <b>${lei(v)}</b>. Dacă anunți, ceilalți mai au câte o tură, apoi câștigă evaluarea cea mai mare, nu cine a anunțat primul.</p>`;
+  const av=rv.length?rv.map(r=>`<p><b>${esc(G.p[r.j].n)}</b> are firme de ${lei(r.v)}, cu ${lei(r.v-v)} peste tine. ${r.gata?'Are deja toate condițiile: dacă anunți acum, te depășește.':'Îi mai lipsesc condiții, dar dacă le strânge în tura lui, te depășește.'}</p>`).join(''):'<p>Nimeni nu are acum firme mai valoroase decât ale tale.</p>';
+  if(NET?i!==NET.me:p.bot)return who+`<p>${esc(p.n)} hotărăște dacă anunță exitul.</p>`;
+  return hd+av+`<div class="row">${B('c:yes','Anunț exitul',gata.length?0:1)}${B('c:no','Mai aștept o tură',gata.length?1:0)}</div>`}
+ if(a&&a.k==='fin'){/* rundă de finanțare: pe rând, fiecare cere mai puțin din firmă sau se retrage */const w=a.who,o=G.p[w],q=finNext(G);
+  const hd=`<div class="who">${pw(o.tk)}<h2>Rundă de finanțare: ${esc(o.n)}</h2></div>`+headOf(a.t)+`<p>${esc(p.n)} are nevoie de <b>${lei(a.need)}</b> ca să cumpere firma. ${a.hi===null?'Nu a oferit nimeni încă.':'Cea mai bună ofertă: <b>'+a.q+'%</b> din firmă, de la '+esc(G.p[a.hi].n)+'.'}</p>`;
+  if(NET?w!==NET.me:o.bot)return hd+`<p>${esc(o.n)} se gândește dacă investește.</p>`;
+  return hd+`<div class="row">${B('c:bid','Dau '+lei(a.need)+' pentru '+q+'%',1,spend(o)<a.need)}${B('c:pass','Nu investesc')}</div><p>Câștigă cine cere cel mai puțin din firmă. Investitorul primește partea lui din fiecare tarif încasat acolo.</p>`}
+ if(a&&a.k==='finb'){const hd=who+headOf(a.t)+`<p>Niciun jucător nu investește. Banca dă cei <b>${lei(a.need)}</b> care lipsesc, pentru <b>${FIN.banca}%</b> din firmă.</p>`;
+  if(NET?G.turn!==NET.me:p.bot)return hd+`<p>${esc(p.n)} se gândește la oferta băncii.</p>`;
+  return hd+`<div class="row">${B('c:yes','Accept banca',1)}${B('c:no','Renunț la firmă')}</div><p>Banca ia ${FIN.banca}% din fiecare tarif. Îi poți răscumpăra partea mai târziu.</p>`}
  if(a&&a.k==='auc'){/* licitație: pe rând, fiecare jucător dă mai mult sau se retrage */const w=a.who,o=G.p[w],x=aucNext(G);
   const st=`<p>${a.hi===null?''+(a.st?'Firma a fost pierdută la proces. Se pornește de la prețul de listă, dar vine cu treptele ei cu tot':'Nu a licitat nimeni încă. Se pornește de la prețul de listă')+', <b>'+lei(x)+'</b>.':'Oferta cea mai mare: <b>'+lei(a.bid)+'</b>, de la '+esc(G.p[a.hi].n)+'. Prețul de listă e '+lei(T[a.t].c)+'.'}</p>`;
   const hd=`<div class="who">${pw(o.tk)}<h2>Licitație: ${esc(o.n)}</h2></div>`+headOf(a.t)+st;
@@ -1805,14 +1895,14 @@ function play(){
   if(a.k==='offer'){const ai=answerer(G),o=G.p[ai];if(NET&&ai!==NET.me)return who+`<p>${esc(o.n)} se gândește la ${a.sale?'prețul':'oferta'} de ${lei(a.amt)} pentru „${T[a.t].n}”.</p>`;return `<div class="who">${pw(o.tk)}<h2>${esc(o.n)}, ai o ofertă</h2></div><p>${a.sale?`${esc(p.n)} îți vinde „${T[a.t].n}” (${lvName(a.t,lvl(G,a.t)).toLowerCase()}) cu <b>${lei(a.amt)}</b>.`:`${esc(p.n)} îți dă <b>${lei(a.amt)}</b> pentru „${T[a.t].n}”.`}</p><div class="row">${B('c:yes',a.sale?'Cumpăr':'Accept',1,a.sale&&spend(o)<a.amt)}${B('c:no','Refuz')}</div>`}
   if(a.k==='loz')return who+`<div class="tick${nl(a)}">${ic('news')}<p>${(L[a.i]||{t:'O știre nouă: actualizează jocul ca să o poți citi.'}).t}</p></div>`+B('c:ok','Bine',1);
   let h=who+money+headOf(p.pos);
-  if(a.k==='biz'){const c=T[p.pos].c;return h+info(p.pos)+`<div class="row">${B('c:buy','Cumpără cu '+lei(c),1,spend(p)<c)}${B('c:no','Nu acum',spend(p)<c)}</div>`+(p.c<c&&spend(p)>=c?'<p>O parte din bani vine din depozit, cu taxă de 5%.</p>':'')}
+  if(a.k==='biz'){const c=T[p.pos].c;return h+info(p.pos)+`<div class="row">${B('c:buy','Cumpără cu '+lei(c),1,spend(p)<c)}${finPoate(G)?B('c:fin','Caută investitori: îți lipsesc '+lei(finNeed(G)),1):''}${B('c:no','Nu acum',spend(p)<c&&!finPoate(G))}</div>`+(p.c<c&&spend(p)>=c?'<p>O parte din bani vine din depozit, cu taxă de 5%.</p>':'')}
   if(a.k==='desk')return h+`<p>${T[30].d}</p><div class="row">${B('c:pay','Plătește '+ron(T[30].c),1,!canLei(G,p,T[30].c))}${B('c:wait','Stau o tură',!canLei(G,p,T[30].c))}</div>`;
   if(a.k==='shop'){const can=ITEMS.some(x=>canLearn(p,x.id)&&spend(p)>=lvPrice(p,x));return h+`<p>${can?'Alege ce înveți, apoi apasă „Mergi mai departe”.':`Nu ai destui bani pentru niciun curs acum: ai ${lei(spend(p))} de cheltuit. Mergi mai departe.`}</p><div class="it">${shop(p,false)}</div>`+B('c:done','Mergi mai departe',1)}
  }
  const own=owned(G,G.turn),oth=Object.keys(G.own).filter(t=>G.own[t]!==G.turn&&!G.p[G.own[t]].out);
  return who+money+(G.phase==='roll'?B('roll',G.again?'Dublă! Mai arunci o dată':'Aruncă zarurile',1):B('end',G.again&&!p.out?'Continuă: mai arunci o dată':'Gata, urmează altul',1))+(!p.out&&G.camp&&canExit(G,G.turn)?B('exit','Fă exit: vinde firmele cu '+lei(valuation(G,G.turn)),1):'')+(p.out?'':
  `<p>${goal(p)}</p>
- ${own.length?`<details name="pm" id="d4"><summary>Firmele tale (${own.length}): tarife și evaluare ${lei(valuation(G,G.turn))}</summary><div class="in">${earn(G.turn)}<p>Poți investi într-o singură treaptă pe tură. Ai ${staff(G,G.turn)===1?'un angajat':staff(G,G.turn)+' angajați'}: salariile, ${ron(wages(G,G.turn))}, se plătesc o dată pe an, când treci de Start.</p>${own.map(t=>`<div class="fm gc" style="--g:${col(T[t])}"><b>${T[t].n}</b><span>${lvName(t,lvl(G,t))}${hasPair(G,t)?', multinațională':''}, ${EMP[lvl(G,t)]===1?'un angajat':EMP[lvl(G,t)]+' angajați'}, tarif ${lei(rent(G,t))}, evaluare ${lei(value(G,t))}${got(G.turn,t)}</span>${pairHint(G.turn,t)}${(()=>{/* două butoane la aceeași firmă stau pe un rând al lor, nu unul peste altul */const b1=G.own[pairOf(t)]===undefined?B('pr:'+t,'Extinde-te: cumpără „'+T[pairOf(t)].n+'” cu '+lei(pairCost(t))+' și faci multinațională',0,spend(p)<pairCost(t)):'',b2=upCost(G,t)?B('up:'+t,T[t].u[lvl(G,t)]+': '+lei(upCost(G,t)),0,!!G.up||spend(p)<upCost(G,t)):'';return b1&&b2?'<div class="row">'+b1+b2+'</div>':b1+b2})()}</div>`).join('')}</div></details>`:''}
+ ${own.length?`<details name="pm" id="d4"><summary>Firmele tale (${own.length}): tarife și evaluare ${lei(valuation(G,G.turn))}</summary><div class="in">${earn(G.turn)}<p>Poți investi într-o singură treaptă pe tură. Ai ${staff(G,G.turn)===1?'un angajat':staff(G,G.turn)+' angajați'}: salariile, ${ron(wages(G,G.turn))}, se plătesc o dată pe an, când treci de Start.</p>${own.map(t=>`<div class="fm gc" style="--g:${col(T[t])}"><b>${T[t].n}</b><span>${lvName(t,lvl(G,t))}${hasPair(G,t)?', multinațională':''}, ${EMP[lvl(G,t)]===1?'un angajat':EMP[lvl(G,t)]+' angajați'}, tarif ${lei(rent(G,t))}, evaluare ${lei(value(G,t))}${got(G.turn,t)}</span>${pairHint(G.turn,t)}${(()=>{/* două butoane la aceeași firmă stau pe un rând al lor, nu unul peste altul */const b1=G.own[pairOf(t)]===undefined?B('pr:'+t,'Extinde-te: cumpără „'+T[pairOf(t)].n+'” cu '+lei(pairCost(t))+' și faci multinațională',0,spend(p)<pairCost(t)):'',b2=upCost(G,t)?B('up:'+t,T[t].u[lvl(G,t)]+': '+lei(upCost(G,t)),0,!!G.up||spend(p)<upCost(G,t)):'';return b1&&b2?'<div class="row">'+b1+b2+'</div>':b1+b2})()}${(()=>{const v=invOf(G,t);return v?`<p>${v.i>=0?esc(G.p[v.i].n):'Banca'} are ${v.q}% din firmă și ia ${v.q}% din fiecare tarif.</p>`+B('inv:'+t,'Răscumpără cei '+v.q+'% cu '+lei(invPret(G,t)),0,spend(p)<invPret(G,t)):''})()}</div>`).join('')}</div></details>`:''}
  <details name="pm" id="d1"><summary>Depozit la bancă</summary><div class="in"><p>Aduce 5% la fiecare Start. La scoatere, banca oprește 5%.</p><label for="amt">Suma, în euro</label><input id="amt" type="number" inputmode="numeric" min="0" step="500" value="2000"><div class="row">${B('dep','Pune')}${B('out','Scoate',0,!p.d)}</div></div></details>
  <details name="pm" id="d6"><summary>Bursă${stockVal(G,p)?`: ai acțiuni de ${lei(stockVal(G,p))}`:''}</summary><div class="in"><p>Prețul unui pachet se schimbă la începutul fiecărei runde, în procente. Nvidia și Tesla se mișcă mult, Apple puțin. Rar, o acțiune se prăbușește cu până la 50% sau face un salt la fel de mare.</p>${STK.map(s=>{const d=(G.pd||{})[s.id]||0,n=sh(p,s.id);return `<div class="fm"><b>${s.n}</b><span>${s.s} · pachetul ${lei(px(G,s.id))} ${d?`<span class="pill ${d<0?'dn':'up'}">${d>0?'+':'−'}${Math.abs(Math.round(d/(px(G,s.id)-d)*100))}%</span>`:''}${n?` · ai ${n===1?'un pachet':n+' pachete'}, ${lei(n*px(G,s.id))}`:''}</span>${(g=>g===null?'':`<span class="sg ${g<0?'dn':g>0?'up':''}">Te-au costat ${lei(p.sb[s.id])}. Dacă vinzi tot acum: <b>${g>0?'câștigi '+lei(g):g<0?'pierzi '+lei(-g):'ieși pe zero'}</b>${n>1&&g?`, adică ${lei(Math.abs(Math.round(g/n)))} la pachet`:''}.</span>`)(shGain(G,p,s.id))}<div class="row">${B('sb:'+s.id,'Cumpără un pachet',0,p.c<px(G,s.id))}${B('ss:'+s.id,'Vinde un pachet',0,!n)}${n>1?B('sa:'+s.id,'Vinde tot'):''}</div></div>`}).join('')}</div></details>
  ${G.camp&&(!NET||NET.lobby?.host===NET.me)?`<details name="pm" id="d9"><summary>Campanie: pauză sau încheiere</summary><div class="in"><p>Jocul se salvează singur. Închide pagina și revino altă dată: continui de unde ai rămas${NET?', cu același link de cameră, timp de 30 de zile':''}. Dacă vreți să terminați acum, câștigă cine a pus cel mai mult deoparte din exituri, apoi cea mai mare avere.</p>${B('endcamp','Încheie campania acum')}</div></details>`:''}
@@ -1964,6 +2054,7 @@ function act(a){if(insA)return;
   else if(a==='exit')exit(G);
   else if(a==='endcamp'){if(confirm('Închei campania acum? Câștigă cine a pus cel mai mult deoparte din exituri, apoi cea mai mare avere.'))endCamp(G)}
   else if(a.startsWith('up:'))upgrade(G,+a.slice(3));
+  else if(a.startsWith('inv:'))invBuy(G,+a.slice(4));
   else if(a.startsWith('pr:'))expand(G,+a.slice(3));
   else if(a==='dep')deposit(G,num('amt'));
   else if(a==='out')takeOut(G,num('amt'));
@@ -2166,4 +2257,4 @@ if(/[?&]regie\b/.test(location.search)){const pr=document.createElement('div');p
  pr.innerHTML='<span style="letter-spacing:.14em;text-transform:uppercase;font-size:11px">Probă regie</span>';sc.forEach(([n,f])=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.style.cssText='min-height:34px;padding:6px 10px;border-radius:10px;border:0;background:rgba(255,255,255,.1);color:#f4efe7;font:inherit;text-align:left;cursor:pointer';b.onclick=()=>{try{if(!G)return alert('Pornește întâi un joc.');f()}catch(e){console.error(e)}};pr.append(b)});document.body.append(pr)}
 }
 if(document.documentElement.classList.contains('noapte')){const c=document.getElementById('cam');c&&document.body.appendChild(c)}
-</script><script defer src="lib/voce-1.js?v=1798848000"></script><script>if(!window.EXIT_PLAT){const s=document.createElement('script');s.src='lib/scena3d-lux.js?v=1798730998';s.onerror=()=>document.body.classList.add('no3d');document.body.append(s)}/* noul design al site-ului: doar în browser și doar în Premium; aplicațiile (EXIT_NATIV) nu îl încarcă */if(window.EXIT_LUX&&!window.EXIT_NATIV){const s=document.createElement('script');s.src='lib/web-1.js?v='+((/[?&]wv=(\w+)/.exec(location.search)||[])[1]||'1798858800');document.body.append(s)}</script></body></html>
+</script><script defer src="lib/voce-1.js?v=1798848000"></script><script>if(!window.EXIT_PLAT){const s=document.createElement('script');s.src='lib/scena3d-lux.js?v=1798730998';s.onerror=()=>document.body.classList.add('no3d');document.body.append(s)}/* noul design al site-ului: doar în browser și doar în Premium; aplicațiile (EXIT_NATIV) nu îl încarcă */if(window.EXIT_LUX&&!window.EXIT_NATIV){const s=document.createElement('script');s.src='lib/web-1.js?v='+((/[?&]wv=(\w+)/.exec(location.search)||[])[1]||'1798900000');document.body.append(s)}</script></body></html>
