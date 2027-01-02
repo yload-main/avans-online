@@ -74,8 +74,10 @@
 
   async function porn() {
     if (on || porneste || !net || blocat) return; porneste = true; refuzat = false; ui();
+    /* pe iPhone sunetul jocului stă pe „doar redare”, iar așa telefonul refuză microfonul: îl trecem aici, pe față, pe „redare și înregistrare” */
+    const ses = navigator.audioSession, ses0 = ses && ses.type; try { if (ses) { ses.type = 'play-and-record'; await new Promise(r => setTimeout(r, 120)) } } catch { }
     let s; try { s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }) }
-    catch { porneste = false; refuzat = true; try { localStorage.setItem(KEY, '0') } catch { } ui(); return }
+    catch (e) { try { window.EXIT_JURNAL && EXIT_JURNAL('voce: pagina ' + (e && e.name) + ' · ' + (e && e.message) +  + ' · sesiune ' + (ses ? ses0 + '>' + ses.type : 'lipsă') + ' · v3') } catch { } porneste = false; refuzat = true; try { localStorage.setItem(KEY, '0') } catch { } ui(); return }
     porneste = false; if (!net) { s.getTracks().forEach(t => t.stop()); return }
     mic = s; on = true; mut = false; eu.an = tap(mic); try { localStorage.setItem(KEY, '1') } catch { }
     striga(); ui();

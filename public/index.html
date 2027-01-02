@@ -319,7 +319,7 @@ document.addEventListener('DOMContentLoaded',function(){var b=document.getElemen
 <section><h3>TVA</h3><p>Din fiecare tarif încasat de la alt jucător, 21% este TVA: banii îți rămân în cont, dar îi datorezi statului. Când treci de Start îi plătești în lei, la cursul zilei.</p></section>
 <section><h3>Competențele</h3><p>Sunt șase: echipă, marketing, vânzări, finanțe, contracte și negociere. Le înveți la Școala de business (11) și la Conferința de antreprenoriat (33) sau online, oricând e rândul tău, cu 15% în plus. Unele se câștigă din știri; dacă o știi deja, urci un nivel.</p><p>Fiecare competență are cinci niveluri. Nivelul următor costă 2.000 € înmulțit cu nivelul la care ești: 2.000, 4.000, 6.000 și 8.000 €. Fiecare nivel peste primul îți crește cu 15% toate tarifele, deci și evaluarea firmelor, dar și salariile cu 3%.</p></section>
 <section><h3>Depozitul</h3><p>Aduce 5% de fiecare dată când treci de Start sau te oprești pe Dobânda. Banii din depozit sunt feriți de știrile cu înșelătorii și de impozitul pe profit. Când îi scoți, banca oprește 5%.</p></section>
-<section><h3>Bursa</h3><p>Poți cumpăra acțiuni la trei firme cotate: Nvidia, Tesla și Apple. Un pachet pornește de la 2.000 €. La începutul fiecărei runde prețurile se mișcă: pot urca sau scădea, cel mai tare la Tesla și cel mai puțin la Apple. Cumperi și vinzi la rândul tău, la prețul zilei, fără comision.</p></section>
+<section><h3>Bursa</h3><p>Poți cumpăra acțiuni la trei firme cotate: Banca Ardeleană, Petrocarpați și Hidrocarpat. Un pachet pornește de la 2.000 €. La începutul fiecărei runde prețurile se mișcă: pot urca sau scădea, cel mai tare la Petrocarpați și cel mai puțin la Hidrocarpat. Cumperi și vinzi la rândul tău, la prețul zilei, fără comision.</p></section>
 <section><h3>Fără bani</h3><p>Ca să nu ajungi la faliment, poți vinde o firmă altui jucător, la prețul pe care îl cereți voi, sau poți accepta oferta lui. Dacă tot nu poți plăti, banca folosește pe rând leii, depozitul și acțiunile, apoi îți dă credit, cu dobândă de 20% la fiecare Start, până la o optime din evaluarea firmelor tale. La rândul tău dai creditul înapoi sau vinzi băncii firma pe care o alegi, la un sfert din evaluare. Dacă treci de limita de credit, intri în insolvență: banca îți ia singură firme, cât mai puține. Dacă nici așa nu ajunge, ieși din joc.</p></section>
 <section><h3>Partidă scurtă</h3><p>Bifați „Partidă scurtă” la început și jucați 12 runde. Câștigă cine are cele mai multe puncte: fiecare nivel de competență 1 punct și câte un punct la fiecare 10.000 € din evaluarea firmelor. La egalitate contează averea.</p></section>
 <section><h3>Campanie</h3><p>Bifați „Campanie” la început ca să jucați pe mai multe zile. Jocul se salvează singur și îl reluați de unde ați rămas. Un exit nu mai încheie jocul: îți vinzi firmele, pui deoparte 80% din bani ca avere, păstrezi 20% și competențele și pornești următoarea afacere. Poți face exit de cum ai cele șase competențe, o firmă crescută la maximum și firme evaluate la 500.000 € și niciun credit neplătit, deci un exit mic aduce puțin, iar unul mare aduce mult. Câștigă cine strânge primul cinci milioane de euro puși deoparte din exituri. Dacă dai faliment nu ieși din joc: o iei de la capăt cu 10.000 € și 5.000 lei. Campania se poate încheia oricând: câștigă cine a pus cel mai mult deoparte din exituri, apoi cea mai mare avere.</p></section>
@@ -448,9 +448,9 @@ const fx = G => G.fx || R.fx0; // câți lei face un euro
 const r100 = n => Math.round(n / 100) * 100;
 const STK = [ // bursa: un pachet de acțiuni pornește de la 2.000 €; la fiecare rundă prețul fiecărei firme se mișcă în procente, uneori cu o prăbușire sau un salt mare
   // m = cele șase mișcări obișnuite, în procente; jos/sus = șansa și mărimea unei prăbușiri sau a unui salt mare, ca pe o bursă adevărată
-  { id: 'cip', n: 'Nvidia', s: 'cipuri pentru inteligență artificială', m: [-15, -8, -3, 7, 14, 22], jos: [.04, -50], sus: [.04, 50] },
-  { id: 'ai', n: 'Tesla', s: 'mașini electrice', m: [-22, -12, -5, 10, 22, 35], jos: [.06, -50], sus: [.05, 60] },
-  { id: 'en', n: 'Apple', s: 'telefoane și calculatoare', m: [-8, -4, -1, 3, 6, 10], jos: [.02, -35], sus: [.02, 25] }
+  { id: 'cip', n: 'Banca Ardeleană', s: 'bancă', m: [-15, -8, -3, 7, 14, 22], jos: [.04, -50], sus: [.04, 50] },
+  { id: 'ai', n: 'Petrocarpați', s: 'petrol și gaze', m: [-22, -12, -5, 10, 22, 35], jos: [.06, -50], sus: [.05, 60] },
+  { id: 'en', n: 'Hidrocarpat', s: 'energie din apă', m: [-8, -4, -1, 3, 6, 10], jos: [.02, -35], sus: [.02, 25] }
 ];
 const PX0 = 2000, PXMIN = 200, PXMAX = 30000, FXM = [-.2, -.1, 0, 0, .1, .2], FXMIN = 4.5, FXMAX = 5.6;
 const px = (G, id) => (G.px || (G.px = {}))[id] || (G.px[id] = PX0);
@@ -1754,4 +1754,4 @@ hot?.ready?hot.ready(boot):boot(hot?.data);
    if(alt){r0=acum;for(const n in rV)try{if(!rV[n].paused)rV[n].pause()}catch{}return}}
   /* la tura neîncheiată așteaptă 15 secunde: acolo omul încă se uită ce mai cumpără sau crește */ const rf=G.phase==='roll'&&!G.ask?1:G.phase==='end'&&!G.ask?2:3;if(acum-r0>=(rn?20000:rf===2?15000:5000)&&rn<8){r0=acum;rn++?rSun():rZi(rf)}}catch{}},1000)}
 window.avans={get G(){return G},draw};
-}</script><script defer src="lib/voce-1.js?v=1798848000"></script><script defer src="lib/scena3d-3.js?v=1798377762" onerror="document.body.classList.add('no3d')"></script></body></html>
+}</script><script defer src="lib/voce-1.js?v=1798934000"></script><script defer src="lib/scena3d-3.js?v=1798377762" onerror="document.body.classList.add('no3d')"></script></body></html>

@@ -8,10 +8,10 @@
   if (!ios && Math.abs(proba.volume - .5) < .01 && !/[?&]mixer/.test(location.search)) return;
   const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return;
   const P = HTMLMediaElement.prototype, play0 = P.play, active = new Set(); let C = null;
-  /* cu telefonul pe silențios, sunetul din mixer ar tăcea; „playback” îl ține ca pe orice melodie. Microfonul are nevoie de „auto”. */
+  /* cu telefonul pe silențios, sunetul din mixer ar tăcea; „playback” îl ține ca pe orice melodie. Microfonul are nevoie de „play-and-record” (redare și înregistrare). */
   const sesiune = t => { try { if (navigator.audioSession) navigator.audioSession.type = t } catch { } };
   sesiune('playback');
-  try { const M = navigator.mediaDevices, g0 = M.getUserMedia.bind(M); M.getUserMedia = c => { sesiune('auto'); return g0(c) } } catch { }
+  try { const M = navigator.mediaDevices, g0 = M.getUserMedia.bind(M); M.getUserMedia = async c => { sesiune('play-and-record'); try { return await g0(c) } catch (e) { if (!e || e.name !== 'InvalidStateError') throw e; sesiune('auto'); await new Promise(r => setTimeout(r, 350)); sesiune('play-and-record'); await new Promise(r => setTimeout(r, 150)); return g0(c) } } } catch { }
   const leaga = a => {
     if (a.srcObject || !C || C.state !== 'running') return;
     if (!a._g) { try { a._s = C.createMediaElementSource(a) } catch { return } a._g = C.createGain(); a._g.gain.value = a._v ?? 1; a._g.connect(C.destination) }

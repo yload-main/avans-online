@@ -120,9 +120,9 @@ const fx = G => G.fx || R.fx0; // câți lei face un euro
 const r100 = n => Math.round(n / 100) * 100;
 const STK = [ // bursa: un pachet de acțiuni pornește de la 2.000 €; la fiecare rundă prețul fiecărei firme se mișcă în procente, uneori cu o prăbușire sau un salt mare
   // m = cele șase mișcări obișnuite, în procente; jos/sus = șansa și mărimea unei prăbușiri sau a unui salt mare, ca pe o bursă adevărată
-  { id: 'cip', n: 'Nvidia', s: 'cipuri pentru inteligență artificială', m: [-15, -8, -3, 7, 14, 22], jos: [.04, -50], sus: [.04, 50] },
-  { id: 'ai', n: 'Tesla', s: 'mașini electrice', m: [-22, -12, -5, 10, 22, 35], jos: [.06, -50], sus: [.05, 60] },
-  { id: 'en', n: 'Apple', s: 'telefoane și calculatoare', m: [-8, -4, -1, 3, 6, 10], jos: [.02, -35], sus: [.02, 25] }
+  { id: 'cip', n: 'Banca Ardeleană', s: 'bancă', m: [-15, -8, -3, 7, 14, 22], jos: [.04, -50], sus: [.04, 50] },
+  { id: 'ai', n: 'Petrocarpați', s: 'petrol și gaze', m: [-22, -12, -5, 10, 22, 35], jos: [.06, -50], sus: [.05, 60] },
+  { id: 'en', n: 'Hidrocarpat', s: 'energie din apă', m: [-8, -4, -1, 3, 6, 10], jos: [.02, -35], sus: [.02, 25] }
 ];
 const PX0 = 2000, PXMIN = 200, PXMAX = 30000, FXM = [-.2, -.1, 0, 0, .1, .2], FXMIN = 4.5, FXMAX = 5.6;
 const px = (G, id) => (G.px || (G.px = {}))[id] || (G.px[id] = PX0);
