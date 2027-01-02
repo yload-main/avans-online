@@ -201,7 +201,7 @@ if (H.classList.contains('noapte')) {
     try { chitanta(G, G.p.some((x, k) => !x.out && alMeu(G, k))) } catch (e) { jur('chitanta ' + e) }
     let vazut = null;
     if (inchide && !casuta && P.querySelector('.who h2')) { const n = tx(P.querySelector('.who h2')), jq = G.p.find(x => x.n === n);
-      vazut = { n, tk: jq ? jq.tk : 0, dat: jq && jq.loan ? Math.round(jq.loan) : 0, text: [...P.querySelectorAll(':scope>p')].map(tx).filter(Boolean), comp: [...P.querySelectorAll('.sk i')].map(e => ({ n: tx(e), ok: e.classList.contains('ok') })),
+      vazut = { n, parti: (ji => ji < 0 ? [] : Object.keys(G.inv || {}).map(t => { const v = invOf(G, +t); if (!v || (v.i !== ji && v.o !== ji)) return null; const al = v.i === ji; return { n: T[t].n, col: (t => { const e = $('#board .t[data-t="' + t + '"]'); return (e && e.style.getPropertyValue('--c').trim()) || '#e8cf96' })(+t), sub: al ? v.q + '% din firma lui ' + G.p[v.o].n + ', ia ' + v.q + '% din tarif' : (v.i >= 0 ? G.p[v.i].n : 'Banca') + ' are ' + v.q + '% din firma asta', v: lei(Math.round(value(G, +t) * v.q / 100)), al } }).filter(Boolean))(jq ? G.p.indexOf(jq) : -1), tk: jq ? jq.tk : 0, dat: jq && jq.loan ? Math.round(jq.loan) : 0, text: [...P.querySelectorAll(':scope>p')].map(tx).filter(Boolean), comp: [...P.querySelectorAll('.sk i')].map(e => ({ n: tx(e), ok: e.classList.contains('ok') })),
         firme: [...P.querySelectorAll('.fm')].map(e => ({ n: tx(e.querySelector('b')), sub: tx(e.querySelector('span')), v: tx(e.querySelector('strong')), col: e.style.getPropertyValue('--g').trim() || '#e8cf96' })) } }
     const pl = G.p.find(x => x.pilot), retrag = !peste && alMeu(G, i) && G.p.filter(x => !x.out).length > 2 ? p.n : '';
     const foaie = !casuta && !fin && !vazut && !intreaba && !$('#ins') && ((peste && !fin) || (!!cerut && cerut !== 'vezi') || (!!a && om && !firmaCer && !q));
@@ -505,7 +505,7 @@ W.pune({ nume: 'vazut', z: 30,
 ${W.gazdaMic ? W.gazdaMic(s, s.net && s.net.p ? s.net.p.find(q => q.tk === v.tk && q.n === v.n) : null) : ''}
 ${v.comp.length ? `<div class="v-comp">${v.comp.map(c => `<span class="${c.ok ? 'ok' : ''}">${esc(c.n)}</span>`).join('')}</div>` : ''}
 ${v.text.slice(1).map(t => `<p class="v-t2">${nb(t)}</p>`).join('')}
-${v.firme.length ? `<div class="v-firme">${v.firme.map(f => `<div class="v-f" style="--c:${culoare(f.col)}"><i></i><span><b>${esc(f.n)}</b><small>${nb(f.sub)}</small></span><strong class="w-nr">${nb(f.v)}</strong></div>`).join('')}</div>` : ''}</div></div>` },
+${v.firme.length ? `<div class="v-firme">${v.firme.map(f => `<div class="v-f" style="--c:${culoare(f.col)}"><i></i><span><b>${esc(f.n)}</b><small>${nb(f.sub)}</small></span><strong class="w-nr">${nb(f.v)}</strong></div>`).join('')}</div>` : ''}${(v.parti || []).length ? `<p class="v-t2">Investiții: părți din firme, cu cât valorează fiecare parte.</p><div class="v-firme">${v.parti.map(f => `<div class="v-f" style="--c:${culoare(f.col)}"><i></i><span><b>${esc(f.n)}</b><small>${nb(f.sub)}</small></span><strong class="w-nr">${nb(f.v)}</strong></div>`).join('')}</div>` : ''}</div></div>` },
   dupa(el) { potriveste(el) },
   principal() { return false },
   inchide() { W.cmd.act('close'); return true },
