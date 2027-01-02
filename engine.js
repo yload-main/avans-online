@@ -431,7 +431,7 @@ function upgrade(G, t) { // o treaptă de creștere pe turul tău
 // Cine îl poate depăși pe i dacă anunță exitul acum: jucătorii cu firme mai valoroase. gata: are deja toate condițiile.
 const rivali = (G, i) => G.p.map((q, j) => j).filter(j => j !== i && !G.p[j].out && valuation(G, j) > valuation(G, i)).map(j => ({ j, v: valuation(G, j), gata: canExit(G, j) })).sort((a, b) => b.v - a.v);
 function autoExit(G) {
-  if (!G || G.camp || G.phase === 'over' || G.ask || !free(G) || !canExit(G, G.turn)) return false;
+  if (!G || G.camp || G.phase === 'over' || G.ask || !free(G) || cur(G).skip || !canExit(G, G.turn)) return false; // cine stă o tură (pană de curent, ANAF) nu joacă, deci nici nu anunță exitul
   const p = cur(G);
   if (!G.xa && !p.bot) { if (p.exw) return false; G.ask = { k: 'exq', back: G.phase }; G.phase = 'ask'; return false; } // omul hotărăște când anunță: vede întâi cine îl poate depăși
   return exit(G);
@@ -753,9 +753,9 @@ function endTurn(G) {
     G.turn = (G.turn + 1) % G.p.length;
     if (G.turn === 0) { G.rounds++; market(G); if (G.max && G.rounds >= G.max) return finish(G); }
     const q = cur(G);
+    if (q.out) { if (G.xa && G.xa.i === G.turn && settle(G)) return; continue; }
+    if (q.skip) { q.skip = 0; G.log.unshift(`${q.n} stă o tură.`); continue; } // stă o tură: nici exitul anunțat nu se încheie acum, ci când îi vine iar rândul
     if (G.xa && G.xa.i === G.turn && settle(G)) return;
-    if (q.out) continue;
-    if (q.skip) { q.skip = 0; G.log.unshift(`${q.n} stă o tură.`); continue; }
     break;
   }
   autoExit(G);
